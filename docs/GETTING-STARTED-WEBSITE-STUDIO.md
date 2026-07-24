@@ -262,10 +262,14 @@ project belonging to their brand, appears in their portal queue with Approve and
 - **Request Changes** → the task moves back to **In Progress**, with their note attached. That is
   your revision round, recorded.
 
-**What the client actually sees, and what to do about it.** The portal renders the task's **title and
-description**. It does not render the deliverable — no Figma embed, no file, no annotation view. So
-for design and staging reviews, **put the link in the task description**: the Figma prototype URL,
-the staging URL, whatever they are meant to look at. Without it they will be approving a title.
+**What the client actually sees.** The task's title and description, plus **the deliverables attached
+to it**. A Figma import shows its thumbnail and an Open button through to the file; an uploaded file
+shows its name, type and version with a View button. So attaching the deliverable to the task is what
+puts it in front of the client — you no longer need to paste the link into the description.
+
+Annotations are still not shown in the portal (see
+[section 12](#known-gaps-as-of-this-document)), so written feedback comes back as a comment on Request
+Changes rather than as pins on the design.
 
 The portal also shows a **milestones** view per project: your phases, in order, with a progress
 figure driven by the phase statuses you set in Step 3.
@@ -481,14 +485,18 @@ This matters more here than anywhere else in the app: the seeded Design phase ch
 says revision rounds are *"portal annotations only, consolidated."* That workflow cannot currently
 happen. Design feedback has to go in task comments as prose instead.
 
-### 3. The client portal does not show deliverables
+### 3. ~~The client portal does not show deliverables~~ — fixed
 
-The portal review queue renders a task's title and description, and content items when present. It
-has no deliverable rendering at all — no file, no Figma embed, no version history. A client reviewing
-a design sees a task title.
+The portal review queue rendered only a task's title and description, so a client reviewing a design
+saw a task title. The cause was not just the missing UI: `deliverables` had a single org-scoped RLS
+policy, and a portal client belongs to their own organization, so they could not read deliverables at
+all.
 
-Hence the instruction in Step 5 to put the Figma or staging link in the task description. It works,
-but it is a workaround.
+**Fixed:** a client-side SELECT policy grants access by brand — the same pattern already used for
+tasks and comments — and the review queue now renders each deliverable with its type, version, a
+Figma thumbnail where there is one, and a link through to the file.
+
+Version *history* is still not exposed to clients; they see the current version of each deliverable.
 
 ### 4. The intake → brief → task chain cannot be started
 

@@ -13,7 +13,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { CheckCircle, XCircle, MessageSquare, FileText } from 'lucide-react'
+import {
+  CheckCircle,
+  XCircle,
+  MessageSquare,
+  FileText,
+  ExternalLink,
+  Download,
+} from 'lucide-react'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import { formatRelative } from '@/lib/utils'
@@ -98,9 +105,10 @@ export function PortalContentQueue({ brandId }: { brandId: string }) {
       <div className="flex items-center justify-center rounded-lg border border-dashed p-12">
         <div className="text-center">
           <FileText className="mx-auto h-10 w-10 text-muted-foreground" />
-          <h3 className="mt-4 text-lg font-medium">No content awaiting review</h3>
+          <h3 className="mt-4 text-lg font-medium">Nothing awaiting review</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            You&apos;ll see content here when your agency submits items for your approval.
+            You&apos;ll see content and designs here when your agency submits them for your
+            approval.
           </p>
         </div>
       </div>
@@ -112,6 +120,7 @@ export function PortalContentQueue({ brandId }: { brandId: string }) {
       <div className="space-y-4">
         {tasks.map((task) => {
           const contentItem = task.content_items?.[0]
+          const deliverables = task.deliverables ?? []
           return (
             <Card key={task.id}>
               <CardHeader className="pb-3">
@@ -142,6 +151,67 @@ export function PortalContentQueue({ brandId }: { brandId: string }) {
                 )}
                 {task.description && !contentItem && (
                   <p className="text-sm text-muted-foreground">{task.description}</p>
+                )}
+
+                {/* Deliverables under review — designs, mockups, documents */}
+                {deliverables.length > 0 && (
+                  <div className={contentItem || task.description ? 'mt-4 space-y-2' : 'space-y-2'}>
+                    {deliverables.map((d) => {
+                      const meta = (d.metadata ?? {}) as Record<string, string | null>
+                      const link = meta.figma_url || d.file_url
+                      const label = d.file_name || meta.figma_file_name || 'Untitled'
+                      const thumb = meta.figma_thumbnail_url
+
+                      return (
+                        <div key={d.id} className="rounded-lg border overflow-hidden">
+                          {thumb && (
+                            <a
+                              href={link ?? undefined}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block bg-muted"
+                            >
+                              <img
+                                src={thumb}
+                                alt={label}
+                                className="w-full max-h-72 object-contain"
+                              />
+                            </a>
+                          )}
+                          <div className="flex items-center justify-between gap-3 p-3">
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium">{label}</p>
+                              <div className="mt-1 flex items-center gap-2">
+                                <Badge variant="outline" className="text-[10px] capitalize">
+                                  {d.type}
+                                </Badge>
+                                <span className="text-xs text-muted-foreground">
+                                  v{d.version}
+                                </span>
+                              </div>
+                            </div>
+                            {link && (
+                              <Button variant="outline" size="sm" asChild>
+                                <a href={link} target="_blank" rel="noopener noreferrer">
+                                  {meta.figma_url ? (
+                                    <>
+                                      <ExternalLink className="mr-2 h-4 w-4" />
+                                      Open
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Download className="mr-2 h-4 w-4" />
+                                      View
+                                    </>
+                                  )}
+                                </a>
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
                 )}
                 <div className="mt-4 flex gap-2">
                   <Button

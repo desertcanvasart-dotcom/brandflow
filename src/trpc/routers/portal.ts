@@ -7,6 +7,7 @@ import type { Database } from '@/types/database'
 type BrandRow = Database['public']['Tables']['brands']['Row']
 type TaskRow = Database['public']['Tables']['tasks']['Row']
 type ContentItemRow = Database['public']['Tables']['content_items']['Row']
+type DeliverableRow = Database['public']['Tables']['deliverables']['Row']
 type PhaseRow = Database['public']['Tables']['phases']['Row']
 type ClientAccessRow = Database['public']['Tables']['client_access']['Row']
 
@@ -109,11 +110,15 @@ export const portalRouter = createTRPCRouter({
       // Get tasks in client_review status for this brand's projects
       const { data } = await ctx.supabase
         .from('tasks')
-        .select('*, content_items(*), projects!inner(brand_id)')
+        .select('*, content_items(*), deliverables(*), projects!inner(brand_id)')
         .eq('status', 'client_review')
         .eq('projects.brand_id', input.brandId)
         .order('updated_at', { ascending: false })
-        .returns<(TaskRow & { content_items: ContentItemRow[]; projects: { brand_id: string } })[]>()
+        .returns<(TaskRow & {
+          content_items: ContentItemRow[]
+          deliverables: DeliverableRow[]
+          projects: { brand_id: string }
+        })[]>()
 
       return data ?? []
     }),
