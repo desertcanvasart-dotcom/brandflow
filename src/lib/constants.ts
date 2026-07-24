@@ -39,6 +39,7 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
   client_review: 'Client Review',
   approved: 'Approved',
   scheduled: 'Scheduled',
+  publishing: 'Publishing',
   published: 'Published',
   blocked: 'Blocked',
   done: 'Done',
@@ -52,6 +53,7 @@ export const TASK_STATUS_COLORS: Record<TaskStatus, string> = {
   client_review: '#8B5CF6',
   approved: '#10B981',
   scheduled: '#06B6D4',
+  publishing: '#0D9488',
   published: '#059669',
   blocked: '#EF4444',
   done: '#22C55E',
@@ -119,6 +121,8 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, string> = {
   due_date_approaching: 'Due Date Approaching',
   content_scheduled: 'Content Scheduled',
   content_published: 'Content Published',
+  social_published: 'Published to Social',
+  social_publish_failed: 'Social Publish Failed',
   meeting_starting: 'Meeting Starting',
   meeting_ended: 'Meeting Ended',
   meeting_summary_ready: 'Meeting Summary Ready',
@@ -169,6 +173,11 @@ export const ACTIVITY_ACTION_LABELS: Record<ActivityAction, string> = {
   calendar_disconnected: 'disconnected Google Calendar',
   transcript_imported: 'imported a transcript',
   message_sent: 'sent a chat message',
+  social_published: 'published to social',
+  social_publish_failed: 'failed to publish to social',
+  social_connected: 'connected a social account',
+  social_disconnected: 'disconnected a social account',
+  invitation_revoked: 'revoked an invitation',
 }
 
 // Phase 3: Billing constants
