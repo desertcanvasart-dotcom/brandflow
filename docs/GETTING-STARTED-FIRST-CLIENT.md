@@ -168,6 +168,23 @@ import from a URL.
 Documents are embedded for retrieval, which powers semantic search and lets the AI answer from the
 client's own material rather than from general knowledge.
 
+### Which shelf a document goes on
+
+Every document is filed at one of three scopes, chosen when you add it:
+
+| Scope | Holds | Who reads it |
+| --- | --- | --- |
+| **agency** | How *you* work — SOPs, pricing, templates, process | **Every** client's work |
+| **brand** | One client's material — voice, personas, competitors | Only that client |
+| **project** | One engagement's material | Only that engagement |
+
+This is enforced, not advisory. When an AI tool produces work for a brand, retrieval reads **that
+brand's documents plus your agency-wide documents, and never another client's**. So your own process
+knowledge improves every client's output while one client's material can never surface in another's.
+
+The hub at `/knowledge-base` is the librarian's view over all three shelves; a brand's **Knowledge
+Base** tab shows only that brand's, and has its own **Add Knowledge** button.
+
 **Verify:** the document's status turns to processed and it comes back when you search for a phrase
 that appears inside it. If it uploads but never becomes searchable, `OPENAI_API_KEY` is missing.
 
