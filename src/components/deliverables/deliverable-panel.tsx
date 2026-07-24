@@ -28,6 +28,10 @@ import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import { useFileUpload } from '@/hooks/use-file-upload'
 import { FigmaEmbed } from '@/components/figma/figma-embed'
+import {
+  DeliverableAnnotator,
+  annotatableImageUrl,
+} from '@/components/annotations/deliverable-annotator'
 import { FigmaFileBrowser } from '@/components/figma/figma-file-browser'
 import type { Database } from '@/types/database'
 
@@ -176,6 +180,7 @@ function DeliverableCard({ item, taskId, index, onDelete }: DeliverableCardProps
   const isFigmaLinked = !!metadata?.figma_file_key
   const figmaUrl = metadata?.figma_url as string | undefined
   const figmaFileName = metadata?.figma_file_name as string | undefined
+  const annotationImage = annotatableImageUrl(item.file_url, metadata)
 
   const { data: versions } = trpc.deliverable.getVersions.useQuery(
     { deliverableId: item.id },
@@ -316,6 +321,20 @@ function DeliverableCard({ item, taskId, index, onDelete }: DeliverableCardProps
             <div className="rounded-md border border-dashed p-4 text-center">
               <Upload className="h-6 w-6 mx-auto text-muted-foreground/50" />
               <p className="text-[10px] text-muted-foreground mt-1">No file uploaded</p>
+            </div>
+          )}
+
+          {/* Pin-on-image review — the same canvas the client sees in the portal */}
+          {annotationImage && (
+            <div className="space-y-1.5">
+              <p className="text-[10px] font-medium text-muted-foreground">
+                Review comments
+              </p>
+              <DeliverableAnnotator
+                deliverableId={item.id}
+                imageUrl={annotationImage}
+                version={item.version}
+              />
             </div>
           )}
 
