@@ -26,6 +26,7 @@ import { activityRouter } from './activity'
 import { automationRouter } from './automation'
 import { figmaRouter } from './figma'
 import { billingRouter } from './billing'
+import { invoiceRouter } from './invoice'
 // AI Enrichment
 import { brandStrategyRouter } from './brand-strategy'
 import { aiOutputRouter } from './ai-output'
@@ -79,6 +80,7 @@ export const appRouter = createTRPCRouter({
   automation: automationRouter,
   figma: figmaRouter,
   billing: billingRouter,
+  invoice: invoiceRouter,
   // AI Enrichment
   brandStrategy: brandStrategyRouter,
   aiOutput: aiOutputRouter,

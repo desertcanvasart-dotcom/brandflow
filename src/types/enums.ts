@@ -99,12 +99,13 @@ export type ActivityAction =
   | 'calendar_disconnected'
   | 'transcript_imported'
   | 'message_sent'
+  | 'invoice_sent'
   | 'social_connected'
   | 'social_disconnected'
   | 'social_published'
   | 'social_publish_failed'
 
-export type ActivityEntityType = 'task' | 'comment' | 'content_item' | 'deliverable' | 'project' | 'meeting' | 'member' | 'organization' | 'integration' | 'email' | 'meeting_room' | 'meeting_session' | 'calendar' | 'channel'
+export type ActivityEntityType = 'task' | 'comment' | 'content_item' | 'deliverable' | 'project' | 'meeting' | 'member' | 'organization' | 'integration' | 'email' | 'meeting_room' | 'meeting_session' | 'calendar' | 'channel' | 'invoice'
 
 // Email Integration enums
 export type EmailProvider = 'gmail' | 'outlook'
@@ -199,3 +200,5 @@ export type TranscriptChatRole = 'user' | 'assistant'
 
 // Team Chat enums
 export type ChannelType = 'project' | 'direct' | 'general' | 'announcement'
+
+export type InvoiceStatus = 'draft' | 'sent' | 'paid' | 'void'

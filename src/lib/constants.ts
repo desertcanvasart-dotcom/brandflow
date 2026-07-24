@@ -178,6 +178,7 @@ export const ACTIVITY_ACTION_LABELS: Record<ActivityAction, string> = {
   social_connected: 'connected a social account',
   social_disconnected: 'disconnected a social account',
   invitation_revoked: 'revoked an invitation',
+  invoice_sent: 'sent an invoice',
 }
 
 // Phase 3: Billing constants

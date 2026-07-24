@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { trpc } from '@/trpc/client'
 import { PortalContentQueue } from '@/components/portal/portal-content-queue'
 import { PortalMilestones } from '@/components/portal/portal-milestones'
+import { PortalInvoices } from '@/components/portal/portal-invoices'
 
 export default function PortalBrandPage({ params }: { params: Promise<{ brandId: string }> }) {
   const { brandId } = use(params)
@@ -26,12 +27,16 @@ export default function PortalBrandPage({ params }: { params: Promise<{ brandId:
         <TabsList>
           <TabsTrigger value="content">Content Review</TabsTrigger>
           <TabsTrigger value="milestones">Project Milestones</TabsTrigger>
+          <TabsTrigger value="invoices">Invoices</TabsTrigger>
         </TabsList>
         <TabsContent value="content" className="mt-4">
           <PortalContentQueue brandId={brandId} />
         </TabsContent>
         <TabsContent value="milestones" className="mt-4">
           <PortalMilestones brandId={brandId} />
+        </TabsContent>
+        <TabsContent value="invoices" className="mt-4">
+          <PortalInvoices brandId={brandId} />
         </TabsContent>
       </Tabs>
     </div>
