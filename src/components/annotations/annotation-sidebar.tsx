@@ -30,9 +30,19 @@ const TOOL_ICONS = {
 interface AnnotationSidebarProps {
   deliverableId: string
   annotations: Annotation[]
+  /**
+   * Resolving is an agency-side triage action — `annotation.resolve` is an
+   * orgProcedure, so it would 403 for a portal client. Hide it rather than
+   * offer a button that always fails.
+   */
+  canResolve?: boolean
 }
 
-export function AnnotationSidebar({ deliverableId, annotations }: AnnotationSidebarProps) {
+export function AnnotationSidebar({
+  deliverableId,
+  annotations,
+  canResolve = true,
+}: AnnotationSidebarProps) {
   const {
     activeTool, setActiveTool, selectedAnnotationId, setSelectedAnnotationId,
     showAnnotations, toggleAnnotations,
@@ -137,17 +147,19 @@ export function AnnotationSidebar({ deliverableId, annotations }: AnnotationSide
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            resolveMutation.mutate({ id: annotation.id })
-                          }}
-                        >
-                          <CheckCircle className="h-3.5 w-3.5 text-green-600" />
-                        </Button>
+                        {canResolve && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              resolveMutation.mutate({ id: annotation.id })
+                            }}
+                          >
+                            <CheckCircle className="h-3.5 w-3.5 text-green-600" />
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
                           size="icon"
