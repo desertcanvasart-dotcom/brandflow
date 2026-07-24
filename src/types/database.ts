@@ -3430,7 +3430,6 @@ export type Database = {
           },
         ]
       }
-    }
       social_connections: {
         Row: {
           id: string
