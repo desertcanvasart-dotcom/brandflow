@@ -62,7 +62,7 @@ export default function NotificationsPage() {
   )
 
   // Use search endpoint if filters are active, otherwise use list
-  const hasFilters = debouncedQuery || typeFilters.length > 0
+  const hasFilters = Boolean(debouncedQuery) || typeFilters.length > 0
   const useSearch = hasFilters
 
   const listQuery = trpc.notification.list.useInfiniteQuery(

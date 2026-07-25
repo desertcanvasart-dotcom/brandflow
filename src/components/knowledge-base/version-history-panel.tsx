@@ -165,18 +165,24 @@ export function VersionHistoryPanel({
     })
   }
 
+  // Captured outside the loop: currentDoc is narrowed only in the block above,
+  // and versions cannot exist without the document they belong to.
+  const docId = currentDoc?.id ?? ""
+  const docCreatedAt = currentDoc?.created_at ?? ""
+
   if (versions) {
     for (const v of versions) {
       allVersions.push({
         id: v.id,
-        document_id: v.document_id,
+        // These are versions OF currentDoc, so falling back to it is accurate.
+        document_id: v.document_id ?? docId,
         version_number: v.version_number,
         title: v.title,
         structured_data: (v.structured_data ?? {}) as Record<string, unknown>,
         extracted_text: v.extracted_text ?? null,
         changed_by: v.changed_by ?? null,
         change_summary: v.change_summary ?? null,
-        created_at: v.created_at,
+        created_at: v.created_at ?? docCreatedAt,
       })
     }
   }

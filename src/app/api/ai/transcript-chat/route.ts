@@ -148,7 +148,7 @@ export async function POST(req: Request) {
     } else {
       // Build context from RAG results
       // Fetch session titles for matched source IDs
-      const sourceIds = [...new Set(results.map((r: { source_id: string }) => r.source_id))]
+      const sourceIds: string[] = [...new Set(results.map((r: { source_id: string }) => r.source_id))]
       const { data: sessions } = await supabaseAdmin
         .from('meeting_sessions')
         .select('id, title, started_at')
@@ -160,22 +160,16 @@ export async function POST(req: Request) {
 
       contextChunks = results
         .map(
-          (
-            r: {
-              source_id: string
-              chunk_text: string
-              similarity: number
-              chunk_index: number
-            },
-            i: number
-          ) => {
-            const session = sessionMap.get(r.source_id) as any
+          (r, i) => {
+            const session = sessionMap.get(r.source_id) as
+              | { title: string | null; started_at: string }
+              | undefined
             const title = session?.title ?? 'Unknown Session'
             const date = session?.started_at
               ? new Date(session.started_at).toLocaleDateString()
               : ''
             const similarity = Math.round(r.similarity * 100)
-            return `[Source ${i + 1}] "${title}"${date ? ` (${date})` : ''} (${similarity}% match, chunk ${r.chunk_index + 1}):\n${r.chunk_text}`
+            return `[Source ${i + 1}] "${title}"${date ? ` (${date})` : ''} (${similarity}% match):\n${r.chunk_text}`
           }
         )
         .join('\n\n---\n\n')

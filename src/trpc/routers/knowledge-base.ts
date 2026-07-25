@@ -495,7 +495,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
       await ctx.supabase.from('knowledge_document_versions').insert({
         document_id: doc.id,
         organization_id: ctx.orgId,
-        version_number: doc.current_version,
+        version_number: doc.current_version ?? 1,
         title: doc.title,
         structured_data: doc.structured_data as unknown as Json,
         extracted_text: doc.extracted_text,
@@ -520,7 +520,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
           structured_data: newStructuredData as unknown as Json,
           extracted_text: extractedText,
           word_count: wordCount,
-          current_version: doc.current_version + 1,
+          current_version: (doc.current_version ?? 1) + 1,
           last_edited_by: ctx.user.id,
           last_edited_at: new Date().toISOString(),
         })
@@ -592,7 +592,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
       await ctx.supabase.from('knowledge_document_versions').insert({
         document_id: doc.id,
         organization_id: ctx.orgId,
-        version_number: doc.current_version,
+        version_number: doc.current_version ?? 1,
         title: doc.title,
         structured_data: doc.structured_data as unknown as Json,
         extracted_text: doc.extracted_text,
@@ -612,7 +612,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
           structured_data: version.structured_data as unknown as Json,
           extracted_text: extractedText,
           word_count: wordCount,
-          current_version: doc.current_version + 1,
+          current_version: (doc.current_version ?? 1) + 1,
           last_edited_by: ctx.user.id,
           last_edited_at: new Date().toISOString(),
         })

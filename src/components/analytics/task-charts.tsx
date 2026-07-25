@@ -39,7 +39,7 @@ function ChartTooltip({ active, payload, label }: any) {
 
 interface TaskStatusChartProps {
   data: StatusData[]
-  onDrillDown?: (filter: { status: string; label: string }) => void
+  onDrillDown?: (filter: { status: TaskStatus; label: string }) => void
 }
 
 export function TaskStatusChart({ data, onDrillDown }: TaskStatusChartProps) {
@@ -69,7 +69,7 @@ export function TaskStatusChart({ data, onDrillDown }: TaskStatusChartProps) {
   const handleClick = (entry: any) => {
     if (entry?.status && onDrillDown) {
       const label = TASK_STATUS_LABELS[entry.status as TaskStatus] ?? entry.status
-      onDrillDown({ status: entry.status, label: `${label} Tasks` })
+      onDrillDown({ status: entry.status as TaskStatus, label: ` Tasks` })
     }
   }
 

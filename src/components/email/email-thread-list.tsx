@@ -155,7 +155,7 @@ export function EmailThreadList({
                       {formatDistanceToNow(new Date(thread.last_message_at), { addSuffix: true })}
                     </span>
                     <div className="flex items-center gap-1">
-                      {thread.message_count > 1 && (
+                      {(thread.message_count ?? 0) > 1 && (
                         <Badge variant="secondary" className="text-[10px] h-4 px-1">
                           {thread.message_count}
                         </Badge>

@@ -15,7 +15,7 @@ export const taskRouter = createTRPCRouter({
       phaseId: z.string().uuid().optional(),
       status: z.enum([
         'backlog', 'todo', 'in_progress', 'in_review',
-        'client_review', 'approved', 'scheduled', 'published',
+        'client_review', 'approved', 'scheduled', 'publishing', 'published',
         'blocked', 'done',
       ]).optional(),
       assigneeId: z.string().uuid().optional(),
@@ -121,7 +121,7 @@ export const taskRouter = createTRPCRouter({
       description: z.string().optional(),
       status: z.enum([
         'backlog', 'todo', 'in_progress', 'in_review',
-        'client_review', 'approved', 'scheduled', 'published',
+        'client_review', 'approved', 'scheduled', 'publishing', 'published',
         'blocked', 'done',
       ]).optional(),
       assigneeId: z.string().uuid().optional(),
@@ -273,7 +273,7 @@ export const taskRouter = createTRPCRouter({
       description: z.string().optional(),
       status: z.enum([
         'backlog', 'todo', 'in_progress', 'in_review',
-        'client_review', 'approved', 'scheduled', 'published',
+        'client_review', 'approved', 'scheduled', 'publishing', 'published',
         'blocked', 'done',
       ]).optional(),
       phaseId: z.string().uuid().optional().nullable(),

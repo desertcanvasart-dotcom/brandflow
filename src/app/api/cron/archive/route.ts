@@ -15,15 +15,19 @@ export async function GET(req: NextRequest) {
     const thirtyDaysAgo = new Date(now)
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
 
+    // count goes on the mutation, not on a trailing .select() — the
+    // filter builder returned by update/delete takes columns only.
     const { count: archived } = await supabaseAdmin
       .from('notifications')
-      .update({
-        is_archived: true,
-        archived_at: now.toISOString(),
-      })
+      .update(
+        {
+          is_archived: true,
+          archived_at: now.toISOString(),
+        },
+        { count: 'exact' },
+      )
       .eq('is_archived', false)
       .lt('created_at', thirtyDaysAgo.toISOString())
-      .select('*', { count: 'exact', head: true })
 
     // Retention: hard-delete archived notifications older than 90 days
     const ninetyDaysAgo = new Date(now)
@@ -31,10 +35,9 @@ export async function GET(req: NextRequest) {
 
     const { count: deleted } = await supabaseAdmin
       .from('notifications')
-      .delete()
+      .delete({ count: 'exact' })
       .eq('is_archived', true)
       .lt('archived_at', ninetyDaysAgo.toISOString())
-      .select('*', { count: 'exact', head: true })
 
     // Clean up old processed queue items (older than 7 days)
     const sevenDaysAgo = new Date(now)

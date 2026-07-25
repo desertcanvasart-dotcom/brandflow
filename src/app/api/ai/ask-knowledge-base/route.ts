@@ -44,7 +44,7 @@ export async function POST(req: Request) {
 
     // Build context from search results
     // Fetch document titles for the matched chunks
-    const sourceIds = [
+    const sourceIds: string[] = [
       ...new Set(results.map((r: { source_id: string }) => r.source_id)),
     ]
     const { data: docs } = await supabase
@@ -57,22 +57,12 @@ export async function POST(req: Request) {
     )
 
     const contextChunks = results
-      .map(
-        (
-          r: {
-            source_id: string
-            chunk_text: string
-            similarity: number
-            chunk_index: number
-          },
-          i: number
-        ) => {
-          const doc = docMap.get(r.source_id)
-          const title = doc?.title ?? 'Unknown Document'
-          const similarity = Math.round(r.similarity * 100)
-          return `[Source ${i + 1}] "${title}" (${similarity}% match, chunk ${r.chunk_index + 1}):\n${r.chunk_text}`
-        }
-      )
+      .map((r, i) => {
+        const doc = docMap.get(r.source_id)
+        const title = doc?.title ?? 'Unknown Document'
+        const similarity = Math.round(r.similarity * 100)
+        return `[Source ${i + 1}] "${title}" (${similarity}% match):\n${r.chunk_text}`
+      })
       .join('\n\n---\n\n')
 
     const result = streamText({

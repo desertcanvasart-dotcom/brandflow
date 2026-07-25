@@ -55,6 +55,16 @@ export async function upsertEmbeddings({
   }
 }
 
+/** One row from match_embeddings — see migration 032. */
+export interface SimilarMatch {
+  id: string
+  source_type: EmbeddingSourceType
+  source_id: string
+  chunk_text: string
+  metadata: Record<string, unknown>
+  similarity: number
+}
+
 interface SearchParams {
   orgId: string
   query: string
@@ -94,7 +104,10 @@ export async function searchSimilar({
     return []
   }
 
-  return data ?? []
+  // The rpc name is cast, so its return is untyped. Assert the shape
+  // match_embeddings actually returns (migration 032) once here, rather
+  // than at each call site.
+  return (data ?? []) as SimilarMatch[]
 }
 
 export async function deleteEmbeddings(sourceType: EmbeddingSourceType, sourceId: string) {
