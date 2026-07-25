@@ -14,6 +14,7 @@ import {
   BarChart3,
   ListOrdered,
   CreditCard,
+  Receipt,
   Bot,
   BookOpen,
   Library,
@@ -64,6 +65,7 @@ const NAV_GROUPS = [
     items: [
       { title: 'Task Library', href: '/task-library', icon: Library },
       { title: 'Team', href: '/team', icon: Users },
+      { title: 'Invoices', href: '/invoices', icon: Receipt },
       { title: 'Billing', href: '/billing', icon: CreditCard },
       { title: 'Settings', href: '/settings', icon: Settings },
     ],

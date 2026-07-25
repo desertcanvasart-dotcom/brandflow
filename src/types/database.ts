@@ -3577,6 +3577,129 @@ export type Database = {
           },
         ]
       }
+      invoices: {
+        Row: {
+          id: string
+          organization_id: string
+          brand_id: string
+          project_id: string | null
+          number: number
+          reference: string
+          status: 'draft' | 'sent' | 'paid' | 'void'
+          currency: string
+          issue_date: string
+          due_date: string | null
+          subtotal: number
+          tax_rate: number | null
+          tax_amount: number
+          total: number
+          notes: string | null
+          created_by: string
+          sent_at: string | null
+          paid_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          brand_id: string
+          project_id?: string | null
+          number: number
+          reference: string
+          status?: 'draft' | 'sent' | 'paid' | 'void'
+          currency?: string
+          issue_date?: string
+          due_date?: string | null
+          subtotal?: number
+          tax_rate?: number | null
+          tax_amount?: number
+          total?: number
+          notes?: string | null
+          created_by: string
+          sent_at?: string | null
+          paid_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          project_id?: string | null
+          status?: 'draft' | 'sent' | 'paid' | 'void'
+          currency?: string
+          issue_date?: string
+          due_date?: string | null
+          subtotal?: number
+          tax_rate?: number | null
+          tax_amount?: number
+          total?: number
+          notes?: string | null
+          sent_at?: string | null
+          paid_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'invoices_brand_id_fkey'
+            columns: ['brand_id']
+            isOneToOne: false
+            referencedRelation: 'brands'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      invoice_line_items: {
+        Row: {
+          id: string
+          invoice_id: string
+          description: string
+          quantity: number
+          unit_price: number
+          amount: number
+          sort_order: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          invoice_id: string
+          description: string
+          quantity?: number
+          unit_price?: number
+          amount?: number
+          sort_order?: number
+          created_at?: string
+        }
+        Update: {
+          description?: string
+          quantity?: number
+          unit_price?: number
+          amount?: number
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'invoice_line_items_invoice_id_fkey'
+            columns: ['invoice_id']
+            isOneToOne: false
+            referencedRelation: 'invoices'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      invoice_counters: {
+        Row: {
+          organization_id: string
+          last_number: number
+        }
+        Insert: {
+          organization_id: string
+          last_number?: number
+        }
+        Update: {
+          last_number?: number
+        }
+        Relationships: []
+      }
     }
     Views: Record<string, never>
     Functions: Record<string, never>
@@ -3604,6 +3727,7 @@ export type Database = {
       brief_status: 'draft' | 'in_review' | 'approved' | 'active' | 'complete'
       intake_confidence: 'high' | 'medium' | 'low'
       channel_type: 'project' | 'direct' | 'general' | 'announcement'
+      invoice_status: 'draft' | 'sent' | 'paid' | 'void'
     }
     CompositeTypes: Record<string, never>
   }
