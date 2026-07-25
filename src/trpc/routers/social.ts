@@ -41,7 +41,7 @@ async function executePublish(
 ): Promise<SocialPublishResult & { contentItemId: string }> {
   // a. Fetch the content item (RLS-scoped)
   const { data: contentItem, error: ciError } = await supabase
-    .from('content_items' as any)
+    .from('content_items')
     .select('*')
     .eq('id', contentItemId)
     .single()
@@ -82,7 +82,7 @@ async function executePublish(
 
   // c. Find social connection for brand + platform (service role to bypass RLS)
   const { data: connection, error: connError } = await supabaseAdmin
-    .from('social_connections' as any)
+    .from('social_connections')
     .select('*')
     .eq('brand_id', project.brand_id)
     .eq('platform', contentItem.platform)
@@ -178,8 +178,9 @@ async function executePublish(
   } catch (publishErr) {
     // o. On failure: log and re-throw
     await supabaseAdmin
-      .from('publish_log' as any)
+      .from('publish_log')
       .insert({
+        organization_id: orgId,
         content_item_id: contentItemId,
         platform: contentItem.platform,
         status: 'failed',
@@ -196,8 +197,9 @@ async function executePublish(
   // Check if the platform publisher returned a failure result (non-throwing)
   if (!result.success) {
     await supabaseAdmin
-      .from('publish_log' as any)
+      .from('publish_log')
       .insert({
+        organization_id: orgId,
         content_item_id: contentItemId,
         platform: contentItem.platform,
         status: 'failed',
@@ -214,7 +216,7 @@ async function executePublish(
   // k. On success: update content_item
   const existingMetadata = (contentItem.metadata ?? {}) as Record<string, any>
   await supabase
-    .from('content_items' as any)
+    .from('content_items')
     .update({
       published_at: new Date().toISOString(),
       published_url: result.platformPostUrl ?? null,
@@ -227,7 +229,7 @@ async function executePublish(
 
   // l. Check if all content items for this task are published, then update task
   const { data: siblings } = await supabase
-    .from('content_items' as any)
+    .from('content_items')
     .select('id, published_at')
     .eq('task_id', contentItem.task_id)
 
@@ -244,8 +246,9 @@ async function executePublish(
 
   // m. Insert publish_log with success
   await supabaseAdmin
-    .from('publish_log' as any)
+    .from('publish_log')
     .insert({
+      organization_id: orgId,
       content_item_id: contentItemId,
       platform: contentItem.platform,
       status: 'success',
@@ -273,7 +276,7 @@ export const socialRouter = createTRPCRouter({
     .input(z.object({ brandId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       const { data, error } = await ctx.supabase
-        .from('social_connections' as any)
+        .from('social_connections')
         .select('*')
         .eq('brand_id', input.brandId)
         .eq('organization_id', ctx.orgId)
@@ -293,7 +296,7 @@ export const socialRouter = createTRPCRouter({
   // -------------------------------------------------------------------------
   getConnectionsByOrg: orgProcedure.query(async ({ ctx }) => {
     const { data, error } = await ctx.supabase
-      .from('social_connections' as any)
+      .from('social_connections')
       .select('*')
       .eq('organization_id', ctx.orgId)
 
@@ -334,7 +337,7 @@ export const socialRouter = createTRPCRouter({
     .input(z.object({ connectionId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
       const { error } = await ctx.supabase
-        .from('social_connections' as any)
+        .from('social_connections')
         .delete()
         .eq('id', input.connectionId)
         .eq('organization_id', ctx.orgId)
@@ -365,7 +368,7 @@ export const socialRouter = createTRPCRouter({
     .input(z.object({ contentItemId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       const { data, error } = await ctx.supabase
-        .from('publish_log' as any)
+        .from('publish_log')
         .select('*')
         .eq('content_item_id', input.contentItemId)
         .order('attempted_at', { ascending: false })
@@ -388,7 +391,7 @@ export const socialRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       // Fetch the publish log entry to get the content_item_id
       const { data: logEntry, error: logError } = await ctx.supabase
-        .from('publish_log' as any)
+        .from('publish_log')
         .select('*')
         .eq('id', input.publishLogId)
         .single()
@@ -410,7 +413,7 @@ export const socialRouter = createTRPCRouter({
       // Update the retry count on the original log entry
       const currentRetryCount = ((logEntry as any).retry_count as number) ?? 0
       await supabaseAdmin
-        .from('publish_log' as any)
+        .from('publish_log')
         .update({ retry_count: currentRetryCount + 1 })
         .eq('id', input.publishLogId)
 
@@ -424,7 +427,7 @@ export const socialRouter = createTRPCRouter({
     .input(z.object({ connectionId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       const { data: connection, error } = await supabaseAdmin
-        .from('social_connections' as any)
+        .from('social_connections')
         .select('*')
         .eq('id', input.connectionId)
         .eq('organization_id', ctx.orgId)

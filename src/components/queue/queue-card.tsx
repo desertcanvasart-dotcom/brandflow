@@ -66,8 +66,9 @@ export type PipelineItem = {
   task_id: string
   platform: string
   body: string | null
-  media_urls: string[]
-  hashtags: string[]
+  // Nullable in the DB — line 167 already guards for it.
+  media_urls: string[] | null
+  hashtags: string[] | null
   scheduled_at: string | null
   published_at: string | null
   published_url: string | null
@@ -254,7 +255,7 @@ export function QueueCard({
         <div className="flex gap-2 mb-2">
           {hasThumb && (
             <img
-              src={item.media_urls[0]}
+              src={item.media_urls?.[0]}
               alt=""
               className="h-8 w-8 rounded object-cover shrink-0 bg-muted"
             />

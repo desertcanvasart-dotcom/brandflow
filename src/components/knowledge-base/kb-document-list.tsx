@@ -268,9 +268,9 @@ export function KBDocumentList({ brandId, category, knowledgeScope, search }: KB
                     </span>
                   )}
                 </div>
-                {doc.word_count > 0 && (
+                {(doc.word_count ?? 0) > 0 && (
                   <span className="text-[10px] text-muted-foreground">
-                    {doc.word_count.toLocaleString()} words
+                    {doc.word_count?.toLocaleString()} words
                   </span>
                 )}
               </div>
@@ -399,9 +399,9 @@ export function KBDocumentList({ brandId, category, knowledgeScope, search }: KB
                       {viewingDoc.chunk_count} segments indexed
                     </Badge>
                   )}
-                  {viewingDoc.word_count > 0 && (
+                  {(viewingDoc.word_count ?? 0) > 0 && (
                     <Badge variant="outline" className="text-xs">
-                      {viewingDoc.word_count.toLocaleString()} words
+                      {viewingDoc.word_count?.toLocaleString()} words
                     </Badge>
                   )}
                   {viewingDoc.file_size && (

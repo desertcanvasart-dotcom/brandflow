@@ -14,7 +14,7 @@ import type { TaskStatus } from '@/types/enums'
 import { Calendar, ExternalLink } from 'lucide-react'
 
 interface DrillDownFilter {
-  status?: string
+  status?: TaskStatus
   assigneeId?: string
   projectId?: string
   label: string

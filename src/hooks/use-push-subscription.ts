@@ -72,9 +72,11 @@ export function usePushSubscription() {
       // Subscribe to push
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
+        // Cast: lib.dom types Uint8Array as ArrayBufferLike-backed, while
+        // applicationServerKey wants an ArrayBuffer-backed view.
         applicationServerKey: urlBase64ToUint8Array(
           process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!
-        ),
+        ) as BufferSource,
       })
 
       const json = subscription.toJSON()

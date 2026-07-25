@@ -16,6 +16,7 @@ import { ProjectProgressChart } from '@/components/analytics/project-progress'
 import { TeamWorkloadChart } from '@/components/analytics/team-workload'
 import { ContentByPlatformChart, ContentByStatusChart } from '@/components/analytics/content-pipeline'
 import { AiInsights } from '@/components/analytics/ai-insights'
+import type { TaskStatus } from '@/types/enums'
 import { DateComparison } from '@/components/analytics/date-comparison'
 import { DrillDownSheet } from '@/components/analytics/drill-down-sheet'
 
@@ -30,7 +31,7 @@ const DATE_RANGE_LABELS: Record<DateRange, string> = {
 }
 
 interface DrillDownFilter {
-  status?: string
+  status?: TaskStatus
   assigneeId?: string
   projectId?: string
   label: string

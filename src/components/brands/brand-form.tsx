@@ -29,7 +29,7 @@ interface BrandFormProps {
     description: string | null
     website_url: string | null
     logo_url: string | null
-    platforms: ContentPlatform[]
+    platforms: ContentPlatform[] | null
   }
 }
 

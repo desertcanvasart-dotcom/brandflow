@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import type { Database } from '@/types/database'
 
 export async function trackEvent(
   notificationId: string,
@@ -11,7 +12,7 @@ export async function trackEvent(
       notification_id: notificationId,
       channel,
       event,
-      metadata: (metadata ?? {}) as Record<string, unknown>,
+      metadata: (metadata ?? {}) as Database['public']['Tables']['notification_events']['Insert']['metadata'],
     })
   } catch (error) {
     console.error('[notification-analytics] Failed to track event:', error)

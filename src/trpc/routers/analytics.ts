@@ -411,7 +411,11 @@ export const analyticsRouter = createTRPCRouter({
     .input(
       z.object({
         brandId: z.string().uuid().optional(),
-        status: z.string().optional(),
+        status: z.enum([
+          'backlog', 'todo', 'in_progress', 'in_review',
+          'client_review', 'approved', 'scheduled', 'publishing', 'published',
+          'blocked', 'done',
+        ]).optional(),
         assigneeId: z.string().uuid().optional(),
         projectId: z.string().uuid().optional(),
         limit: z.number().min(1).max(50).optional().default(20),
