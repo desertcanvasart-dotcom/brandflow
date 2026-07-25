@@ -11,14 +11,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Plus, ChevronDown, ChevronRight, Calendar, Check } from 'lucide-react'
+import { Plus, ChevronDown, ChevronRight, Calendar, Check, Flag } from 'lucide-react'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import { TASK_STATUS_LABELS, TASK_STATUS_COLORS } from '@/lib/constants'
 import { formatDate } from '@/lib/utils'
 import { TaskDetailPanel } from '@/components/tasks/task-detail-panel'
 import { usePermissions } from '@/hooks/use-permissions'
+import { MilestoneDialog } from './milestone-dialog'
 import type { Database } from '@/types/database'
+
+type PhaseRow = Database['public']['Tables']['phases']['Row']
 
 type PhaseStatus = 'not_started' | 'in_progress' | 'completed' | 'skipped'
 
@@ -39,6 +42,7 @@ const PHASE_STATUS_OPTIONS: { value: PhaseStatus; label: string }[] = [
 export function PhaseTracker({ projectId }: { projectId: string }) {
   const [expandedPhases, setExpandedPhases] = useState<Set<string>>(new Set())
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
+  const [milestonePhase, setMilestonePhase] = useState<PhaseRow | null>(null)
 
   const utils = trpc.useUtils()
   const { canManageProjects } = usePermissions()
@@ -177,11 +181,28 @@ export function PhaseTracker({ projectId }: { projectId: string }) {
                       {phase.milestone_name && (
                         <span className="text-xs text-muted-foreground">
                           {phase.milestone_name}
+                          {phase.milestone_date
+                            ? ` · ${formatDate(phase.milestone_date)}`
+                            : ''}
                         </span>
                       )}
                       <span className="text-xs text-muted-foreground">
                         {phaseTasks.length} tasks
                       </span>
+                      {canManageProjects && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 px-2 text-xs"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setMilestonePhase(phase)
+                          }}
+                        >
+                          <Flag className="mr-1 h-3 w-3" />
+                          {phase.milestone_name ? 'Edit' : 'Milestone'}
+                        </Button>
+                      )}
                     </div>
                   </div>
                   <Progress value={progress} className="h-1.5 mt-2" />
@@ -260,6 +281,12 @@ export function PhaseTracker({ projectId }: { projectId: string }) {
           onClose={() => setSelectedTaskId(null)}
         />
       )}
+
+      <MilestoneDialog
+        projectId={projectId}
+        phase={milestonePhase}
+        onOpenChange={(open) => !open && setMilestonePhase(null)}
+      />
     </>
   )
 }
