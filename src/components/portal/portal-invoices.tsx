@@ -3,7 +3,8 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Receipt } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Receipt, Download } from 'lucide-react'
 import { trpc } from '@/trpc/client'
 import { formatDate } from '@/lib/utils'
 import { formatMoney } from '@/lib/money'
@@ -82,9 +83,19 @@ export function PortalInvoices({ brandId }: { brandId: string }) {
                   <p className="mt-1 text-xs text-muted-foreground">{inv.notes}</p>
                 )}
               </div>
-              <span className="shrink-0 font-semibold">
-                {formatMoney(inv.total, inv.currency)}
-              </span>
+              <div className="flex shrink-0 items-center gap-3">
+                <span className="font-semibold">
+                  {formatMoney(inv.total, inv.currency)}
+                </span>
+                {inv.pdf_url && (
+                  <Button variant="outline" size="sm" asChild>
+                    <a href={inv.pdf_url} target="_blank" rel="noopener noreferrer">
+                      <Download className="mr-2 h-4 w-4" />
+                      PDF
+                    </a>
+                  </Button>
+                )}
+              </div>
             </CardContent>
           </Card>
         ))}
