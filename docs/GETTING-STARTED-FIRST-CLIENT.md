@@ -26,7 +26,7 @@ it, and how to confirm it took effect. Work top to bottom — later steps depend
 10. [Step 8 — Run one post all the way through](#step-8--run-one-post-all-the-way-through)
 11. [The weekly rhythm once you are live](#the-weekly-rhythm-once-you-are-live)
 12. [Verification checklist](#verification-checklist)
-13. [Known gaps as of this document](#known-gaps-as-of-this-document)
+13. [Current limitations](#current-limitations)
 
 ---
 
@@ -72,16 +72,17 @@ nothing rather than showing an error.
 | --- | --- | --- |
 | AI features (briefs, ad copy, SEO, reports) | `ANTHROPIC_API_KEY` | AI tools error or return nothing |
 | Semantic search + knowledge base recall | `OPENAI_API_KEY` (embeddings) | Documents upload but never become searchable |
-| **Scheduled publishing** | `CRON_SECRET` **and** an external scheduler hitting `/api/cron/publish-scheduled` | Posts sit in Scheduled forever and never go out |
-| Notification delivery + digests | Scheduler hitting `/api/cron/process-queue` and `/api/cron/digest` | Queued notifications never arrive |
+| **Scheduled publishing, digests, reminders, recurring invoices** | `CRON_SECRET` in Railway **and** the same value as a `CRON_SECRET` GitHub repository secret | Posts sit in Scheduled forever; digests and reminders never arrive |
+| Invoice + notification email | `RESEND_API_KEY` and `EMAIL_FROM` set to a sender on a Resend-verified domain | Emails are rejected; the app reports the failure |
 | Social publishing | `META_APP_ID`/`SECRET`, `TWITTER_CLIENT_ID`/`SECRET`, `LINKEDIN_CLIENT_ID`/`SECRET` | The connect buttons fail at the OAuth step |
 | Email in the project Emails tab | `GOOGLE_CLIENT_ID`/`SECRET` or `MICROSOFT_CLIENT_ID`/`SECRET`, plus `EMAIL_ENCRYPTION_KEY` | No mailbox can be connected |
 | Meeting recording → transcript | `DEEPGRAM_API_KEY`, `LIVEKIT_*` | Meetings work, transcripts never appear |
 
-> **The cron one matters most for your use case.** Deployment here is Railway, and `railway.toml`
-> does not define any scheduled jobs. Scheduling a post writes a row and waits for
-> `/api/cron/publish-scheduled` to come along. If nothing is calling that endpoint on a timer,
-> nothing will ever publish. Confirm this before you promise a client a posting calendar.
+> **On the scheduler.** Everything time-based runs from a GitHub Actions workflow
+> (`.github/workflows/cron.yml`) that calls the app's cron endpoints — publishing every 15 minutes,
+> digests and recurring invoices daily. It authenticates with `CRON_SECRET`, so if that repository
+> secret is missing or does not match Railway's, every run fails. They fail *visibly* in the Actions
+> tab rather than silently, which is where to look if scheduled posts stop going out.
 
 ---
 
@@ -242,11 +243,22 @@ one-off campaign, client-specific rituals.
 
 ### From an AI-generated brief
 
-There is a designed chain — meeting transcript → extracted intake → per-service briefs → generated
-tasks — reachable from the project's **Intake & Briefs** tab. It needs a completed meeting that has a
-transcript attached. **See [section 13](#known-gaps-as-of-this-document): there is currently no way
-to get a transcript onto a meeting through the UI**, so treat this path as unavailable and use the
-task library.
+There is a chain — meeting transcript → extracted intake → per-service briefs → generated tasks —
+reachable from the project's **Intake & Briefs** tab. It turns what a client said in the kickoff call
+into a task list.
+
+To use it, the kickoff meeting needs a transcript and must be marked completed:
+
+1. Open the meeting → **Transcript** tab → paste the transcript, or upload the text file your
+   meeting tool exported (`.txt`, `.vtt`, `.srt` — Zoom, Meet and Teams all export one of these).
+2. Leave **"Also mark this meeting completed"** ticked. Intake only reads transcripts from completed
+   meetings, so an un-completed one stays invisible to it.
+3. Project → **Intake & Briefs** → pick the meeting → **Extract**.
+4. Review the extracted intake, approve it, generate a brief per service, then generate tasks from
+   each approved brief.
+
+It is worth doing when a kickoff call covered a lot of ground. For a straightforward engagement the
+task library is faster.
 
 ### Then, for every task
 
@@ -346,11 +358,28 @@ Once the above is in place, the app is designed around a weekly loop:
 | Weekly | Project → **Chat** | Decisions logged in chat surface on the project Overview |
 | Monthly | `/analytics` | Throughput, workload, content by platform and status |
 | Monthly | `/ai` → Performance Report | AI narrative over that analytics data |
+| Monthly | `/invoices` | Bill the client — see below |
 
 One expectation to set now: **`/analytics` reports on your delivery, not on the client's social
 performance.** It counts tasks, projects, and content items in this system. It does not pull
 impressions, reach, or engagement back from Instagram or LinkedIn. For those numbers you still go to
 the platforms' own dashboards.
+
+### Billing the client
+
+**`/invoices`.** Create an invoice, add line items, set currency and tax, and send it — the client
+gets a PDF by email and sees it in their portal. Marking it **Paid** is you recording that they
+settled it; no money moves through the app.
+
+For a retainer, use the **Recurring** tab instead of raising the same invoice by hand every month.
+A schedule issues it every period automatically. Two things to know:
+
+- Invoices arrive as **drafts** unless you turn on **Send automatically**, so nothing reaches the
+  client without you looking at it first.
+- The billing day is capped at the 28th, so it exists in every month and never drifts.
+
+A schedule that is due shows a banner with **Generate due invoices**, so you can always issue on
+demand rather than waiting for the scheduler.
 
 ---
 
@@ -394,67 +423,41 @@ nothing if it is missing.
 - [ ] A scheduled item published on its own — proving the cron is actually running
 
 ---
+## Current limitations
 
-## Known gaps as of this document
+Verified against the codebase on 2026-07-25. Everything previously listed here as unwired has since
+been built; what remains are genuine boundaries of what the product does, not missing plumbing.
 
-Verified against the codebase on 2026-07-24. These are not configuration mistakes on your side —
-they are missing wiring, and each has a working backend behind it.
+### Analytics is your delivery data, not social performance
 
-### 1. ~~The social connection screen is unreachable~~ — fixed
+`/analytics` counts tasks, projects and content items in this system. It does **not** pull
+impressions, reach, engagement or follower growth back from Instagram, Facebook, X or LinkedIn. For
+those numbers you still go to each platform, or to whatever reporting tool you already use.
 
-`/settings?section=social-media` offered a **Manage** link to `/brands/{id}?tab=social`, but the
-brand detail page had no `social` tab and ignored the `tab` parameter entirely, so the link landed on
-Overview. The component rendering the connect buttons was not imported anywhere.
+This shapes what you can promise a client: this app can tell you *what you shipped and when*, not
+*how it performed*.
 
-**Fixed:** the brand detail page now has a **Social** tab and honours `?tab=`, so both the Manage
-link and a direct URL land in the right place.
+### Invoicing records, it does not collect
 
-### 2. ~~Meta accounts with multiple Pages cannot finish connecting~~ — fixed
+Invoices are a record, a PDF and an audit trail. Money does not move through the platform — there is
+no card payment, no Stripe Connect, no payout account. Marking an invoice **Paid** is you recording
+that the client settled it however they normally do.
 
-When the Meta OAuth callback found several Pages it stored them in an `httpOnly` cookie and redirected
-with `meta=select_page`, expecting a picker. The picker (`MetaPageSelector`) was imported nowhere, and
-the cookie could not be read by any client component — the route exposed only a `POST` to submit a
-choice, with no `GET` to read the list. The flow dead-ended with nothing to click.
+### Invoice PDFs are Latin-script only
 
-**Fixed:** the route now has a `GET` returning the Page list (display fields only — never the access
-tokens stored alongside them), the callback returns you to the brand's Social tab, and the picker
-opens there. Choosing a Page completes the connection, including any linked Instagram business
-account.
+The PDF renderer uses the standard PDF fonts, which are WinAnsi-encoded. Accented Latin is fine
+(*Sillage Égypte* renders correctly); Arabic or other non-Latin scripts will not. If you need to
+invoice a client whose legal name is in Arabic, put a Latin transliteration in the brand name.
 
-### 3. ~~LinkedIn accounts with multiple company pages cannot finish connecting~~ — fixed
+### Email needs a verified sender
 
-The same dead end as item 2, in the LinkedIn files: more than one administered company page stored a
-`linkedin_orgs_data` cookie, redirected with `linkedin=select_org`, and had no reachable picker.
+Invoice emails — and every other email this app sends — go out through Resend as `EMAIL_FROM`. If
+that is unset or points at a domain Resend has not verified for you, they are rejected. The app
+reports the failure rather than pretending it sent, but the invoice itself still saves and appears in
+the client portal.
 
-**Fixed** the same way — `/api/auth/linkedin/organizations` gained a `GET` returning display fields
-only, the callback returns you to the brand's Social tab, and `LinkedInOrgSelector` opens there.
+### Scheduled work depends on the scheduler
 
-### 4. The intake → brief → task chain cannot be started
-
-The **Intake & Briefs** tab extracts structured intake from a **completed meeting that has a
-transcript**, generates a brief per service, and generates tasks from the approved brief. That whole
-chain is implemented.
-
-But nothing in the UI writes a transcript to a meeting. `/api/transcribe` does exactly that using
-Deepgram — and no component calls it. The transcript import feature writes to meeting *sessions*, a
-separate table the intake extractor does not read. The meeting edit dialog does not expose a
-transcript field.
-
-So the Intake tab will always say "No completed meetings with transcripts available." **Use the task
-library instead** — it reaches the same destination.
-
-### 5. The AI content drafter is not mounted
-
-`ContentDrafter` — draft a post from a brief, with brand voice, per platform — is fully built and is
-imported by nothing. The `/ai` workspace exposes six tools and this is not among them. Ad Copy
-Generator is the nearest reachable substitute.
-
-### 6. Analytics is internal delivery data only
-
-Covered above, and worth repeating because it shapes what you can promise: no social platform metrics
-are pulled back into the system.
-
----
-
-*Item 5 is wiring an existing component into a page. Item 4 needs a transcript input added to the
-meeting UI.*
+Publishing, notification delivery, digests, due-date reminders and recurring invoices all run from
+GitHub Actions on a schedule. If the `CRON_SECRET` repository secret is missing or wrong, those runs
+fail visibly in the Actions tab — worth a glance if scheduled posts stop going out.
