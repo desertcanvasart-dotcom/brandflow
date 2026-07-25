@@ -26,7 +26,7 @@ confirm it took. Work top to bottom; later steps depend on earlier ones.
 9. [Step 7 — Run one page all the way through](#step-7--run-one-page-all-the-way-through)
 10. [The rhythm of a build](#the-rhythm-of-a-build)
 11. [Verification checklist](#verification-checklist)
-12. [Known gaps as of this document](#known-gaps-as-of-this-document)
+12. [Current limitations](#current-limitations)
 
 ---
 
@@ -101,8 +101,9 @@ erroring.
 | Semantic search + knowledge base recall | `OPENAI_API_KEY` (embeddings) | Documents upload but never become searchable |
 | **Figma import** | `FIGMA_CLIENT_ID` / `FIGMA_CLIENT_SECRET` | Connect button fails at OAuth |
 | **File and image uploads** | `R2_*` credentials, **plus the bucket's CORS allowing your app origin**, plus a genuinely public `R2_PUBLIC_URL` | Uploads fail outright, or succeed and render as broken images |
-| Kickoff call recording | `LIVEKIT_*`, `DEEPGRAM_API_KEY` | Meetings work, transcripts never appear |
-| Notification delivery + digests | `CRON_SECRET` plus a scheduler on `/api/cron/process-queue` and `/api/cron/digest` | Queued notifications never arrive |
+| Kickoff call recording | `LIVEKIT_*`, `DEEPGRAM_API_KEY` | Meetings work, but no transcript is captured — you can still paste one in by hand |
+| Invoice email | `RESEND_API_KEY` and `EMAIL_FROM` on a Resend-verified domain | Emails rejected; the invoice still saves and appears in the portal |
+| Notification delivery, digests, reminders, recurring invoices | `CRON_SECRET` in Railway **and** the same value as a `CRON_SECRET` GitHub repository secret | Scheduled runs fail — visibly, in the repo's Actions tab |
 | Email in the project Emails tab | `GOOGLE_CLIENT_ID`/`SECRET` or `MICROSOFT_CLIENT_ID`/`SECRET`, plus `EMAIL_ENCRYPTION_KEY` | No mailbox can be connected |
 
 Uploads deserve a note, because a website studio leans on them constantly — mockups, exports, brand
@@ -217,6 +218,10 @@ begins.
 
 This is what your client sees as progress in the portal, so keep it current.
 
+Each phase also takes a **milestone** — a name and a target date, set from the **Milestone** button
+on the phase. That is the line your client reads on their milestones view, so it is worth writing in
+their language ("Homepage design approved") rather than yours ("Design gate closed").
+
 ---
 
 ## Step 4 — Deliverables: designs, files, and Figma
@@ -267,9 +272,11 @@ to it**. A Figma import shows its thumbnail and an Open button through to the fi
 shows its name, type and version with a View button. So attaching the deliverable to the task is what
 puts it in front of the client — you no longer need to paste the link into the description.
 
-Annotations are still not shown in the portal (see
-[section 12](#known-gaps-as-of-this-document)), so written feedback comes back as a comment on Request
-Changes rather than as pins on the design.
+Clients can also **pin feedback directly onto a design**. Where a deliverable has something to look
+at — a Figma thumbnail or an image — a **Comment** button opens the design and lets them drop a pin
+exactly where they want a change. You see those pins on the same canvas in the task's Deliverable
+tab, and resolve them as you work through the round. That is the "portal annotations, consolidated"
+revision round the Design checklist asks for.
 
 The portal also shows a **milestones** view per project: your phases, in order, with a progress
 figure driven by the phase statuses you set in Step 3.
@@ -453,68 +460,42 @@ tasks are prompts to go look at Search Console yourself.
 - [ ] You know that sync is `manual` and gates must be ticked here by hand
 
 ---
+## Current limitations
 
-## Known gaps as of this document
+Verified against the codebase on 2026-07-25. Everything previously listed here as unwired has since
+been built; what remains are real boundaries of the product, not missing plumbing.
 
-Verified against the codebase on 2026-07-24. Each of these has a working backend behind it — the
-wiring is what is missing.
+### Phases come from the template, and only the template
 
-### 1. ~~Phase status cannot be changed anywhere in the UI~~ — fixed
+You can set a phase's status and its milestone, but you cannot add, rename, reorder or delete phases
+from the UI. A project keeps the six phases it was created with. If your methodology changes, that is
+a change to the org's workflow template (section 2a) and it applies to *new* projects only.
 
-Phases were created as `not_started` with no control anywhere to advance one — the Phases view called
-no phase mutation at all. Because the client portal computes project progress as
-`completed phases ÷ total phases`, every client saw *"0 of 6 phases complete"* and 0% for the entire
-build.
+### Analytics is delivery data, not website performance
 
-**Fixed:** the status badge in the Phases view is now a menu (manager and admin only) covering all
-four statuses, wired to the existing `phase.update`. Portal progress now moves as you complete
-phases.
+`/analytics` counts tasks, projects and phases. No traffic, rankings, Core Web Vitals or Search
+Console data comes back into the system. The Optimize phase's monitoring tasks are prompts to go look
+at those tools yourself.
 
-Still unwired on the same procedure: **milestone name and date**. `phase.update` accepts both, and
-the portal renders a milestone name when one is present, but no UI sets them — so the milestone line
-stays empty. Phase create, reorder, and delete are also uncalled; phases remain whatever the workflow
-template created.
+### Clients see the current version, not the history
 
-### 2. Design annotations are built but unreachable
+The portal shows each deliverable as it stands now. Version history — and the change notes you write
+when uploading a new version — stays internal.
 
-Pinned feedback on a deliverable — pin, rectangle, or arrow, placed at a percentage position so it
-survives resizing, with a body and a version number — is fully implemented in the API, and
-`AnnotationOverlay` and `AnnotationSidebar` are both written. Neither is imported anywhere.
+### Invoicing records, it does not collect
 
-This matters more here than anywhere else in the app: the seeded Design phase checklist explicitly
-says revision rounds are *"portal annotations only, consolidated."* That workflow cannot currently
-happen. Design feedback has to go in task comments as prose instead.
+`/invoices` produces an invoice, a PDF and an audit trail, and the client sees it in their portal.
+Money does not move through the platform. Marking an invoice **Paid** records that the client settled
+it however they normally do. For a staged build, the **Recurring** tab handles a monthly retainer;
+milestone-triggered billing is not automatic — raise those invoices as you hit each gate.
 
-### 3. ~~The client portal does not show deliverables~~ — fixed
+### Invoice PDFs are Latin-script only
 
-The portal review queue rendered only a task's title and description, so a client reviewing a design
-saw a task title. The cause was not just the missing UI: `deliverables` had a single org-scoped RLS
-policy, and a portal client belongs to their own organization, so they could not read deliverables at
-all.
+The PDF renderer uses the standard PDF fonts, which are WinAnsi-encoded. Accented Latin renders
+correctly; Arabic and other non-Latin scripts do not.
 
-**Fixed:** a client-side SELECT policy grants access by brand — the same pattern already used for
-tasks and comments — and the review queue now renders each deliverable with its type, version, a
-Figma thumbnail where there is one, and a link through to the file.
+### The pipeline syncs by hand
 
-Version *history* is still not exposed to clients; they see the current version of each deliverable.
-
-### 4. The intake → brief → task chain cannot be started
-
-The **Intake & Briefs** tab extracts structured intake from a completed meeting that has a
-transcript, generates a brief per service, then generates tasks from it. The chain is implemented,
-but nothing in the UI ever writes a transcript to a meeting: `/api/transcribe` does exactly that and
-has no caller, and the transcript import feature writes to meeting *sessions*, a different table the
-extractor does not read.
-
-For a website studio this matters less than elsewhere — the phase checklists already give you the
-task list the intake chain would have generated, and the pipeline's Dig skill covers the research.
-But it does mean the kickoff-recording-to-brief shortcut is unavailable.
-
-### 5. Analytics is internal delivery data only
-
-Covered above: no site traffic, rankings, or performance metrics flow back into the system.
-
----
-
-*Item 2 is the one to fix next — it is wiring two existing components into the deliverable panel, and
-it is what the Design phase checklist already assumes exists.*
+`PIPELINE_BRANDFLOW_SYNC` defaults to `manual`, which performs zero database access — it prints the
+phase/gate update for you to action in the app. `api` mode is specified but deliberately not built.
+Expect to tick gates here yourself as the pipeline advances.
