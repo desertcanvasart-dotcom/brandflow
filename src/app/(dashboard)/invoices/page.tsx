@@ -26,6 +26,8 @@ import { formatDate } from '@/lib/utils'
 import { formatMoney } from '@/lib/money'
 import { usePermissions } from '@/hooks/use-permissions'
 import { InvoiceFormDialog } from '@/components/invoices/invoice-form-dialog'
+import { RecurringSchedules } from '@/components/invoices/recurring-schedules'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { InvoiceStatus } from '@/types/enums'
 
 const STATUS_STYLES: Record<InvoiceStatus, string> = {
@@ -114,6 +116,17 @@ export default function InvoicesPage() {
           )}
         </div>
 
+        <Tabs defaultValue="invoices" className="w-full">
+          <TabsList>
+            <TabsTrigger value="invoices">Invoices</TabsTrigger>
+            <TabsTrigger value="recurring">Recurring</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="recurring" className="mt-6">
+            <RecurringSchedules canManage={canManageProjects} />
+          </TabsContent>
+
+          <TabsContent value="invoices" className="mt-6 space-y-6">
         <div className="flex flex-wrap items-center gap-3">
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger className="w-44">
@@ -254,6 +267,8 @@ export default function InvoicesPage() {
             }}
           />
         )}
+          </TabsContent>
+        </Tabs>
       </div>
     </>
   )

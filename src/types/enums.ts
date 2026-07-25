@@ -202,3 +202,5 @@ export type TranscriptChatRole = 'user' | 'assistant'
 export type ChannelType = 'project' | 'direct' | 'general' | 'announcement'
 
 export type InvoiceStatus = 'draft' | 'sent' | 'paid' | 'void'
+
+export type InvoiceCadence = 'monthly' | 'quarterly' | 'yearly'
