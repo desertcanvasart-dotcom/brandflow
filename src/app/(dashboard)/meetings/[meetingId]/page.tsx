@@ -21,6 +21,7 @@ import {
 import { formatDate } from '@/lib/utils'
 import { VideoRoom } from '@/components/meetings/video-room'
 import { TranscriptViewer } from '@/components/meetings/transcript-viewer'
+import { TranscriptInput } from '@/components/meetings/transcript-input'
 import { MeetingSummarizer } from '@/components/ai/meeting-summarizer'
 import { BriefGenerator } from '@/components/ai/brief-generator'
 import { EditMeetingDialog } from '@/components/meetings/edit-meeting-dialog'
@@ -257,10 +258,15 @@ export default function MeetingDetailPage({
             </div>
           </TabsContent>
 
-          <TabsContent value="transcript" className="mt-6">
+          <TabsContent value="transcript" className="mt-6 space-y-6">
             <TranscriptViewer
               transcript={meeting.transcript}
               summary={meeting.summary}
+            />
+            <TranscriptInput
+              meetingId={meeting.id}
+              status={meeting.status}
+              hasTranscript={!!meeting.transcript}
             />
           </TabsContent>
 

@@ -9,6 +9,7 @@ import { PerformanceReport } from '@/components/ai/performance-report'
 import { CompetitorAnalysis } from '@/components/ai/competitor-analysis'
 import { CtaSuggestions } from '@/components/ai/cta-suggestions'
 import { BrandStrategyManager } from '@/components/ai/brand-strategy-manager'
+import { ContentDrafterTool } from '@/components/ai/content-drafter-tool'
 import {
   Megaphone,
   MousePointerClick,
@@ -16,9 +17,10 @@ import {
   Target,
   BarChart3,
   Lightbulb,
+  PenTool,
 } from 'lucide-react'
 
-type ToolKey = 'ad-copy' | 'cta' | 'seo' | 'competitor' | 'performance' | 'strategy'
+type ToolKey = 'ad-copy' | 'cta' | 'draft' | 'seo' | 'competitor' | 'performance' | 'strategy'
 
 const TOOLS: {
   key: ToolKey
@@ -42,6 +44,14 @@ const TOOLS: {
     iconColor: 'text-emerald-500',
     title: 'CTA Suggestions',
     description: 'Get high-converting call-to-action variations',
+    section: 'content',
+  },
+  {
+    key: 'draft',
+    icon: PenTool,
+    iconColor: 'text-blue-500',
+    title: 'Content Drafter',
+    description: 'Draft a post from a brief, in the brand\u2019s voice, per platform',
     section: 'content',
   },
   {
@@ -81,6 +91,7 @@ const TOOLS: {
 const TOOL_COMPONENTS: Record<ToolKey, React.FC> = {
   'ad-copy': AdCopyGenerator,
   cta: CtaSuggestions,
+  draft: ContentDrafterTool,
   seo: SeoResearch,
   competitor: CompetitorAnalysis,
   performance: PerformanceReport,
