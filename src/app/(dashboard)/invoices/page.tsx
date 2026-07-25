@@ -62,7 +62,18 @@ export default function InvoicesPage() {
   const sendMutation = trpc.invoice.send.useMutation({
     onSuccess: (inv) => {
       refresh()
-      toast.success(`${inv?.reference} sent — your client can now see it`)
+      // The invoice is sent either way — the client can see it in the
+      // portal. Only the email may have failed, so say which.
+      if (inv?.delivery?.emailError) {
+        toast.warning(
+          `${inv.reference} is visible in the client portal, but the email failed: ${inv.delivery.emailError}`,
+          { duration: 8000 },
+        )
+      } else if (inv?.delivery?.emailedTo) {
+        toast.success(`${inv.reference} emailed to ${inv.delivery.emailedTo}`)
+      } else {
+        toast.success(`${inv?.reference} sent — your client can now see it`)
+      }
     },
     onError,
   })
@@ -242,10 +253,26 @@ export default function InvoicesPage() {
                               </DropdownMenuItem>
                             </>
                           )}
-                          {(inv.status === 'paid' || inv.status === 'void') && (
-                            <DropdownMenuItem disabled>
-                              No actions — this invoice is closed
-                            </DropdownMenuItem>
+                          {(inv.status === 'paid' || inv.status === 'void') &&
+                            !inv.pdf_url && (
+                              <DropdownMenuItem disabled>
+                                No actions — this invoice is closed
+                              </DropdownMenuItem>
+                            )}
+                          {inv.pdf_url && (
+                            <>
+                              {inv.status !== 'draft' && <DropdownMenuSeparator />}
+                              <DropdownMenuItem asChild>
+                                <a
+                                  href={inv.pdf_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <FileText className="mr-2 h-4 w-4" />
+                                  Download PDF
+                                </a>
+                              </DropdownMenuItem>
+                            </>
                           )}
                         </DropdownMenuContent>
                       </DropdownMenu>

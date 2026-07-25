@@ -1877,7 +1877,10 @@ export type Database = {
           notes: string | null
           number: number
           organization_id: string
+          emailed_at: string | null
+          emailed_to: string | null
           paid_at: string | null
+          pdf_url: string | null
           period_end: string | null
           period_start: string | null
           project_id: string | null
@@ -1902,7 +1905,10 @@ export type Database = {
           notes?: string | null
           number: number
           organization_id: string
+          emailed_at?: string | null
+          emailed_to?: string | null
           paid_at?: string | null
+          pdf_url?: string | null
           period_end?: string | null
           period_start?: string | null
           project_id?: string | null
@@ -1927,7 +1933,10 @@ export type Database = {
           notes?: string | null
           number?: number
           organization_id?: string
+          emailed_at?: string | null
+          emailed_to?: string | null
           paid_at?: string | null
+          pdf_url?: string | null
           period_end?: string | null
           period_start?: string | null
           project_id?: string | null
