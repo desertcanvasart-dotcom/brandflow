@@ -1,0 +1,119 @@
+name: Scheduled jobs
+
+# Every /api/cron/* endpoint in this app is a GET guarded by
+# `Authorization: Bearer $CRON_SECRET`. Nothing was calling them — there
+# is no Railway cron and, until this file, no Actions schedule — so
+# scheduled publishing, notification delivery, digests, due-date
+# reminders, mailbox sync and recurring invoices were all dormant.
+#
+# GitHub applies `schedule` at the workflow level, not per job, so the
+# jobs below are gated on which schedule fired. Manual runs
+# (workflow_dispatch) pick a group from the dropdown.
+#
+# SETUP — one repo secret is required:
+#   Settings → Secrets and variables → Actions → New repository secret
+#     CRON_SECRET   must match CRON_SECRET in Railway exactly
+#   Optionally set a variable APP_URL to override the default below.
+#
+# This repo is public, so scheduled workflows also pause after 60 days
+# of no repository activity. GitHub emails before that happens; pushing
+# any commit resets the clock.
+
+on:
+  schedule:
+    # Every 15 minutes — time-sensitive delivery.
+    - cron: '*/15 * * * *'
+    # Hourly — calendar reconciliation.
+    - cron: '0 * * * *'
+    # 08:00 UTC daily — things a human reads or is billed by.
+    - cron: '0 8 * * *'
+    # 03:00 UTC daily — maintenance, deliberately off-peak.
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      group:
+        description: Which group to run now
+        required: true
+        default: frequent
+        type: choice
+        options: [frequent, hourly, daily, maintenance]
+
+concurrency:
+  # A slow run must never overlap the next tick — several of these
+  # endpoints claim rows and would contend with themselves.
+  group: cron-${{ github.event.schedule || inputs.group }}
+  cancel-in-progress: false
+
+env:
+  APP_URL: ${{ vars.APP_URL || 'https://agencybeats.com' }}
+
+jobs:
+  frequent:
+    if: github.event.schedule == '*/15 * * * *' || inputs.group == 'frequent'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish scheduled content
+        run: |
+          curl -fsS --max-time 120 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/publish-scheduled"
+      - name: Deliver queued notifications
+        if: always()
+        run: |
+          curl -fsS --max-time 120 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/process-queue"
+      - name: Sync mailboxes
+        if: always()
+        run: |
+          curl -fsS --max-time 120 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/email-sync"
+
+  hourly:
+    if: github.event.schedule == '0 * * * *' || inputs.group == 'hourly'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync calendars
+        run: |
+          curl -fsS --max-time 120 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/calendar-sync"
+
+  daily:
+    if: github.event.schedule == '0 8 * * *' || inputs.group == 'daily'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Issue due retainer invoices
+        run: |
+          curl -fsS --max-time 300 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/recurring-invoices"
+      - name: Send digests
+        if: always()
+        run: |
+          curl -fsS --max-time 300 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/digest"
+      - name: Send due-date reminders
+        if: always()
+        run: |
+          curl -fsS --max-time 300 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/due-reminders"
+
+  maintenance:
+    if: github.event.schedule == '0 3 * * *' || inputs.group == 'maintenance'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Archive old notifications
+        run: |
+          curl -fsS --max-time 300 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/archive"
+      - name: Renew mailbox watches
+        if: always()
+        run: |
+          curl -fsS --max-time 300 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/email-watch"
