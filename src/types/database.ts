@@ -3587,6 +3587,9 @@ export type Database = {
           reference: string
           status: 'draft' | 'sent' | 'paid' | 'void'
           currency: string
+          schedule_id: string | null
+          period_start: string | null
+          period_end: string | null
           issue_date: string
           due_date: string | null
           subtotal: number
@@ -3609,6 +3612,9 @@ export type Database = {
           reference: string
           status?: 'draft' | 'sent' | 'paid' | 'void'
           currency?: string
+          schedule_id?: string | null
+          period_start?: string | null
+          period_end?: string | null
           issue_date?: string
           due_date?: string | null
           subtotal?: number
@@ -3700,6 +3706,106 @@ export type Database = {
         }
         Relationships: []
       }
+      invoice_schedules: {
+        Row: {
+          id: string
+          organization_id: string
+          brand_id: string
+          project_id: string | null
+          name: string
+          cadence: 'monthly' | 'quarterly' | 'yearly'
+          currency: string
+          tax_rate: number | null
+          notes: string | null
+          anchor_day: number
+          next_issue_date: string
+          end_date: string | null
+          auto_send: boolean
+          is_active: boolean
+          last_generated_at: string | null
+          created_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          brand_id: string
+          project_id?: string | null
+          name: string
+          cadence?: 'monthly' | 'quarterly' | 'yearly'
+          currency?: string
+          tax_rate?: number | null
+          notes?: string | null
+          anchor_day?: number
+          next_issue_date: string
+          end_date?: string | null
+          auto_send?: boolean
+          is_active?: boolean
+          last_generated_at?: string | null
+          created_by: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          project_id?: string | null
+          name?: string
+          cadence?: 'monthly' | 'quarterly' | 'yearly'
+          currency?: string
+          tax_rate?: number | null
+          notes?: string | null
+          anchor_day?: number
+          next_issue_date?: string
+          end_date?: string | null
+          auto_send?: boolean
+          is_active?: boolean
+          last_generated_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'invoice_schedules_brand_id_fkey'
+            columns: ['brand_id']
+            isOneToOne: false
+            referencedRelation: 'brands'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      invoice_schedule_line_items: {
+        Row: {
+          id: string
+          schedule_id: string
+          description: string
+          quantity: number
+          unit_price: number
+          sort_order: number
+        }
+        Insert: {
+          id?: string
+          schedule_id: string
+          description: string
+          quantity?: number
+          unit_price?: number
+          sort_order?: number
+        }
+        Update: {
+          description?: string
+          quantity?: number
+          unit_price?: number
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'invoice_schedule_line_items_schedule_id_fkey'
+            columns: ['schedule_id']
+            isOneToOne: false
+            referencedRelation: 'invoice_schedules'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: Record<string, never>
     Functions: Record<string, never>
@@ -3728,6 +3834,7 @@ export type Database = {
       intake_confidence: 'high' | 'medium' | 'low'
       channel_type: 'project' | 'direct' | 'general' | 'announcement'
       invoice_status: 'draft' | 'sent' | 'paid' | 'void'
+      invoice_cadence: 'monthly' | 'quarterly' | 'yearly'
     }
     CompositeTypes: Record<string, never>
   }
