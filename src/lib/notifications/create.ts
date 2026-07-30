@@ -3,6 +3,7 @@ import type { Database } from '@/types/database'
 import type { NotificationType, NotificationActionType } from '@/types/enums'
 import {
   taskAssignedEmail,
+  taskDueSoonEmail,
   commentAddedEmail,
   contentScheduledEmail,
   contentPublishedEmail,
@@ -153,6 +154,13 @@ function buildEmailTemplate(
         taskTitle: meta.taskTitle ?? 'Untitled Task',
         projectName: meta.projectName ?? '',
         assignedByName: meta.actorName ?? 'Someone',
+        taskUrl: params.link ?? '/',
+      })
+    case 'due_date_approaching':
+      return taskDueSoonEmail({
+        taskTitle: meta.taskTitle ?? 'Untitled Task',
+        projectName: meta.projectName ?? '',
+        dueDate: meta.dueDate ?? '',
         taskUrl: params.link ?? '/',
       })
     case 'comment_added':

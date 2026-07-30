@@ -4,11 +4,19 @@ import { publishToFacebook, publishToInstagram } from '@/lib/social/meta'
 import { publishTweet } from '@/lib/social/twitter'
 import { publishToLinkedIn } from '@/lib/social/linkedin'
 import { isTokenExpired, refreshConnectionToken } from '@/lib/social/oauth'
+import { createNotification } from '@/lib/notifications/create'
 import type { SocialPublishRequest } from '@/lib/social/types'
 import type { Json } from '@/types/database'
 
 const MAX_BATCH_SIZE = 50
 const MAX_RETRIES = 3
+
+/**
+ * These notifications originate from the cron, not a person. `createNotification`
+ * only uses `actorId` to avoid notifying someone about their own action, and no
+ * real user id can equal this sentinel, so the recipient is always notified.
+ */
+const SYSTEM_ACTOR_ID = 'system'
 
 export async function GET(req: NextRequest) {
   // Verify cron secret
@@ -127,12 +135,20 @@ export async function GET(req: NextRequest) {
           // Create notification for missing connection
           if (task.assignee_id) {
             await createNotification({
-              userId: task.assignee_id,
-              organizationId: project.organization_id,
+              supabase: supabaseAdmin,
+              orgId: project.organization_id,
+              recipientUserId: task.assignee_id,
+              actorId: SYSTEM_ACTOR_ID,
+              type: 'social_publish_failed',
               title: 'Publishing skipped — no social connection',
               body: `No active ${contentItem.platform} connection found. Please reconnect the account.`,
-              type: 'task_updated',
               link: `/brands/${project.brand_id}`,
+              metadata: {
+                task_id: task.id,
+                content_item_id: contentItem.id,
+                platform: contentItem.platform,
+                reason: 'no_active_connection',
+              },
             })
           }
 
@@ -163,12 +179,20 @@ export async function GET(req: NextRequest) {
 
             if (task.assignee_id) {
               await createNotification({
-                userId: task.assignee_id,
-                organizationId: project.organization_id,
+                supabase: supabaseAdmin,
+                orgId: project.organization_id,
+                recipientUserId: task.assignee_id,
+                actorId: SYSTEM_ACTOR_ID,
+                type: 'social_publish_failed',
                 title: 'Publishing failed — token expired',
                 body: `The ${contentItem.platform} token has expired and could not be refreshed. Please reconnect.`,
-                type: 'task_updated',
                 link: `/brands/${project.brand_id}`,
+                metadata: {
+                  task_id: task.id,
+                  content_item_id: contentItem.id,
+                  platform: contentItem.platform,
+                  reason: 'token_refresh_failed',
+                },
               })
             }
 
@@ -271,12 +295,21 @@ export async function GET(req: NextRequest) {
           // Notify assignee of successful publish
           if (task.assignee_id) {
             await createNotification({
-              userId: task.assignee_id,
-              organizationId: project.organization_id,
+              supabase: supabaseAdmin,
+              orgId: project.organization_id,
+              recipientUserId: task.assignee_id,
+              actorId: SYSTEM_ACTOR_ID,
+              type: 'social_published',
               title: 'Content published successfully',
               body: `Your ${contentItem.platform} post has been published.`,
-              type: 'task_updated',
               link: result.platformPostUrl ?? `/projects/${project.id}`,
+              metadata: {
+                task_id: task.id,
+                content_item_id: contentItem.id,
+                platform: contentItem.platform,
+                platform_post_id: result.platformPostId ?? null,
+                platform_post_url: result.platformPostUrl ?? null,
+              },
             })
           }
 
@@ -311,12 +344,23 @@ export async function GET(req: NextRequest) {
 
             if (task.assignee_id) {
               await createNotification({
-                userId: task.assignee_id,
-                organizationId: project.organization_id,
+                supabase: supabaseAdmin,
+                orgId: project.organization_id,
+                recipientUserId: task.assignee_id,
+                actorId: SYSTEM_ACTOR_ID,
+                type: 'social_publish_failed',
                 title: 'Publishing permanently failed',
                 body: `Failed to publish to ${contentItem.platform} after ${MAX_RETRIES} attempts: ${result.error ?? 'Unknown error'}`,
-                type: 'task_updated',
                 link: `/projects/${project.id}`,
+                metadata: {
+                  task_id: task.id,
+                  content_item_id: contentItem.id,
+                  platform: contentItem.platform,
+                  reason: 'publish_failed',
+                  retry_count: newRetryCount,
+                  is_permanent_failure: true,
+                  error: result.error ?? 'Unknown error',
+                },
               })
             }
           } else {
@@ -336,12 +380,23 @@ export async function GET(req: NextRequest) {
 
             if (task.assignee_id) {
               await createNotification({
-                userId: task.assignee_id,
-                organizationId: project.organization_id,
+                supabase: supabaseAdmin,
+                orgId: project.organization_id,
+                recipientUserId: task.assignee_id,
+                actorId: SYSTEM_ACTOR_ID,
+                type: 'social_publish_failed',
                 title: 'Publishing failed — will retry',
                 body: `Failed to publish to ${contentItem.platform} (attempt ${newRetryCount}/${MAX_RETRIES}): ${result.error ?? 'Unknown error'}`,
-                type: 'task_updated',
                 link: `/projects/${project.id}`,
+                metadata: {
+                  task_id: task.id,
+                  content_item_id: contentItem.id,
+                  platform: contentItem.platform,
+                  reason: 'publish_failed',
+                  retry_count: newRetryCount,
+                  is_permanent_failure: false,
+                  error: result.error ?? 'Unknown error',
+                },
               })
             }
           }
@@ -374,24 +429,4 @@ async function revertTaskStatus(taskId: string) {
     .update({ status: 'scheduled' })
     .eq('id', taskId)
     .eq('status', 'publishing')
-}
-
-/** Create an in-app notification via direct insert */
-async function createNotification(params: {
-  userId: string
-  organizationId: string
-  title: string
-  body: string
-  type: string
-  link?: string
-}) {
-  await supabaseAdmin.from('notifications').insert({
-    user_id: params.userId,
-    organization_id: params.organizationId,
-    title: params.title,
-    body: params.body,
-    type: params.type,
-    link: params.link ?? null,
-    is_read: false,
-  })
 }

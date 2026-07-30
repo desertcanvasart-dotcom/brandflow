@@ -22,6 +22,76 @@ const categoryEnum = z.enum([
 
 const knowledgeScopeEnum = z.enum(['agency', 'brand', 'project'])
 
+type KnowledgeScope = z.infer<typeof knowledgeScopeEnum>
+
+type ScopeInput = {
+  brandId?: string
+  knowledgeScope?: KnowledgeScope
+  projectId?: string
+}
+
+/**
+ * Keeps the stored scope label in agreement with the thing that actually
+ * isolates a document.
+ *
+ * Retrieval isolation comes from brand_id and nothing else: match_embeddings
+ * (migration 032) returns rows where brand_id = the asking brand OR brand_id
+ * IS NULL, and resolve_embedding_brand reads that brand_id straight off
+ * knowledge_base_documents. knowledge_scope is a filing label — the library
+ * list filter is its only consumer.
+ *
+ * A row saved as scope 'brand' or 'project' with brand_id NULL is therefore
+ * agency-wide in practice and surfaces in every client's AI context while
+ * claiming to belong to one. These checks make that state unreachable on new
+ * writes; they say nothing about rows already stored.
+ */
+function checkScopeConsistency<T extends ScopeInput>(
+  input: T,
+  ctx: z.core.$RefinementCtx<T>
+): void {
+  // No label supplied — resolveKnowledgeScope derives one from the brand
+  // assignment, so there is nothing that can contradict it.
+  if (!input.knowledgeScope) return
+
+  if (input.knowledgeScope === 'agency') {
+    if (input.brandId) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['brandId'],
+        message:
+          'Agency-wide knowledge cannot be assigned to a brand — assigning one limits AI retrieval to that brand.',
+      })
+    }
+    return
+  }
+
+  if (!input.brandId) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['brandId'],
+      message:
+        `A brand must be assigned for ${input.knowledgeScope}-scoped knowledge. Without one the document is agency-wide and every brand's AI context can retrieve it.`,
+    })
+  }
+
+  if (input.knowledgeScope === 'project' && !input.projectId) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['projectId'],
+      message: 'A project must be selected for project-scoped knowledge.',
+    })
+  }
+}
+
+/**
+ * The label to store. When the caller did not choose one, derive it from the
+ * brand assignment instead of defaulting to 'brand' — that old default put a
+ * "brand" label on documents which are in fact readable by every brand.
+ */
+function resolveKnowledgeScope(input: ScopeInput): KnowledgeScope {
+  return input.knowledgeScope ?? (input.brandId ? 'brand' : 'agency')
+}
+
 export const knowledgeBaseRouter = createTRPCRouter({
   list: orgProcedure
     .input(
@@ -108,7 +178,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
         category: categoryEnum.optional(),
         knowledgeScope: knowledgeScopeEnum.optional(),
         projectId: z.string().uuid().optional(),
-      })
+      }).superRefine(checkScopeConsistency)
     )
     .mutation(async ({ ctx, input }) => {
       // 1. Insert with processing status
@@ -127,7 +197,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
           embedding_status: 'processing',
           uploaded_by: ctx.user.id,
           category: input.category ?? 'general',
-          knowledge_scope: input.knowledgeScope ?? 'brand',
+          knowledge_scope: resolveKnowledgeScope(input),
           project_id: input.projectId ?? null,
         })
         .select()
@@ -210,7 +280,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
         category: categoryEnum.optional(),
         knowledgeScope: knowledgeScopeEnum.optional(),
         projectId: z.string().uuid().optional(),
-      })
+      }).superRefine(checkScopeConsistency)
     )
     .mutation(async ({ ctx, input }) => {
       const wordCount = input.text.split(/\s+/).filter(Boolean).length
@@ -228,7 +298,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
           embedding_status: 'ready',
           uploaded_by: ctx.user.id,
           category: input.category ?? 'general',
-          knowledge_scope: input.knowledgeScope ?? 'brand',
+          knowledge_scope: resolveKnowledgeScope(input),
           project_id: input.projectId ?? null,
         })
         .select()
@@ -256,7 +326,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
         projectId: z.string().uuid().optional(),
         autoFillSource: z.string().optional(),
         autoFillSourceUrl: z.string().optional(),
-      })
+      }).superRefine(checkScopeConsistency)
     )
     .mutation(async ({ ctx, input }) => {
       // Auto-map category from content type
@@ -286,7 +356,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
           embedding_status: 'ready',
           uploaded_by: ctx.user.id,
           category: input.category ?? autoCategory,
-          knowledge_scope: input.knowledgeScope ?? 'brand',
+          knowledge_scope: resolveKnowledgeScope(input),
           project_id: input.projectId ?? null,
           content_type: input.contentType,
           structured_data: input.structuredData as unknown as Json,
@@ -315,7 +385,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
         category: categoryEnum.optional(),
         knowledgeScope: knowledgeScopeEnum.optional(),
         projectId: z.string().uuid().optional(),
-      })
+      }).superRefine(checkScopeConsistency)
     )
     .mutation(async ({ ctx, input }) => {
       // 1. Extract text from URL
@@ -362,7 +432,7 @@ export const knowledgeBaseRouter = createTRPCRouter({
           embedding_status: 'ready',
           uploaded_by: ctx.user.id,
           category: input.category ?? 'general',
-          knowledge_scope: input.knowledgeScope ?? 'brand',
+          knowledge_scope: resolveKnowledgeScope(input),
           project_id: input.projectId ?? null,
         })
         .select()
