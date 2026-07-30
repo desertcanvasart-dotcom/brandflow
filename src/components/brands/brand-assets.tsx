@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -200,11 +201,13 @@ export function BrandAssets({ brandId }: { brandId: string }) {
               <Card key={asset.id} className="group relative overflow-hidden">
                 <CardContent className="p-4">
                   {isImage && asset.file_url ? (
-                    <div className="aspect-square rounded-md overflow-hidden bg-muted">
-                      <img
+                    <div className="relative aspect-square rounded-md overflow-hidden bg-muted">
+                      <Image
                         src={asset.file_url}
                         alt={asset.name}
-                        className="h-full w-full object-cover"
+                        fill
+                        unoptimized
+                        className="object-cover"
                       />
                     </div>
                   ) : (

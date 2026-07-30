@@ -31,7 +31,7 @@ export async function POST() {
 
   // Log the activity
   await logActivity({
-    supabase: supabaseAdmin as any,
+    supabase: supabaseAdmin,
     orgId,
     actorId: user.id,
     action: 'calendar_disconnected',

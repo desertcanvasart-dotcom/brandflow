@@ -78,7 +78,7 @@ export function SocialConnectCard({ brandId, platform }: SocialConnectCardProps)
   const description = PLATFORM_DESCRIPTIONS[platform] ?? `Connect your ${label} account.`
 
   // Find connection for this platform
-  const connection = connections?.find((c: any) => c.platform === platform)
+  const connection = connections?.find((c) => c.platform === platform)
 
   if (isLoading) {
     return (
@@ -118,8 +118,8 @@ export function SocialConnectCard({ brandId, platform }: SocialConnectCardProps)
     )
   }
 
-  const pageName = (connection as any).platform_page_name ?? (connection as any).platform_user_name ?? 'Connected account'
-  const pageUrl = (connection as any).platform_page_url ?? null
+  const pageName = connection.platform_page_name ?? connection.platform_user_name ?? 'Connected account'
+  const pageUrl = connection.platform_page_url ?? null
 
   return (
     <>
@@ -177,7 +177,7 @@ export function SocialConnectCard({ brandId, platform }: SocialConnectCardProps)
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => disconnectMutation.mutate({ connectionId: (connection as any).id })}
+              onClick={() => disconnectMutation.mutate({ connectionId: connection.id })}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Disconnect

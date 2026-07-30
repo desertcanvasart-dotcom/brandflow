@@ -90,7 +90,6 @@ export function ConversationList({
           {conversations.map((conv) => {
             const isActive = conv.channel.id === activeChannelId
             const isGeneral = conv.channel.type === 'general'
-            const isAnnouncement = conv.channel.type === 'announcement'
             const isDm = conv.channel.type === 'direct'
 
             const displayName = isDm

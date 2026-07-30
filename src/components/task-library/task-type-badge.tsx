@@ -1,4 +1,3 @@
-import { Badge } from '@/components/ui/badge'
 import { TASK_TYPE_COLORS, TASK_TYPE_LABELS } from '@/lib/constants'
 
 interface TaskTypeBadgeProps {

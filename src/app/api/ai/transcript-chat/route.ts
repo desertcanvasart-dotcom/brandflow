@@ -118,8 +118,8 @@ export async function POST(req: Request) {
 
         if (sessions && sessions.length > 0) {
           const sessionTexts = sessions
-            .filter((s: any) => s.transcript_text || s.summary)
-            .map((s: any, i: number) => {
+            .filter((s) => s.transcript_text || s.summary)
+            .map((s, i) => {
               const parts: string[] = []
               if (s.summary) parts.push(`Summary:\n${s.summary}`)
               if (s.transcript_text) {

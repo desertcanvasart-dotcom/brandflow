@@ -35,8 +35,9 @@ export async function GET(req: Request) {
       succeeded,
       failed,
     })
-  } catch (err: any) {
+  } catch (err) {
     console.error('[calendar-sync cron] Error:', err)
-    return Response.json({ error: err.message }, { status: 500 })
+    const message = err instanceof Error ? err.message : 'Internal error'
+    return Response.json({ error: message }, { status: 500 })
   }
 }

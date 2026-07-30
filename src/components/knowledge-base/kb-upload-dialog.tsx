@@ -90,6 +90,16 @@ const CATEGORY_OPTIONS = [
   { value: 'sop', label: 'SOPs / Processes' },
 ]
 
+type KBCategory =
+  | 'general'
+  | 'brand_guidelines'
+  | 'marketing_strategy'
+  | 'campaign_history'
+  | 'seo_research'
+  | 'competitor_analysis'
+  | 'customer_personas'
+  | 'sop'
+
 type TabValue =
   | 'file'
   | 'text'
@@ -119,7 +129,6 @@ export function KBUploadDialog({
   trigger,
   defaultTab,
   defaultCategory,
-  defaultSourceType,
   defaultTitle,
   preDroppedFile,
   onOpenChange,
@@ -292,7 +301,7 @@ export function KBUploadDialog({
         fileName: selectedFile.name,
         fileSize: selectedFile.size,
         mimeType: selectedFile.type,
-        category: category as any,
+        category: category as KBCategory,
         knowledgeScope: scope,
       })
     } catch {
@@ -309,7 +318,7 @@ export function KBUploadDialog({
       description: textDescription || undefined,
       text: pastedText,
       sourceType: 'text_note',
-      category: category as any,
+      category: category as KBCategory,
       knowledgeScope: scope,
     })
   }
@@ -322,7 +331,7 @@ export function KBUploadDialog({
       title: urlTitle || 'Imported URL',
       description: urlDescription || undefined,
       url,
-      category: category as any,
+      category: category as KBCategory,
       knowledgeScope: scope,
     })
   }
@@ -341,7 +350,7 @@ export function KBUploadDialog({
       description: structuredDescription || undefined,
       contentType,
       structuredData: data,
-      category: CONTENT_TYPE_CATEGORY[contentType] as any,
+      category: CONTENT_TYPE_CATEGORY[contentType] as KBCategory,
       knowledgeScope: scope,
       autoFillSource: autoFillSource || undefined,
       autoFillSourceUrl: autoFillSourceUrl || undefined,
@@ -414,15 +423,6 @@ export function KBUploadDialog({
       setAutoFillLoading(false)
     }
   }, [personaData, strategyData, competitorData, campaignData, sopData])
-
-  // Clear AI-filled indicator when user edits a field
-  const clearAiFilled = useCallback((field: string) => {
-    setAiFilled(prev => {
-      const next = new Set(prev)
-      next.delete(field)
-      return next
-    })
-  }, [])
 
   // ── Auto-fill popover component ───────────────────────────────
   const AutoFillPopover = ({ contentType }: { contentType: KBContentType }) => {

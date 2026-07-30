@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useEffect, useState, useCallback } from 'react'
 import { trpc } from '@/trpc/client'
-import { TASK_STATUS_COLORS } from '@/lib/constants'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { toast } from 'sonner'
 import type { Database } from '@/types/database'

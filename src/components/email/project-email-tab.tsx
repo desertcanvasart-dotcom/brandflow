@@ -11,13 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { EmailThreadList } from './email-thread-list'
 import { ThreadViewer } from './thread-viewer'
 import { ComposeDialog } from './compose-dialog'
@@ -27,7 +20,7 @@ interface ProjectEmailTabProps {
   brandId?: string | null
 }
 
-export function ProjectEmailTab({ projectId, brandId }: ProjectEmailTabProps) {
+export function ProjectEmailTab({ projectId, brandId: _brandId }: ProjectEmailTabProps) {
   const utils = trpc.useUtils()
   const [selectedThreadId, setSelectedThreadId] = useState<string | undefined>()
   const [composeOpen, setComposeOpen] = useState(false)

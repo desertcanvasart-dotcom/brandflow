@@ -28,8 +28,8 @@ export function GuestPreJoin({ roomName, projectName, organizationName, onJoin }
 
     try {
       await onJoin(name.trim(), email.trim() || undefined)
-    } catch (err: any) {
-      setError(err.message || 'Failed to join meeting')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to join meeting')
       setJoining(false)
     }
   }

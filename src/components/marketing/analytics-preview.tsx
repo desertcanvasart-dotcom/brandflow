@@ -4,6 +4,7 @@ import {
   BarChart, Bar, Cell,
   AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  type TooltipPayloadEntry,
 } from 'recharts'
 
 const channelData = [
@@ -23,12 +24,16 @@ const performanceData = [
   { month: 'Feb', impressions: 245, engagement: 85 },
 ]
 
-function DarkTooltip({ active, payload, label }: any) {
+function DarkTooltip({ active, payload, label }: {
+  active?: boolean
+  payload?: ReadonlyArray<TooltipPayloadEntry<number, string>>
+  label?: string | number
+}) {
   if (!active || !payload) return null
   return (
     <div className="rounded-lg bg-[#1E293B] border border-white/10 p-2 shadow-lg">
       <p className="text-xs font-medium text-slate-200">{label}</p>
-      {payload.map((entry: any, i: number) => (
+      {payload.map((entry, i) => (
         <p key={i} className="text-xs text-slate-400">
           <span style={{ color: entry.color }}>{entry.name}</span>: {entry.value}
         </p>

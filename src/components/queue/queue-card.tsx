@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -26,7 +27,6 @@ import {
   Loader2,
 } from 'lucide-react'
 import { PLATFORM_LABELS, TASK_STATUS_COLORS } from '@/lib/constants'
-import { formatDateTime } from '@/lib/utils'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import { PublishLogDialog } from '@/components/social/publish-log-dialog'
@@ -254,9 +254,12 @@ export function QueueCard({
       {(truncatedPreview || hasThumb) && (
         <div className="flex gap-2 mb-2">
           {hasThumb && (
-            <img
-              src={item.media_urls?.[0]}
+            <Image
+              src={item.media_urls![0]}
               alt=""
+              width={32}
+              height={32}
+              unoptimized
               className="h-8 w-8 rounded object-cover shrink-0 bg-muted"
             />
           )}

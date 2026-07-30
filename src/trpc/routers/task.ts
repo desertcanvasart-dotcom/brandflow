@@ -77,7 +77,7 @@ export const taskRouter = createTRPCRouter({
 
       // Fetch assignee data separately (no FK from tasks.assignee_id to organization_members)
       const assigneeIds = [...new Set(typedTasks.map((t) => t.assignee_id).filter(Boolean))] as string[]
-      let memberMap = new Map<string, { user_id: string; display_name: string | null; avatar_url: string | null }>()
+      const memberMap = new Map<string, { user_id: string; display_name: string | null; avatar_url: string | null }>()
 
       if (assigneeIds.length > 0) {
         const { data: members } = await ctx.supabase

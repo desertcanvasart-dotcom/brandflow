@@ -27,8 +27,9 @@ export async function POST(req: Request) {
     if (error) throw error
 
     return Response.json({ success: true, transcript, paragraphs })
-  } catch (err: any) {
+  } catch (err) {
     console.error('Transcription error:', err)
-    return Response.json({ error: err.message || 'Transcription failed' }, { status: 500 })
+    const message = err instanceof Error ? err.message : 'Transcription failed'
+    return Response.json({ error: message }, { status: 500 })
   }
 }

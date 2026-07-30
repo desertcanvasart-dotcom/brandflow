@@ -2,7 +2,7 @@ import { z } from 'zod/v4'
 import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, orgProcedure, managerProcedure } from '../init'
 import { triggerEmbedding, triggerEmbeddingDeletion, stringifyForEmbedding } from '@/lib/ai/embedding-triggers'
-import type { Database } from '@/types/database'
+import type { Database, Json } from '@/types/database'
 
 type BriefRow = Database['public']['Tables']['briefs']['Row']
 
@@ -60,7 +60,7 @@ export const briefRouter = createTRPCRouter({
           task_id: input.taskId ?? null,
           type: input.type ?? 'content_brief',
           title: input.title,
-          body: (input.body ?? {}) as any,
+          body: (input.body ?? {}) as Json,
           source_meeting_id: input.sourceMeetingId ?? null,
           generated_by_ai: input.generatedByAi ?? false,
           created_by: ctx.user.id,

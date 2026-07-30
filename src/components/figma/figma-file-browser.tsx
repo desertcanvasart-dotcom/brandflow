@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { trpc } from '@/trpc/client'
 import {
   Dialog,
@@ -260,9 +261,12 @@ export function FigmaFileBrowser({
             className="flex items-center gap-3 w-full rounded-md px-3 py-2.5 text-sm hover:bg-accent transition"
           >
             {file.thumbnail_url ? (
-              <img
+              <Image
                 src={file.thumbnail_url}
                 alt={file.name}
+                width={48}
+                height={36}
+                unoptimized
                 className="h-9 w-12 object-cover rounded shrink-0"
               />
             ) : (

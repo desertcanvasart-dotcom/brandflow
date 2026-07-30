@@ -7,7 +7,6 @@ import { Badge } from '@/components/ui/badge'
 import { trpc } from '@/trpc/client'
 import { useCurrentUser } from '@/hooks/use-current-user'
 import {
-  PROJECT_TYPE_LABELS,
   TASK_STATUS_LABELS,
   TASK_STATUS_COLORS,
   MEETING_TYPE_LABELS,
@@ -106,7 +105,7 @@ export default function DashboardPage() {
   })
 
   // ─── Derived data ─────────────────────────────────
-  const tasks = allTasks ?? []
+  const tasks = useMemo(() => allTasks ?? [], [allTasks])
 
   const tasksDueToday = useMemo(
     () =>
@@ -437,7 +436,7 @@ export default function DashboardPage() {
                                 </span>
                               </div>
                               <span className="text-[10px] text-muted-foreground shrink-0 ml-2">
-                                {(task as any).projects?.name ?? ''}
+                                {task.projects.name}
                               </span>
                             </Link>
                           ))}
@@ -549,7 +548,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {upcomingMeetings.map((meeting: any) => (
+                {upcomingMeetings.map((meeting) => (
                   <Link
                     key={meeting.id}
                     href={`/meetings/${meeting.id}`}

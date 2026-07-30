@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { MentionPopover, type MemberOption } from './mention-popover'
 import { SlashCommandPicker } from './slash-command-picker'
 import type { ChatAttachment } from './attachment-card'
+import type { Tables } from '@/types/database'
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 
@@ -72,9 +73,9 @@ export function ChatInput({ channelId, projectId, parentMessageId, onSend }: Cha
     staleTime: 60_000,
   })
 
-  const members: MemberOption[] = (membersData ?? []).map((m: any) => ({
+  const members: MemberOption[] = (membersData ?? []).map((m) => ({
     userId: m.user_id,
-    displayName: m.display_name ?? m.email ?? 'Unknown',
+    displayName: m.display_name ?? 'Unknown',
     avatarUrl: m.avatar_url ?? null,
   }))
 
@@ -228,14 +229,14 @@ export function ChatInput({ channelId, projectId, parentMessageId, onSend }: Cha
     }, 0)
   }
 
-  const handleLinkTask = (task: any) => {
+  const handleLinkTask = (task: Tables<'tasks'>) => {
     setAttachments((prev) => [
       ...prev,
       {
         type: 'task' as const,
         id: task.id,
         title: task.title,
-        serviceType: task.service_type,
+        serviceType: task.service_type ?? undefined,
         status: task.status,
       },
     ])
@@ -243,14 +244,13 @@ export function ChatInput({ channelId, projectId, parentMessageId, onSend }: Cha
     setAttachOpen(false)
   }
 
-  const handleLinkBrief = (brief: any) => {
+  const handleLinkBrief = (brief: Tables<'briefs'>) => {
     setAttachments((prev) => [
       ...prev,
       {
         type: 'brief' as const,
         id: brief.id,
         service: brief.title,
-        status: brief.status,
         fieldsFilled: brief.body ? Object.keys(brief.body).length : 0,
       },
     ])
@@ -394,7 +394,7 @@ export function ChatInput({ channelId, projectId, parentMessageId, onSend }: Cha
                   {(tasksData ?? []).length === 0 ? (
                     <p className="px-2 py-3 text-center text-xs text-muted-foreground">No tasks found</p>
                   ) : (
-                    (tasksData ?? []).map((task: any) => (
+                    (tasksData ?? []).map((task) => (
                       <button
                         key={task.id}
                         type="button"
@@ -428,7 +428,7 @@ export function ChatInput({ channelId, projectId, parentMessageId, onSend }: Cha
                   {(briefsData ?? []).length === 0 ? (
                     <p className="px-2 py-3 text-center text-xs text-muted-foreground">No briefs found</p>
                   ) : (
-                    (briefsData ?? []).map((brief: any) => (
+                    (briefsData ?? []).map((brief) => (
                       <button
                         key={brief.id}
                         type="button"
@@ -436,9 +436,6 @@ export function ChatInput({ channelId, projectId, parentMessageId, onSend }: Cha
                         className="flex w-full flex-col items-start rounded-md px-2 py-1.5 text-sm hover:bg-accent transition-colors"
                       >
                         <span className="font-medium truncate w-full text-left">{brief.title}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {brief.status?.replace(/_/g, ' ')}
-                        </span>
                       </button>
                     ))
                   )}

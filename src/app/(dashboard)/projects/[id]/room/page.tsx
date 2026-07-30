@@ -6,10 +6,10 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
-import { Video, Copy, Users, Clock, FileText, Plus, ExternalLink } from 'lucide-react'
+import { Video, Copy, Users, Clock, FileText, ExternalLink } from 'lucide-react'
 import { VideoRoom } from '@/components/meetings/video-room'
 import { MeetingSidebar } from '@/components/meetings/meeting-sidebar'
-import { formatRelative, formatDateTime } from '@/lib/utils'
+import { formatRelative } from '@/lib/utils'
 import Link from 'next/link'
 
 export default function ProjectRoomPage({ params }: { params: Promise<{ id: string }> }) {
@@ -185,7 +185,7 @@ export default function ProjectRoomPage({ params }: { params: Promise<{ id: stri
                         )}
                         <span className="flex items-center gap-1">
                           <Users className="h-3 w-3" />
-                          {(session as any).session_participants?.length ?? 0}
+                          {session.session_participants?.length ?? 0}
                         </span>
                         {session.transcript_text && (
                           <Badge variant="outline" className="text-[10px]">

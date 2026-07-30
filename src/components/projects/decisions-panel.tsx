@@ -65,7 +65,7 @@ export function DecisionsPanel({ projectId }: DecisionsPanelProps) {
           </p>
         ) : (
           <div className="space-y-3">
-            {items.map((decision: any) => {
+            {items.map((decision) => {
               // Strip mention markup
               const content = decision.content.replace(/@\[([^\]]+)\]\([^)]+\)/g, '@$1')
               const date = new Date(decision.created_at).toLocaleDateString(undefined, {

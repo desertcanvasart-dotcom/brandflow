@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { TopBar } from '@/components/layout/top-bar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -366,9 +367,12 @@ export default function BrandsPage() {
                     <div className="flex items-start gap-4">
                       <Link href={`/brands/${brand.id}`} className="shrink-0">
                         {brand.logo_url ? (
-                          <img
+                          <Image
                             src={brand.logo_url}
                             alt={brand.name}
+                            width={48}
+                            height={48}
+                            unoptimized
                             className="h-12 w-12 rounded-lg object-cover"
                           />
                         ) : (

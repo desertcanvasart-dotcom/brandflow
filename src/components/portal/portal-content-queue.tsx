@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -183,10 +184,13 @@ export function PortalContentQueue({ brandId }: { brandId: string }) {
                               rel="noopener noreferrer"
                               className="block bg-muted"
                             >
-                              <img
+                              <Image
                                 src={thumb}
                                 alt={label}
-                                className="w-full max-h-72 object-contain"
+                                width={0}
+                                height={0}
+                                unoptimized
+                                className="w-full h-auto max-h-72 object-contain"
                               />
                             </a>
                           )}

@@ -166,7 +166,7 @@ export class GmailProvider implements EmailProviderClient {
     return Buffer.from(result.data, 'base64url')
   }
 
-  async setupWatch(webhookUrl: string): Promise<WatchResult> {
+  async setupWatch(_webhookUrl: string): Promise<WatchResult> {
     // Gmail uses Pub/Sub for push — topicName must be pre-configured
     // The webhookUrl is the Pub/Sub push endpoint
     const result = await this.request<{ historyId: string; expiration: string }>(

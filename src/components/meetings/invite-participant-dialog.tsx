@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { UserPlus, X } from 'lucide-react'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
@@ -43,7 +42,7 @@ export function InviteParticipantDialog({
       setSelectedUserId('')
       setRole('participant')
     },
-    onError: (err: any) => toast.error(err.message),
+    onError: (err) => toast.error(err.message),
   })
 
   const removeMutation = trpc.meeting.removeParticipant.useMutation({
@@ -51,7 +50,7 @@ export function InviteParticipantDialog({
       utils.meeting.getById.invalidate({ id: meetingId })
       toast.success('Participant removed')
     },
-    onError: (err: any) => toast.error(err.message),
+    onError: (err) => toast.error(err.message),
   })
 
   function handleAdd() {

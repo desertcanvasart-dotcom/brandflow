@@ -49,9 +49,9 @@ export function SocialMediaSettings() {
   const allBrands = brands ?? []
 
   // Group connections by brand_id
-  const connectionsByBrand = new Map<string, any[]>()
+  const connectionsByBrand = new Map<string, NonNullable<typeof connections>>()
   for (const conn of connections ?? []) {
-    const brandId = (conn as any).brand_id as string
+    const brandId = conn.brand_id
     if (!connectionsByBrand.has(brandId)) {
       connectionsByBrand.set(brandId, [])
     }
@@ -85,10 +85,10 @@ export function SocialMediaSettings() {
         </p>
       </div>
 
-      {allBrands.map((brand: any) => {
+      {allBrands.map((brand) => {
         const brandConnections = connectionsByBrand.get(brand.id) ?? []
         const connectedPlatforms = new Set(
-          brandConnections.map((c: any) => c.platform as ContentPlatform),
+          brandConnections.map((c) => c.platform as ContentPlatform),
         )
         const brandPlatforms: ContentPlatform[] = (brand.platforms ?? []) as ContentPlatform[]
         const socialBrandPlatforms = brandPlatforms.filter((p) => SOCIAL_PLATFORMS.includes(p))

@@ -5,7 +5,6 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { getEmailProvider } from './providers/factory'
 import { autoLinkThread } from './auto-link'
-import { decrypt } from './encryption'
 import type { ProviderThread, ProviderMessage } from './providers/types'
 import type { Database } from '@/types/database'
 

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
 import { Palette } from 'lucide-react'
 import { trpc } from '@/trpc/client'
@@ -46,9 +47,12 @@ export default function PortalHomePage() {
                 <CardContent className="p-6">
                   <div className="flex items-center gap-4">
                     {brand.logo_url ? (
-                      <img
+                      <Image
                         src={brand.logo_url}
                         alt={brand.name}
+                        width={48}
+                        height={48}
+                        unoptimized
                         className="h-12 w-12 rounded-lg object-cover"
                       />
                     ) : (

@@ -3,7 +3,6 @@
 import { useMemo, useState, useCallback } from 'react'
 import { TopBar } from '@/components/layout/top-bar'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import {
   Select,
   SelectContent,
@@ -18,9 +17,7 @@ import {
   List,
   CheckCircle2,
   X,
-  CalendarIcon,
   SendHorizonal,
-  Clock,
   Instagram,
   Facebook,
   Twitter,
@@ -30,13 +27,11 @@ import {
   BookOpen,
   Mail,
   Globe,
-  ExternalLink,
 } from 'lucide-react'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import {
   PLATFORM_LABELS,
-  TASK_STATUS_COLORS,
   QUEUE_PIPELINE_COLUMNS,
 } from '@/lib/constants'
 import { ScheduleDialog } from '@/components/content/schedule-dialog'
@@ -98,10 +93,10 @@ export default function QueuePage() {
     const map = new Map<string, { isConnected: boolean; isActive: boolean }>()
     if (!socialConnections) return map
     for (const conn of socialConnections) {
-      const key = `${(conn as any).brand_id}-${(conn as any).platform}`
+      const key = `${conn.brand_id}-${conn.platform}`
       map.set(key, {
         isConnected: true,
-        isActive: (conn as any).is_active !== false,
+        isActive: conn.is_active !== false,
       })
     }
     return map
@@ -136,17 +131,17 @@ export default function QueuePage() {
   const totalItems = pipelineItems?.length ?? 0
 
   // ─── Invalidation helper ───────────────────────────
-  function invalidateAll() {
+  const invalidateAll = useCallback(() => {
     utils.content.listPipeline.invalidate()
     utils.content.listQueue.invalidate()
     utils.task.listByBoard.invalidate()
     utils.task.list.invalidate()
     utils.calendar.getContentByRange.invalidate()
-  }
+  }, [utils])
 
   // ─── Mutations ──────────────────────────────────────
   const markPublishedMutation = trpc.content.markPublished.useMutation({
-    onMutate: async ({ contentItemId }) => {
+    onMutate: async () => {
       await utils.content.listPipeline.cancel()
       const prev = utils.content.listPipeline.getData({ brandId, platform })
       return { prev }
@@ -167,7 +162,7 @@ export default function QueuePage() {
   })
 
   const unscheduleMutation = trpc.content.unschedule.useMutation({
-    onMutate: async ({ contentItemId }) => {
+    onMutate: async () => {
       await utils.content.listPipeline.cancel()
       const prev = utils.content.listPipeline.getData({ brandId, platform })
       return { prev }
@@ -247,7 +242,7 @@ export default function QueuePage() {
     setScheduleDialogOpen(false)
     setScheduleItem(null)
     invalidateAll()
-  }, [scheduleItem])
+  }, [scheduleItem, invalidateAll])
 
   // ─── Publish handler (from card button) ────────────
   const handlePublish = useCallback(

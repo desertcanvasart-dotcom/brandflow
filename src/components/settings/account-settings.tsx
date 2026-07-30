@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useMemo } from 'react'
+import Image from 'next/image'
 import { User, Save, Upload, Loader2, KeyRound, Mail } from 'lucide-react'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
@@ -187,9 +188,12 @@ export function AccountSettings() {
             <Label>Avatar</Label>
             <div className="flex items-center gap-4">
               {avatarUrl ? (
-                <img
+                <Image
                   src={avatarUrl}
                   alt="Avatar"
+                  width={64}
+                  height={64}
+                  unoptimized
                   className="h-16 w-16 rounded-full object-cover border"
                 />
               ) : (

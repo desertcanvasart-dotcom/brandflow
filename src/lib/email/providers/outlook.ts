@@ -6,7 +6,6 @@ import type {
   EmailProviderClient,
   FetchThreadsResult,
   ProviderMessage,
-  ProviderAttachment,
   ProviderThread,
   SendMessageParams,
   SendMessageResult,

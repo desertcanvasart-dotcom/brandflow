@@ -18,8 +18,8 @@ export async function GET(
 
   return Response.json({
     roomName: room.name,
-    projectName: (room as any).projects?.name ?? null,
-    organizationName: (room as any).organizations?.name ?? null,
+    projectName: room.projects?.name ?? null,
+    organizationName: room.organizations?.name ?? null,
     isActive: room.is_active,
   })
 }

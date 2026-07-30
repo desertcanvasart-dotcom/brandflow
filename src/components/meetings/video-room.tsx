@@ -5,7 +5,6 @@ import {
   LiveKitRoom,
   VideoConference,
   RoomAudioRenderer,
-  ControlBar,
   GridLayout,
   ParticipantTile,
   useTracks,
@@ -33,8 +32,6 @@ export function VideoRoom({
   token,
   serverUrl,
   sessionId,
-  roomId,
-  projectId,
   onDisconnect,
   minimal = false,
 }: VideoRoomProps) {

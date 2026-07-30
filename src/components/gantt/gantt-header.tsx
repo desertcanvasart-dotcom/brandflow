@@ -19,7 +19,6 @@ export const GanttHeader = memo(function GanttHeader({
   cellWidth,
   todayRef,
 }: GanttHeaderProps) {
-  const totalDays = days.length
   const monthGroups = getMonthGroups(days)
   const showWeekRow = viewMode === 'Quarter'
   const weekGroups = showWeekRow ? getWeekGroups(days) : []

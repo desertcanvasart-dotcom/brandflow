@@ -2,8 +2,10 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import logo from "../../../public/logo.png";
 
 // Root-relative so the header works on inner pages too — a bare "#pricing"
 // resolves against the current path and goes nowhere off the homepage.
@@ -38,7 +40,7 @@ export function MarketingHeader() {
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
         <Link href="/" className="shrink-0">
-          <img src="/logo.png" alt="Agency Beats" className="h-[84px] w-auto rounded-md" />
+          <Image src={logo} alt="Agency Beats" className="h-[84px] w-auto rounded-md" />
         </Link>
 
         {/* Desktop Navigation */}

@@ -56,8 +56,8 @@ export default function GuestMeetingPage({ params }: { params: Promise<{ slug: s
       const data = await res.json()
       setToken(data.token)
       setServerUrl(data.serverUrl)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to join')
     }
   }
 

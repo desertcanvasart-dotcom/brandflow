@@ -70,7 +70,7 @@ export const portalRouter = createTRPCRouter({
   // Admin: revoke client access
   revokeAccess: managerProcedure
     .input(z.object({ accessId: z.string().uuid() }))
-    .mutation(async ({ ctx, input }) => {
+    .mutation(async ({ input }) => {
       const { error } = await supabaseAdmin
         .from('client_access')
         .delete()

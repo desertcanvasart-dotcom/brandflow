@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import Image from 'next/image'
 import { Building2, Save, Upload, Loader2 } from 'lucide-react'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
@@ -98,9 +99,12 @@ export function OrganizationSettings() {
               <Label>Logo</Label>
               <div className="flex items-center gap-4">
                 {logoUrl ? (
-                  <img
+                  <Image
                     src={logoUrl}
                     alt="Organization logo"
+                    width={64}
+                    height={64}
+                    unoptimized
                     className="h-16 w-16 rounded-lg object-cover border"
                   />
                 ) : (

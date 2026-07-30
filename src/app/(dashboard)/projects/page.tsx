@@ -38,6 +38,7 @@ import {
   ListChecks,
 } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { trpc } from '@/trpc/client'
 import { useDebounce } from '@/hooks/use-debounce'
 import { PROJECT_TYPE_LABELS } from '@/lib/constants'
@@ -330,9 +331,12 @@ export default function ProjectsPage() {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex items-center gap-3 min-w-0">
                           {project.brands?.logo_url ? (
-                            <img
+                            <Image
                               src={project.brands.logo_url}
                               alt={project.brands.name}
+                              width={40}
+                              height={40}
+                              unoptimized
                               className="h-10 w-10 rounded-lg object-cover shrink-0"
                             />
                           ) : (

@@ -69,7 +69,7 @@ export function PublishLogDialog({ contentItemId, open, onOpenChange }: PublishL
               </p>
             </div>
           ) : (
-            logEntries.map((entry: any) => {
+            logEntries.map((entry) => {
               const isSuccess = entry.status === 'success'
               const isFailed = entry.status === 'failed'
               const platform = entry.platform as ContentPlatform
@@ -96,7 +96,7 @@ export function PublishLogDialog({ contentItemId, open, onOpenChange }: PublishL
                     </div>
 
                     <p className="text-xs text-muted-foreground">
-                      {new Date(entry.attempted_at).toLocaleString()}
+                      {entry.attempted_at ? new Date(entry.attempted_at).toLocaleString() : 'Unknown time'}
                     </p>
 
                     {isFailed && entry.error_message && (

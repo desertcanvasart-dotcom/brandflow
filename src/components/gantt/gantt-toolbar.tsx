@@ -13,7 +13,6 @@ import {
 import { TASK_STATUS_LABELS } from '@/lib/constants'
 import { PRIORITY_CONFIG } from './gantt-types'
 import type { ViewMode, GanttFilters } from './gantt-types'
-import type { TaskStatus } from '@/types/enums'
 
 interface Brand {
   id: string

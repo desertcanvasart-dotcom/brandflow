@@ -2,13 +2,13 @@ import { z } from 'zod/v4'
 import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, orgProcedure } from '../init'
 import {
-  getMe,
   getTeamProjects,
   getProjectFiles,
   getFile,
   exportImages,
 } from '@/lib/figma/client'
 import { createPresignedUploadUrl } from '@/lib/r2/presign'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
 
 type FigmaConnectionRow = Database['public']['Tables']['figma_connections']['Row']
@@ -18,7 +18,7 @@ type DeliverableRow = Database['public']['Tables']['deliverables']['Row']
 // Helper: fetch the user's Figma connection (with access_token)
 // ---------------------------------------------------------------------------
 
-async function getConnectionWithToken(supabase: any, userId: string, orgId: string) {
+async function getConnectionWithToken(supabase: SupabaseClient<Database>, userId: string, orgId: string) {
   const { data } = await supabase
     .from('figma_connections')
     .select('*')

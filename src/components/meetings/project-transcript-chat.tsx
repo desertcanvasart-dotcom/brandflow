@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { MessageSquare, History, ChevronRight, Loader2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { TranscriptChat } from './transcript-chat'
 import { trpc } from '@/trpc/client'
@@ -28,7 +27,7 @@ export function ProjectTranscriptChat({ projectId, roomId, className }: ProjectT
 
   const sessionItems = sessions?.items ?? []
   const sessionsWithTranscripts = sessionItems.filter(
-    (s: any) => s.transcript_text || s.summary
+    (s) => s.transcript_text || s.summary
   )
 
   return (
@@ -75,7 +74,7 @@ export function ProjectTranscriptChat({ projectId, roomId, className }: ProjectT
               </button>
 
               {/* Individual sessions */}
-              {sessionsWithTranscripts.map((session: any) => (
+              {sessionsWithTranscripts.map((session) => (
                 <button
                   key={session.id}
                   onClick={() => setSelectedSessionId(session.id)}

@@ -10,13 +10,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
-  Video, Users, FileText, Sparkles, Calendar, Clock, ArrowLeft,
+  Users, FileText, Sparkles, Calendar, Clock, ArrowLeft,
   Phone, PhoneOff, Loader2, Pencil, UserPlus,
 } from 'lucide-react'
 import Link from 'next/link'
 import { trpc } from '@/trpc/client'
 import {
-  MEETING_TYPE_LABELS, MEETING_STATUS_LABELS, MEETING_STATUS_COLORS,
+  MEETING_TYPE_LABELS, MEETING_STATUS_LABELS,
 } from '@/lib/constants'
 import { formatDate } from '@/lib/utils'
 import { VideoRoom } from '@/components/meetings/video-room'
@@ -69,8 +69,8 @@ export default function MeetingDetailPage({
     try {
       const data = await utils.meeting.getToken.fetch({ meetingId })
       setLivekitToken(data.token)
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to join meeting')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to join meeting')
     } finally {
       setIsJoining(false)
     }

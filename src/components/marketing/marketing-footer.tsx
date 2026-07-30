@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Mail, Twitter, Github, Linkedin } from 'lucide-react'
 import { toast } from 'sonner'
+import logo from '../../../public/logo.png'
 
 const footerColumns = [
   {
@@ -74,7 +76,7 @@ export function MarketingFooter() {
         {/* Top: Logo & description */}
         <div>
           <Link href="/" className="shrink-0">
-            <img src="/logo.png" alt="Agency Beats" className="h-[72px] w-auto rounded-md" />
+            <Image src={logo} alt="Agency Beats" className="h-[72px] w-auto rounded-md" />
           </Link>
           <p className="mt-2 text-sm text-slate-400 max-w-xs">
             The complete brand management platform for agencies.

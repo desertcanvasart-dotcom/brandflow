@@ -17,7 +17,7 @@ interface MeetingSidebarProps {
   onClose?: () => void
 }
 
-export function MeetingSidebar({ sessionId, roomId, projectId, onClose }: MeetingSidebarProps) {
+export function MeetingSidebar({ sessionId, projectId, onClose }: MeetingSidebarProps) {
   const [activeTab, setActiveTab] = useState('participants')
 
   return (

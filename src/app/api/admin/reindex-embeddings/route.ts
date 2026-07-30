@@ -119,7 +119,7 @@ export async function POST(req: Request) {
         .not('body', 'is', null)
 
       for (const item of items ?? []) {
-        const orgId = (item as any).tasks?.projects?.organization_id
+        const orgId = item.tasks?.projects?.organization_id
         if (orgId && (item.body as string)?.trim()) {
           await upsertEmbeddings({
             orgId,
@@ -188,7 +188,7 @@ export async function POST(req: Request) {
         .select('id, body, tasks!inner(projects!inner(organization_id))')
 
       for (const comment of comments ?? []) {
-        const orgId = (comment as any).tasks?.projects?.organization_id
+        const orgId = comment.tasks?.projects?.organization_id
         if (orgId && comment.body?.trim()) {
           await upsertEmbeddings({
             orgId,

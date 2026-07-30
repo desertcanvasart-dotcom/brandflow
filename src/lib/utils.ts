@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import { format, formatDistanceToNow } from "date-fns"
+import { nanoid } from "nanoid"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -36,6 +37,5 @@ export function getInitials(name: string) {
 }
 
 export function generateRoomSlug(projectName: string): string {
-  const { nanoid } = require('nanoid')
   return `${slugify(projectName)}-${nanoid(6)}`
 }
