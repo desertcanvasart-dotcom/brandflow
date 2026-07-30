@@ -27,6 +27,7 @@ export const PLANNING_SECTIONS: WalkthroughSection[] = [
           'Overdue Tasks, which turns red once there is at least one',
           'Team Members, which opens Team',
         ],
+        target: 'dashboard.counters',
       },
       {
         heading: 'Today and what is waiting on you',
@@ -36,6 +37,7 @@ export const PLANNING_SECTIONS: WalkthroughSection[] = [
           'A colored dot and a status badge on every task',
           'Tasks already marked Done or Published are left out',
         ],
+        target: 'dashboard.today-and-approvals',
       },
       {
         heading: 'Deadlines, workload and meetings',
@@ -46,6 +48,7 @@ export const PLANNING_SECTIONS: WalkthroughSection[] = [
           'Workload bars go amber at one overdue task and red at three',
           'Bars are scaled against the busiest person, not a fixed capacity',
         ],
+        target: 'dashboard.deadlines-and-workload',
       },
       {
         heading: 'It covers the whole team',
@@ -75,6 +78,7 @@ export const PLANNING_SECTIONS: WalkthroughSection[] = [
           'Sort by Name, Recently Updated, Most Projects or Most Tasks',
           'New Brand button in the top right',
         ],
+        target: 'brands.filters',
       },
       {
         heading: 'What a card tells you',
@@ -86,6 +90,7 @@ export const PLANNING_SECTIONS: WalkthroughSection[] = [
           'Platform badges, each in that platform color',
           'Website and Guidelines markers once those are filled in',
         ],
+        target: 'brands.list',
       },
       {
         heading: 'Archiving rather than deleting',
@@ -134,6 +139,7 @@ export const PLANNING_SECTIONS: WalkthroughSection[] = [
           'Status filter for Active, Draft, Paused, Completed and Archived',
           'Sort by Recently Updated, Due Date, Progress or Client Name',
         ],
+        target: 'projects.filters',
       },
       {
         heading: 'What a row shows',
@@ -144,6 +150,7 @@ export const PLANNING_SECTIONS: WalkthroughSection[] = [
           'Avatars of assignees, with a plus count past three',
         ],
         tip: 'The health dot is calculated, not set by hand. It goes red once more than a fifth of tasks are overdue or the end date has passed with work outstanding, amber if anything is overdue at all, green otherwise.',
+        target: 'projects.list',
       },
       {
         heading: 'Creating one',
@@ -181,6 +188,7 @@ export const PLANNING_SECTIONS: WalkthroughSection[] = [
       {
         heading: 'Three sources on one grid',
         body: 'The calendar merges things that live elsewhere in the app: task due dates, content items scheduled from a task, and meetings. The header keeps a running count of each for the range you are looking at, plus a red deadline count for tasks still open.',
+        target: 'calendar.counts',
       },
       {
         heading: 'Moving around',
@@ -191,6 +199,7 @@ export const PLANNING_SECTIONS: WalkthroughSection[] = [
           'All Brands filter, with a color dot per brand',
           'A legend showing which color belongs to which event type',
         ],
+        target: 'calendar.toolbar',
       },
       {
         heading: 'Drag to reschedule',
@@ -199,6 +208,7 @@ export const PLANNING_SECTIONS: WalkthroughSection[] = [
           'Drag only starts after a short movement, so a click will not move anything',
           'Day view is read-only for dragging',
         ],
+        target: 'calendar.grid',
       },
       {
         heading: 'Creating something on a date',

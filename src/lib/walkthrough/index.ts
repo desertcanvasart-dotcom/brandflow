@@ -29,3 +29,28 @@ export function visibleSections(role: UserRole | null | undefined): WalkthroughS
     return ROLE_HIERARCHY[role] >= ROLE_HIERARCHY[section.minRole]
   })
 }
+
+/**
+ * The section describing the page at `pathname`, or null if none does.
+ *
+ * Matches on prefix so detail routes resolve to their list section —
+ * /projects/<id>/room is still the Projects section. The longest match
+ * wins, which keeps /task-library from being claimed by a shorter href.
+ */
+export function sectionForRoute(
+  pathname: string,
+  sections: WalkthroughSection[],
+): WalkthroughSection | null {
+  let best: WalkthroughSection | null = null
+
+  for (const section of sections) {
+    if (section.overview) continue
+    const matches =
+      pathname === section.href || pathname.startsWith(`${section.href}/`)
+    if (matches && (!best || section.href.length > best.href.length)) {
+      best = section
+    }
+  }
+
+  return best
+}

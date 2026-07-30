@@ -172,7 +172,10 @@ export default function DashboardPage() {
         </div>
 
         {/* ─── 2. KPI Stats Grid ─── */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div
+          data-walkthrough="dashboard.counters"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"
+        >
           <StatCard
             icon={Palette}
             label="Active Clients"
@@ -214,7 +217,10 @@ export default function DashboardPage() {
         </div>
 
         {/* ─── 3 & 4. Today's Tasks + Pending Approvals ─── */}
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div
+          data-walkthrough="dashboard.today-and-approvals"
+          className="grid gap-6 lg:grid-cols-2"
+        >
           {/* Today's Tasks */}
           <Card>
             <CardHeader className="pb-3">
@@ -375,7 +381,10 @@ export default function DashboardPage() {
         )}
 
         {/* ─── 6 & 7. Upcoming Deadlines + Team Workload ─── */}
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div
+          data-walkthrough="dashboard.deadlines-and-workload"
+          className="grid gap-6 lg:grid-cols-2"
+        >
           {/* Upcoming Deadlines */}
           <Card>
             <CardHeader className="pb-3">

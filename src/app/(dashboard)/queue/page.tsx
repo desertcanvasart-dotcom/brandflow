@@ -376,7 +376,7 @@ export default function QueuePage() {
 
         {/* ─── Filter bar + view switcher ─── */}
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3" data-walkthrough="queue.filters">
             <Select
               value={brandId ?? 'all'}
               onValueChange={(v) => setBrandId(v === 'all' ? undefined : v)}
@@ -424,6 +424,7 @@ export default function QueuePage() {
           <Tabs
             value={viewMode}
             onValueChange={(v) => setViewMode(v as 'pipeline' | 'list')}
+            data-walkthrough="queue.view-toggle"
           >
             <TabsList>
               <TabsTrigger value="pipeline" className="text-xs px-3 gap-1.5">

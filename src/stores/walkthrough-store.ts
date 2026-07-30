@@ -12,8 +12,12 @@ interface WalkthroughStore {
 
   open: () => void
   close: () => void
-  /** Move to a section, revealing its first message. */
-  enterSection: (sectionId: string) => void
+  /**
+   * Move to a section. Defaults to revealing just the first message, which
+   * is the paced behaviour of the guided tour; pass a count to open a
+   * section already expanded.
+   */
+  enterSection: (sectionId: string, revealed?: number) => void
   setRevealed: (revealed: number) => void
   markCompleted: (sectionId: string) => void
   /** Forget all progress and start over from the first section. */
@@ -30,7 +34,7 @@ export const useWalkthroughStore = create<WalkthroughStore>()(
 
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
-      enterSection: (sectionId) => set({ sectionId, revealed: 1 }),
+      enterSection: (sectionId, revealed = 1) => set({ sectionId, revealed }),
       setRevealed: (revealed) => set({ revealed }),
       markCompleted: (sectionId) =>
         set((state) =>

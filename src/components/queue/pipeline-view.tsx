@@ -98,7 +98,12 @@ function PipelineColumn({
   const anySelected = selectedIds.size > 0
 
   return (
-    <div className="flex-1 min-w-[240px]">
+    <div
+      className="flex-1 min-w-[240px]"
+      // Only the Scheduled column is spoken about on its own in the
+      // walkthrough, so it is the only one that carries a tag.
+      data-walkthrough={column.id === 'scheduled' ? 'queue.column-scheduled' : undefined}
+    >
       {/* Column header */}
       <div className="flex items-center gap-2 mb-3 px-1">
         <div className={cn('h-2.5 w-2.5 rounded-full', column.dot)} />
@@ -220,7 +225,7 @@ export function PipelineView({
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex gap-4 overflow-x-auto pb-2">
+      <div className="flex gap-4 overflow-x-auto pb-2" data-walkthrough="queue.pipeline">
         {QUEUE_PIPELINE_COLUMNS.map((col) => (
           <PipelineColumn
             key={col.id}
