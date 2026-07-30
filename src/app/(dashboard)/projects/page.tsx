@@ -242,7 +242,10 @@ export default function ProjectsPage() {
         </div>
 
         {/* ─── Filters + Sort ─── */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div
+          data-walkthrough="projects.filters"
+          className="flex flex-wrap items-center gap-3"
+        >
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -313,7 +316,7 @@ export default function ProjectsPage() {
             ))}
           </div>
         ) : enrichedProjects.length > 0 ? (
-          <div className="space-y-3">
+          <div data-walkthrough="projects.list" className="space-y-3">
             {enrichedProjects.map((project) => {
               const health = calculateHealth(project.stats, project.end_date)
               const progressColor =

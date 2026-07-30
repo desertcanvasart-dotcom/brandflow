@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Crosshair,
   Lightbulb,
   List,
   RotateCcw,
@@ -16,6 +17,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
 import { walkthroughIcon } from '@/lib/walkthrough/icons'
 import { useWalkthrough } from '@/hooks/use-walkthrough'
+import { WalkthroughHighlight } from './walkthrough-highlight'
 
 export function WalkthroughPanel() {
   const {
@@ -37,6 +39,7 @@ export function WalkthroughPanel() {
   } = useWalkthrough()
 
   const [indexOpen, setIndexOpen] = useState(false)
+  const [hoveredTarget, setHoveredTarget] = useState<string | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
 
   // Keep the newest message in view as the thread grows.
@@ -47,12 +50,19 @@ export function WalkthroughPanel() {
   // Close the section index whenever the reader lands somewhere new.
   useEffect(() => setIndexOpen(false), [section?.id])
 
+  // Hovering a message wins, so the reader can point at anything already
+  // read; otherwise the newest message that names an element holds the ring.
+  const latestTarget = [...visibleMessages].reverse().find((m) => m.target)?.target
+  const activeTarget = indexOpen ? null : (hoveredTarget ?? latestTarget ?? null)
+
   if (!hydrated || !isOpen || !section) return null
 
   const SectionIcon = walkthroughIcon(section.icon)
   const progress = ((sectionIndex + 1) / sections.length) * 100
 
   return (
+    <>
+    <WalkthroughHighlight target={activeTarget} />
     <aside
       role="complementary"
       aria-label="Product walkthrough"
@@ -145,9 +155,27 @@ export function WalkthroughPanel() {
             {visibleMessages.map((message, i) => (
               <article
                 key={`${section.id}-${i}`}
-                className="rounded-xl border bg-card p-4 shadow-sm"
+                onMouseEnter={() => setHoveredTarget(message.target ?? null)}
+                onMouseLeave={() => setHoveredTarget(null)}
+                className={cn(
+                  'rounded-xl border bg-card p-4 shadow-sm transition-colors',
+                  message.target && 'hover:border-primary/40'
+                )}
               >
-                <h3 className="text-sm font-semibold">{message.heading}</h3>
+                <div className="flex items-start gap-2">
+                  <h3 className="flex-1 text-sm font-semibold">{message.heading}</h3>
+                  {message.target && (
+                    <Crosshair
+                      aria-hidden
+                      className={cn(
+                        'mt-0.5 h-3.5 w-3.5 shrink-0 transition-colors',
+                        activeTarget === message.target
+                          ? 'text-primary'
+                          : 'text-muted-foreground/40'
+                      )}
+                    />
+                  )}
+                </div>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                   {message.body}
                 </p>
@@ -219,5 +247,6 @@ export function WalkthroughPanel() {
         )}
       </footer>
     </aside>
+    </>
   )
 }

@@ -6,6 +6,7 @@ export const ORIENTATION_SECTIONS: WalkthroughSection[] = [
     title: 'How this fits together',
     href: '/dashboard',
     icon: 'Compass',
+    overview: true,
     summary: 'The shape of the app before the tour of individual pages',
     messages: [
       {

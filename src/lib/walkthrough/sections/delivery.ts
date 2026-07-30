@@ -16,6 +16,7 @@ export const DELIVERY_SECTIONS: WalkthroughSection[] = [
       {
         heading: 'What the queue is for',
         body: 'The queue gathers every content item whose task has reached the publishing stretch of its life, so you can see what is going out, for which brand and when. The two dropdowns at the top narrow the whole board down to one brand or one platform.',
+        target: 'queue.filters',
       },
       {
         heading: 'Four columns, left to right',
@@ -26,6 +27,7 @@ export const DELIVERY_SECTIONS: WalkthroughSection[] = [
           'Scheduled — has a date and time',
           'Published — already out',
         ],
+        target: 'queue.pipeline',
       },
       {
         heading: 'Giving a post a date',
@@ -49,11 +51,13 @@ export const DELIVERY_SECTIONS: WalkthroughSection[] = [
           'Accounts are connected per brand, under Brands then the Social tab',
           'The history icon on a card opens its publish log',
         ],
+        target: 'queue.column-scheduled',
       },
       {
         heading: 'Clearing a backlog',
         body: 'Hovering a card reveals a checkbox. Tick a few and a bar appears at the bottom of the screen with Publish All, Unschedule All and Clear.',
         tip: 'Switch to the List tab when timing matters more than state — it drops the columns and groups everything under Today, Tomorrow, the weekday, and Unscheduled.',
+        target: 'queue.view-toggle',
       },
     ],
   },

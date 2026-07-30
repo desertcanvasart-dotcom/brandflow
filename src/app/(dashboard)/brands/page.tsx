@@ -276,7 +276,10 @@ export default function BrandsPage() {
         </div>
 
         {/* ─── Filters + Sort ─── */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div
+          data-walkthrough="brands.filters"
+          className="flex flex-wrap items-center gap-3"
+        >
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -350,7 +353,10 @@ export default function BrandsPage() {
             ))}
           </div>
         ) : enrichedBrands.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            data-walkthrough="brands.list"
+            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          >
             {enrichedBrands.map((brand) => {
               const platforms = (brand.platforms ?? []) as ContentPlatform[]
               const guidelines = brand.guidelines as Record<string, unknown> | null

@@ -14,6 +14,14 @@ export interface WalkthroughMessage {
   points?: string[]
   /** A non-obvious way to get more out of this area. */
   tip?: string
+  /**
+   * The `data-walkthrough` value of the element this message is about.
+   * When set, that element is outlined on the page while the message is
+   * being read. Optional: a message that describes the page as a whole
+   * has nothing to point at, and an unmatched target simply does not
+   * highlight (it warns in development).
+   */
+  target?: string
 }
 
 export interface WalkthroughSection {
@@ -23,6 +31,12 @@ export interface WalkthroughSection {
   href: string
   /** Key into ICON_MAP in `@/lib/walkthrough/icons`. */
   icon: string
+  /**
+   * Set on sections that describe the product rather than a single page.
+   * Route-following skips them, so landing on /dashboard resolves to the
+   * Dashboard section instead of the opening overview that shares its href.
+   */
+  overview?: boolean
   /** One line shown in the section index. */
   summary: string
   /**

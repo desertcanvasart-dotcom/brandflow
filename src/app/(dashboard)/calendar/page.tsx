@@ -395,7 +395,10 @@ export default function CalendarPage() {
             </div>
             <div>
               <h2 className="text-2xl font-bold tracking-tight">Calendar</h2>
-              <div className="flex items-center gap-3 mt-1">
+              <div
+                data-walkthrough="calendar.counts"
+                className="flex items-center gap-3 mt-1"
+              >
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <ListChecks className="h-3 w-3" />
                   Tasks: <span className="font-semibold text-foreground">{stats.tasks}</span>
@@ -445,7 +448,10 @@ export default function CalendarPage() {
         </div>
 
         {/* ─── Navigation + View Switcher + Legend ─── */}
-        <div className="flex items-center justify-between flex-wrap gap-3">
+        <div
+          data-walkthrough="calendar.toolbar"
+          className="flex items-center justify-between flex-wrap gap-3"
+        >
           <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => navigate('prev')}>
               <ChevronLeft className="h-4 w-4" />
@@ -493,7 +499,7 @@ export default function CalendarPage() {
 
         {/* ─── Main Content + Upcoming Panel ─── */}
         <div className="flex gap-6">
-          <div className="flex-1 min-w-0">
+          <div data-walkthrough="calendar.grid" className="flex-1 min-w-0">
             {view === 'month' && (
               <MonthView
                 year={currentDate.getFullYear()}
