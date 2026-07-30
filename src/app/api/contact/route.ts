@@ -1,6 +1,5 @@
 import { z } from 'zod/v4'
-import { resend } from '@/lib/email/client'
-import { FROM_EMAIL } from '@/lib/email/send'
+import { sendEmail } from '@/lib/email/send'
 
 const CONTACT_INBOX = 'hello@agencybeats.com'
 
@@ -37,24 +36,25 @@ export async function POST(req: Request) {
   const { firstName, lastName, email, company, subject, message } = parsed.data
   const name = [firstName, lastName].filter(Boolean).join(' ')
 
-  try {
-    await resend.emails.send({
-      from: FROM_EMAIL,
-      to: CONTACT_INBOX,
-      replyTo: email,
-      subject: `[${subject}] Contact form — ${name}`,
-      html: `
-        <h2>New contact form submission</h2>
-        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-        <p><strong>Company:</strong> ${escapeHtml(company) || '—'}</p>
-        <p><strong>Topic:</strong> ${escapeHtml(subject)}</p>
-        <p><strong>Message:</strong></p>
-        <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
-      `,
-    })
-  } catch {
-    // Don't leak provider details to the browser.
+  const { delivered } = await sendEmail({
+    to: CONTACT_INBOX,
+    replyTo: email,
+    subject: `[${subject}] Contact form — ${name}`,
+    html: `
+      <h2>New contact form submission</h2>
+      <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+      <p><strong>Company:</strong> ${escapeHtml(company) || '—'}</p>
+      <p><strong>Topic:</strong> ${escapeHtml(subject)}</p>
+      <p><strong>Message:</strong></p>
+      <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
+    `,
+  })
+
+  if (!delivered) {
+    // The reason is already logged by sendEmail; don't leak provider details
+    // to the browser. Telling the sender it worked when it did not is worse
+    // than telling them to try the address directly.
     return Response.json(
       { error: `Could not send your message. Please email us at ${CONTACT_INBOX}.` },
       { status: 502 }

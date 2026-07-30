@@ -85,7 +85,7 @@ notification.
 | Channel | Description | Configuration |
 |---------|-------------|---------------|
 | **In-App** | The `notifications` row itself. The dashboard subscribes to Supabase Realtime `INSERT`s on `notifications` and invalidates the unread count and list; the header bell additionally refetches its count every 30 seconds. | Always attempted, per-event toggle |
-| **Email** | Transactional email through Resend (`sendEmail`), from `EMAIL_FROM` or `Agency Beats <noreply@agencybeats.app>` | Per-event toggle, suppressed while digest mode is on |
+| **Email** | Transactional email through Resend (`sendEmail`), from `EMAIL_FROM` or `Agency Beats <noreply@agencybeats.com>` | Per-event toggle, suppressed while digest mode is on |
 | **Web Push** | VAPID Web Push via the `web-push` package and `public/sw.js` | Per-event toggle, requires a stored `push_subscriptions` row — see the caveat below |
 | **Slack** | The org's single active `slack` integration, posted as Block Kit to an incoming webhook | Admin configures the webhook URL under Settings → Apps |
 | **Webhook** | Every active `webhook` integration for the org, HTTP POST with an HMAC-SHA256 signature | Admin configures URL + secret + event filter under Settings → Webhooks |
@@ -686,10 +686,10 @@ a public repo after 60 days without repository activity.
 |----------|----------|-------------|
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | For Web Push | VAPID public key. Absent, `sendPushNotification()` returns immediately and the client hook reports push unsupported. |
 | `VAPID_PRIVATE_KEY` | For Web Push | VAPID private key |
-| `VAPID_CONTACT_EMAIL` | Optional | Contact address for VAPID; falls back to `support@agencybeats.app` |
+| `VAPID_CONTACT_EMAIL` | Optional | Contact address for VAPID; falls back to `support@agencybeats.com` |
 | `CRON_SECRET` | For crons | Bearer token every `/api/cron/*` route checks |
 | `RESEND_API_KEY` | For email | Resend API key |
-| `EMAIL_FROM` | Optional | Sender identity; falls back to `Agency Beats <noreply@agencybeats.app>` |
+| `EMAIL_FROM` | Optional | Sender identity; falls back to `Agency Beats <noreply@agencybeats.com>` |
 | `NEXT_PUBLIC_APP_URL` | Yes | Base URL used in digest links and Slack buttons; falls back to `http://localhost:3000` |
 
 ### Generating VAPID Keys

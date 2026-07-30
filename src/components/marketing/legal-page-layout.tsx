@@ -36,7 +36,7 @@ export function LegalPageLayout({
       intro={intro}
       sections={contentSections}
       footerContact={{
-        email: 'legal@agencybeats.app',
+        email: 'legal@agencybeats.com',
         text: 'If you have any questions about this policy, please contact us at',
       }}
     />

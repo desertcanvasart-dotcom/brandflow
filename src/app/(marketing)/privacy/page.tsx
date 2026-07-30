@@ -41,7 +41,7 @@ const sections = [
     title: 'Your Rights and Choices',
     content: [
       'Depending on your location, you may have certain rights regarding your personal information, including the right to access, correct, delete, or port your data. You may also have the right to restrict or object to certain processing of your data.',
-      'To exercise any of these rights, please contact us at legal@agencybeats.app. We will respond to your request within 30 days. You can also update your account information at any time by logging into your account settings.',
+      'To exercise any of these rights, please contact us at legal@agencybeats.com. We will respond to your request within 30 days. You can also update your account information at any time by logging into your account settings.',
     ],
   },
   {
