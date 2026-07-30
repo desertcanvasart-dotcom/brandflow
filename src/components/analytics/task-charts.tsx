@@ -73,7 +73,7 @@ export function TaskStatusChart({ data, onDrillDown }: TaskStatusChartProps) {
   const handleClick = (entry: PieSectorDataItem) => {
     const item: StatusData | undefined = entry.payload
     if (item?.status && onDrillDown) {
-      onDrillDown({ status: item.status as TaskStatus, label: ` Tasks` })
+      onDrillDown({ status: item.status as TaskStatus, label: `${item.label} Tasks` })
     }
   }
 
