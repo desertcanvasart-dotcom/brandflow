@@ -191,10 +191,10 @@ export const invoiceScheduleRouter = createTRPCRouter({
   /**
    * Generate every due invoice for THIS organization, now.
    *
-   * Exists because nothing currently runs the cron endpoints in this
-   * deployment — a retainer that only bills when a scheduler fires would
-   * never bill at all. Scoped to ctx.orgId, so a manager can only ever
-   * trigger their own org's schedules.
+   * The daily cron covers this, but a manager who has just fixed a
+   * schedule should not have to wait a day to bill on it. Scoped to
+   * ctx.orgId, so a manager can only ever trigger their own org's
+   * schedules.
    */
   runDue: managerProcedure.mutation(async ({ ctx }) => {
     const { data: schedules } = await supabaseAdmin

@@ -59,7 +59,17 @@ export function RecurringSchedules({ canManage }: { canManage: boolean }) {
             : 'Nothing was due',
         )
       } else {
-        toast.success(`Generated ${n} invoice${n === 1 ? '' : 's'}`)
+        // Auto-send schedules email the client as part of generation, so
+        // "generated" alone would imply a delivery that may not have
+        // happened.
+        const undelivered = res.generated.filter((g) => g.deliveryError).length
+        if (undelivered) {
+          toast.warning(
+            `Generated ${n} invoice${n === 1 ? '' : 's'}, but ${undelivered} could not be emailed`,
+          )
+        } else {
+          toast.success(`Generated ${n} invoice${n === 1 ? '' : 's'}`)
+        }
       }
     },
     onError,

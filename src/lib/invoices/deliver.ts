@@ -3,6 +3,10 @@ import { resend } from '@/lib/email/client'
 import { putObject } from '@/lib/r2/put'
 import { renderInvoicePdf, type InvoicePdfData } from './pdf'
 import { formatMoney } from '@/lib/money'
+import type { Database } from '@/types/database'
+
+type InvoiceRow = Database['public']['Tables']['invoices']['Row']
+type LineItemRow = Database['public']['Tables']['invoice_line_items']['Row']
 
 const FROM_EMAIL =
   process.env.EMAIL_FROM ?? 'Agency Beats <noreply@agencybeats.app>'
@@ -93,4 +97,90 @@ export async function deliverInvoice(
     .eq('id', invoiceId)
 
   return { pdfUrl, emailedTo: recipient, emailError: null }
+}
+
+/**
+ * Load an invoice, build its PDF payload, deliver it, and record the
+ * stored PDF against the row.
+ *
+ * Every path that sends an invoice to a client goes through here. When
+ * this assembly lived inline in the manual send mutation, the recurring
+ * generator marked auto-send invoices 'sent' without ever rendering or
+ * emailing them, so retainer clients were never billed.
+ *
+ * Uses the service-role client because the recurring generator runs from
+ * a cron with no session. Callers are responsible for having established
+ * that the invoice is theirs to send.
+ *
+ * Returns null when the invoice cannot be loaded. Delivery problems come
+ * back in `emailError` rather than throwing, for the reason described on
+ * `deliverInvoice`.
+ */
+export async function deliverInvoiceById(
+  invoiceId: string,
+): Promise<DeliverResult | null> {
+  const { data: invoice } = await supabaseAdmin
+    .from('invoices')
+    .select('*, brands(name), invoice_line_items(*)')
+    .eq('id', invoiceId)
+    .single<
+      InvoiceRow & {
+        brands: { name: string } | null
+        invoice_line_items: LineItemRow[]
+      }
+    >()
+
+  if (!invoice) return null
+
+  const [{ data: org }, { data: contact }] = await Promise.all([
+    supabaseAdmin
+      .from('organizations')
+      .select('name')
+      .eq('id', invoice.organization_id)
+      .single<{ name: string }>(),
+    supabaseAdmin
+      .from('brand_contacts')
+      .select('email')
+      .eq('brand_id', invoice.brand_id)
+      .not('email', 'is', null)
+      .order('is_primary', { ascending: false })
+      .limit(1)
+      .maybeSingle<{ email: string | null }>(),
+  ])
+
+  const result = await deliverInvoice(
+    invoice.id,
+    {
+      reference: invoice.reference,
+      status: invoice.status,
+      currency: invoice.currency,
+      issueDate: invoice.issue_date,
+      dueDate: invoice.due_date,
+      periodStart: invoice.period_start,
+      periodEnd: invoice.period_end,
+      subtotal: invoice.subtotal,
+      taxRate: invoice.tax_rate,
+      taxAmount: invoice.tax_amount,
+      total: invoice.total,
+      notes: invoice.notes,
+      agencyName: org?.name ?? 'Your agency',
+      clientName: invoice.brands?.name ?? 'Client',
+      lineItems: [...(invoice.invoice_line_items ?? [])]
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((l) => ({
+          description: l.description,
+          quantity: Number(l.quantity),
+          unitPrice: l.unit_price,
+          amount: l.amount,
+        })),
+    },
+    contact?.email ?? null,
+  )
+
+  await supabaseAdmin
+    .from('invoices')
+    .update({ pdf_url: result.pdfUrl })
+    .eq('id', invoiceId)
+
+  return result
 }
