@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Agency Beats
 
-## Getting Started
+A multi-tenant platform for running a digital agency: brands and their projects,
+task and content workflow through to publishing, meetings and transcripts, a
+knowledge base your AI tools read from, client invoicing, and a client portal.
+One deployment serves many agencies; nothing crosses between them.
 
-First, run the development server:
+Production runs at [agencybeats.com](https://agencybeats.com).
+
+## Stack
+
+- **Next.js 15** (App Router, Turbopack) and React 19
+- **tRPC 11** for the API layer, **TanStack Query** on the client
+- **Supabase** for Postgres, auth and realtime; row-level security throughout
+- **Tailwind 4** with shadcn/radix components
+- **Cloudflare R2** for files, **Resend** for email, **Stripe** for subscriptions
+- **LiveKit** for video rooms, **Deepgram** for transcription
+- **Anthropic** and **OpenAI** for the AI features and embeddings
+- Deployed to **Railway** from the `Dockerfile`; pushing to `main` deploys
+
+## Getting started
+
+```bash
+npm install
+```
+
+Copy the environment template and fill it in. `.env.example` is grouped by what
+each block unlocks — only the first block is needed to boot:
+
+```bash
+cp .env.example .env.local
+```
+
+Apply the database schema. Migrations in `supabase/migrations/` are ordered and
+are applied in sequence against your Supabase project:
+
+```bash
+supabase db push
+```
+
+Then run the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Commands
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server on port 3000 |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint over the whole tree |
+| `npx tsc --noEmit` | Type check |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+There is no test suite. `npx tsc --noEmit` and `npm run lint` are the gate, and
+both are expected to pass clean.
 
-## Learn More
+## Layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/app/          routes, grouped by audience:
+                    (marketing) public site   (auth) sign-in
+                    (dashboard) the agency app  (portal) client-facing
+                    (guest) meeting guests     (super-admin) platform admin
+                    api/      route handlers, incl. api/cron/*
+src/components/   UI, grouped by feature
+src/trpc/         routers — the API surface
+src/lib/          integrations and domain logic (ai, invoices, email, r2, …)
+supabase/         ordered SQL migrations
+pipeline/         website-creation skills; not application source, and
+                  excluded from the build
+docs/             user and operator documentation
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scheduled jobs
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Every `/api/cron/*` endpoint is a GET guarded by a `CRON_SECRET` bearer token.
+They are driven by `.github/workflows/cron.yml`, not by Railway:
 
-## Deploy on Vercel
+- every 15 minutes — publish scheduled content, deliver queued notifications, sync mailboxes
+- hourly — sync calendars
+- daily 08:00 — issue due retainer invoices, send digests and due-date reminders
+- daily 03:00 — archive old notifications, renew mailbox watches
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Each job can also be run by hand from the Actions tab.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Learning the app
+
+The fastest way in is the **in-app walkthrough**: sign in and open *Walkthrough*
+at the bottom of the sidebar, or press `Cmd/Ctrl+K` and choose *Run the
+walkthrough*. It explains the app section by section, follows you as you
+navigate, and highlights the element it is describing.
+
+Written documentation lives in `docs/`:
+
+- `USER-WALKTHROUGH.md` — catalogue of every screen and flow
+- `GETTING-STARTED-FIRST-CLIENT.md` — onboarding your first client
+- `GETTING-STARTED-WEBSITE-STUDIO.md` — the six-phase website creation pipeline
+- `NOTIFICATIONS.md` — notification channels, preferences and delivery
+
+`DECISIONS.md` records why the website-build workflow and creation pipeline are
+built the way they are — read it before onboarding another tenant.
+
+## Multi-tenancy
+
+Every table is scoped by `organization_id` and protected by row-level security;
+a custom access token hook puts the caller's org and role into the JWT. Knowledge
+base retrieval is additionally scoped by brand, so one client's material cannot
+surface in another's context. Treat any change to those boundaries as the highest
+risk change you can make here.

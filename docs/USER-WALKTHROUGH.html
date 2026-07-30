@@ -145,660 +145,456 @@
 </head>
 <body>
 <h1>Agency Beats - User Walkthrough</h1>
-
 <p>A step-by-step catalog of every feature and user flow in the Agency Beats platform.</p>
-
 <hr>
-
-<h2>Table of Contents</h2>
-
-<ol><li><a href="#1-marketing-site--public-pages">Marketing Site & Public Pages</a></li>
-<li><a href="#2-authentication--onboarding">Authentication & Onboarding</a></li>
-<li><a href="#3-dashboard-home">Dashboard Home</a></li>
-<li><a href="#4-brand-management">Brand Management</a></li>
-<li><a href="#5-project-management">Project Management</a></li>
-<li><a href="#6-task-workflow--kanban-board">Task Workflow & Kanban Board</a></li>
-<li><a href="#7-content-calendar">Content Calendar</a></li>
-<li><a href="#8-gantt-timeline">Gantt Timeline</a></li>
-<li><a href="#9-publishing-queue">Publishing Queue</a></li>
-<li><a href="#10-meetings--video-conferencing">Meetings & Video Conferencing</a></li>
-<li><a href="#11-ai-agents">AI Agents</a></li>
-<li><a href="#12-analytics-dashboard">Analytics Dashboard</a></li>
-<li><a href="#13-notifications">Notifications</a></li>
-<li><a href="#14-team-management">Team Management</a></li>
-<li><a href="#15-settings--integrations">Settings & Integrations</a></li>
-<li><a href="#16-billing--subscription">Billing & Subscription</a></li>
-<li><a href="#17-client-portal">Client Portal</a></li>
-<li><a href="#18-user-roles--permissions">User Roles & Permissions</a></li>
-<p></ol></p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol><li><a href="#1-marketing-site--public-pages">Marketing Site &amp; Public Pages</a></li><li><a href="#2-authentication--onboarding">Authentication &amp; Onboarding</a></li><li><a href="#3-dashboard-home">Dashboard Home</a></li><li><a href="#4-brand-management">Brand Management</a></li><li><a href="#5-project-management">Project Management</a></li><li><a href="#6-task-workflow--boards">Task Workflow &amp; Boards</a></li><li><a href="#7-content-calendar">Content Calendar</a></li><li><a href="#8-timeline">Timeline</a></li><li><a href="#9-publishing-queue">Publishing Queue</a></li><li><a href="#10-meetings--video-rooms">Meetings &amp; Video Rooms</a></li><li><a href="#11-messages">Messages</a></li><li><a href="#12-ai-agents">AI Agents</a></li><li><a href="#13-knowledge-base">Knowledge Base</a></li><li><a href="#14-analytics-dashboard">Analytics Dashboard</a></li><li><a href="#15-notifications">Notifications</a></li><li><a href="#16-task-library">Task Library</a></li><li><a href="#17-team-management">Team Management</a></li><li><a href="#18-invoices">Invoices</a></li><li><a href="#19-billing--subscription">Billing &amp; Subscription</a></li><li><a href="#20-settings--integrations">Settings &amp; Integrations</a></li><li><a href="#21-client-portal">Client Portal</a></li><li><a href="#22-in-app-walkthrough">In-App Walkthrough</a></li><li><a href="#23-user-roles--permissions">User Roles &amp; Permissions</a></li></ol>
 <hr>
-
-<h2>1. Marketing Site & Public Pages</h2>
-
+<h2 id="1-marketing-site--public-pages">1. Marketing Site &amp; Public Pages</h2>
 <p><strong>Route:</strong> <code>/</code></p>
-
 <p>The public-facing website introduces Agency Beats to prospective users.</p>
-
-<h3>Pages</h3>
-
-<table><thead><tr><th>Route</th><th>Purpose</th></tr></thead><tbody><tr><td><code>/</code></td><td>Homepage with hero, product preview, problem/solution, AI showcase, pricing, testimonials, CTA</td></tr><tr><td><code>/about</code></td><td>Company story timeline (Eye, Lightbulb, Build, Expand) and capabilities</td></tr><tr><td><code>/contact</code></td><td>Contact info (address, phone, email), support channels, contact form</td></tr><tr><td><code>/docs</code></td><td>Documentation hub: Getting Started, Brand Management, Content Ops, Web Projects, Meetings, Integrations, AI, Analytics</td></tr><tr><td><code>/docs/api</code></td><td>REST/tRPC API reference with endpoints and authentication</td></tr><tr><td><code>/guide/client-portal</code></td><td>Client portal setup guide: what it is, how to configure, feature walkthrough</td></tr><tr><td><code>/privacy</code></td><td>Privacy policy</td></tr><tr><td><code>/terms</code></td><td>Terms of service</td></tr><tr><td><code>/cookies</code></td><td>Cookie policy</td></tr></tbody></table>
-<h3>Homepage Sections (top to bottom)</h3>
-
-<ol><li><strong>Header</strong> - Logo, navigation links, Sign In / Get Started buttons</li>
-<li><strong>Hero</strong> - Headline, subtitle, primary CTA</li>
-<li><strong>Product Preview</strong> - Screenshot/demo of the platform</li>
-<li><strong>Problem Section</strong> - Pain points for agencies</li>
-<li><strong>Solution Section</strong> - How Agency Beats solves them</li>
-<li><strong>Workflow Section</strong> - Visual flow of the content/project lifecycle</li>
-<li><strong>AI Showcase</strong> - AI-powered features highlight</li>
-<li><strong>Analytics Preview</strong> - Dashboard and reporting capabilities</li>
-<li><strong>Portal Docs</strong> - Client portal feature overview</li>
-<li><strong>Integrations</strong> - Supported integrations (Figma, Slack, etc.)</li>
-<li><strong>Testimonials</strong> - Customer quotes</li>
-<li><strong>Pricing</strong> - Plan comparison (Starter, Pro, Agency)</li>
-<li><strong>CTA Section</strong> - Final call to action</li>
-<li><strong>Footer</strong> - Links, legal, social</li>
-<p></ol></p>
+<h3 id="pages">Pages</h3>
+<table><thead><tr><th>Route</th><th>Purpose</th></tr></thead><tbody><tr><td><code>/</code></td><td>Homepage</td></tr><tr><td><code>/about</code></td><td>Company story and capabilities</td></tr><tr><td><code>/contact</code></td><td>Contact details and a contact form (posts to <code>/api/contact</code>)</td></tr><tr><td><code>/docs</code></td><td>Documentation hub: nine category cards</td></tr><tr><td><code>/docs/api</code></td><td>API reference</td></tr><tr><td><code>/guide/client-portal</code></td><td>Client Portal Guide - how an agency sets up and runs the portal for its clients</td></tr><tr><td><code>/guide/walkthrough</code></td><td>User Walkthrough - the web rendering of this document, with a sticky section sidebar</td></tr><tr><td><code>/privacy</code></td><td>Privacy policy</td></tr><tr><td><code>/terms</code></td><td>Terms of service</td></tr><tr><td><code>/cookies</code></td><td>Cookie policy</td></tr></tbody></table>
+<p>On <code>/docs</code>, only the four <strong>API Reference</strong> links are live; every other card link is rendered as inert text marked <em>(coming soon)</em>. The search bar at the top of <code>/docs</code> is decorative - it is not an input.</p>
+<h3 id="homepage-sections-top-to-bottom">Homepage Sections (top to bottom)</h3>
+<ol><li><strong>Marketing Header</strong> - logo, five anchor links, <strong>Login</strong> and <strong>Start Free Trial</strong></li><li><strong>Hero</strong></li><li><strong>Stats Bar</strong></li><li><strong>Product Preview</strong> (<code>#product-preview</code>)</li><li><strong>Problem Section</strong></li><li><strong>Solution Section</strong> (<code>#solutions</code>)</li><li><strong>Workflow Section</strong> (<code>#workflow</code>)</li><li><strong>Features Grid</strong> (<code>#features</code>)</li><li><strong>AI Showcase</strong> (<code>#ai-agents</code>)</li><li><strong>Analytics Preview</strong> (<code>#analytics</code>)</li><li><strong>Portal Docs</strong> (<code>#portal</code>)</li><li><strong>Integrations</strong> (<code>#integrations</code>)</li><li><strong>Testimonials</strong></li><li><strong>Pricing</strong> (<code>#pricing</code>) - Starter, Pro, Agency, driven by the same plan config the Billing page uses</li><li><strong>CTA Section</strong></li><li><strong>Marketing Footer</strong> - Product / Resources / Company / Legal columns, plus a newsletter signup</li></ol>
+<p>The header links are all anchors into the homepage (<code>Product</code>, <code>Solutions</code>, <code>Integrations</code>, <code>Pricing</code>, <code>Resources</code>). The footer&#x27;s Resources column is where the two guides live.</p>
 <hr>
-
-<h2>2. Authentication & Onboarding</h2>
-
-<h3>2.1 Sign Up</h3>
-
+<h2 id="2-authentication--onboarding">2. Authentication &amp; Onboarding</h2>
+<h3 id="21-sign-up">2.1 Sign Up</h3>
 <p><strong>Route:</strong> <code>/signup</code></p>
-
 <p><strong>Steps:</strong></p>
-<ol><li>Enter display name (e.g., "Jane Doe")</li>
-<li>Enter organization name (e.g., "Acme Agency")</li>
-<li>Enter email address</li>
-<li>Set password (minimum 6 characters)</li>
-<li>Click <strong>Sign up</strong></li>
-<p></ol></p>
+<ol><li>Enter <strong>Your name</strong></li><li>Enter <strong>Organization name</strong></li><li>Enter <strong>Email</strong></li><li>Set <strong>Password</strong> (minimum 6 characters)</li><li>Click <strong>Create account</strong></li></ol>
+<p>There is no Google option on signup - email and password only.</p>
 <p><strong>What happens behind the scenes:</strong></p>
-<ul><li>A Supabase Auth user is created (auto-confirmed, no verification email)</li>
-<li>An organization record is created with a slug</li>
-<li>The user is added as the organization's <strong>admin</strong></li>
-<li>JWT claims are set with <code>organization_id</code> and <code>user_role</code></li>
-<li>User is automatically signed in and redirected to <code>/projects</code></li>
-<p></ul></p>
-<h3>2.2 Sign In</h3>
-
+<ul><li>A Supabase Auth user is created and auto-confirmed; no verification email is sent</li><li>An organization record is created with a slug</li><li>The user is added as the organization&#x27;s <strong>admin</strong></li><li>JWT claims are set with <code>organization_id</code> and <code>user_role</code></li><li>The user is signed in and redirected to <code>/projects</code></li></ul>
+<p>If an organization with the same slug already exists, signup is refused with a message telling you to ask an admin there for an invite instead.</p>
+<h3 id="22-sign-in">2.2 Sign In</h3>
 <p><strong>Route:</strong> <code>/login</code></p>
-
 <p><strong>Option A - Email/Password:</strong></p>
-<ol><li>Enter email and password</li>
-<li>Click <strong>Sign in</strong></li>
-<li>Redirected to <code>/dashboard</code> (or the page they originally requested)</li>
-<p></ol></p>
+<ol><li>Enter <strong>Email</strong> and <strong>Password</strong></li><li>Click <strong>Sign in</strong></li><li>Redirected to the page you originally requested, or <code>/projects</code></li></ol>
 <p><strong>Option B - Google OAuth:</strong></p>
-<ol><li>Click <strong>Continue with Google</strong></li>
-<li>Complete Google consent screen</li>
-<li>Redirected back via <code>/auth/callback</code></li>
-<li>Landed on <code>/dashboard</code></li>
-<p></ol></p>
-<p><strong>Redirect behavior:</strong> If a user tries to access a protected page while logged out, they are sent to <code>/login?redirect=/original-page</code> and returned there after login.</p>
-
-<h3>2.3 Team Invitation</h3>
-
+<ol><li>Click <strong>Continue with Google</strong></li><li>Complete the Google consent screen</li><li>Redirected back via <code>/auth/callback</code></li></ol>
+<p><strong>Redirect behavior:</strong> If you request a protected page while logged out, you are sent to <code>/login?redirect=/original-page</code> and returned there after signing in. If you are already signed in and visit <code>/login</code> or <code>/signup</code>, you are sent to <code>/dashboard</code>.</p>
+<h3 id="23-forgotten-passwords">2.3 Forgotten Passwords</h3>
+<table><thead><tr><th>Route</th><th>What it does</th></tr></thead><tbody><tr><td><code>/forgot-password</code></td><td>Enter your email, click <strong>Send reset link</strong>. The confirmation reads &quot;If an account exists for {email}, a link to choose a new password is on its way. It expires in an hour.&quot;</td></tr><tr><td><code>/reset-password</code></td><td><strong>Choose a new password</strong> - new password and confirmation, both minimum 6 characters. You are signed in once it is saved and sent to <code>/projects</code>. An expired link shows &quot;This link has expired&quot;.</td></tr></tbody></table>
+<h3 id="24-team-invitation">2.4 Team Invitation</h3>
 <p><strong>Route:</strong> <code>/invite/[token]</code></p>
-
 <p><strong>Admin side (sending the invite):</strong></p>
-<ol><li>Go to Team page</li>
-<li>Click <strong>+ New Member</strong></li>
-<li>Enter email, select role, optionally set department and job title</li>
-<li>Click <strong>Send Invite</strong></li>
-<li>An email is sent with a unique invite link</li>
-<p></ol></p>
-<p><strong>Invitee side (accepting):</strong></p>
-<ol><li>Click the link in the invitation email</li>
-<li>If not logged in, redirected to <code>/login</code> first</li>
-<li>Invite page validates the token and shows organization details</li>
-<li>Click <strong>Accept Invitation</strong></li>
-<li>User is added to the organization with the assigned role</li>
-<li>JWT claims are updated</li>
-<li>Redirected to <code>/projects</code></li>
-<p></ol></p>
+<ol><li>Go to the Team page</li><li>Click <strong>Invite Member</strong></li><li>Enter an email address and a role, optionally a department and job title</li><li>Send the invite - an email goes out with a unique link that expires in <strong>7 days</strong></li></ol>
+<p><strong>Invitee side (accepting):</strong> the page adapts to whether you already have an account.</p>
+<table><thead><tr><th>Situation</th><th>What you see</th></tr></thead><tbody><tr><td>Already signed in</td><td>A single <strong>Accept Invitation</strong> button, plus a <em>Switch account</em> link</td></tr><tr><td>Not signed in</td><td><strong>Your name</strong> and <strong>Choose a password</strong> (minimum 6 characters), then <strong>Accept &amp; create account</strong>. The email address is fixed by the invitation.</td></tr></tbody></table>
+<p>Either path lands you on <code>/projects</code>. An invalid or used token shows &quot;Invitation not valid&quot;.</p>
 <hr>
-
-<h2>3. Dashboard Home</h2>
-
+<h2 id="3-dashboard-home">3. Dashboard Home</h2>
 <p><strong>Route:</strong> <code>/dashboard</code></p>
-
-<p>The central hub providing a real-time overview of agency activity.</p>
-
-<h3>What You See</h3>
-
-<table><thead><tr><th>Section</th><th>Content</th></tr></thead><tbody><tr><td><strong>Digital Clock</strong></td><td>Live current time and full date display</td></tr><tr><td><strong>Stats Grid</strong> (4 cards)</td><td>Total projects, Total team members, Total tasks, Overdue tasks (highlighted red if any)</td></tr><tr><td><strong>Task Breakdown</strong></td><td>Completed count, In-progress count, Overdue count</td></tr><tr><td><strong>Recent Tasks</strong></td><td>Last 6 tasks with name, status badge, and due date</td></tr><tr><td><strong>Upcoming Meetings</strong></td><td>Next meetings with time and attendees</td></tr><tr><td><strong>Activity Feed</strong></td><td>Chronological log of team actions (task updates, comments, status changes)</td></tr></tbody></table>
-<h3>Actions Available</h3>
-<ul><li>Click any stat card to navigate to the relevant page</li>
-<li>Click a task to open it</li>
-<li>Click a meeting to join or view details</li>
-<p></ul></p>
+<p>The page you land on after signing in. Every list here reads across the <strong>whole organization&#x27;s active projects</strong> - nothing is filtered down to your own work, which is what makes it useful for spotting work stalling on someone else.</p>
+<h3 id="what-you-see">What You See</h3>
+<table><thead><tr><th>Section</th><th>Content</th></tr></thead><tbody><tr><td><strong>Greeting banner</strong></td><td>Time-of-day greeting with your first name, and a one-line summary of tasks due today, overdue count and active project count</td></tr><tr><td><strong>Stats grid</strong> (5 cards)</td><td>Active Clients, Active Projects, Tasks Due Today, Overdue Tasks, Team Members</td></tr><tr><td><strong>Today&#x27;s Tasks</strong></td><td>Tasks due today, with a count badge</td></tr><tr><td><strong>Pending Approvals</strong></td><td>Everything sitting in Internal Review or Client Review, with a count badge</td></tr><tr><td><strong>Active Projects</strong></td><td>Per-project progress bars with completed/total task counts and a <strong>View all</strong> link</td></tr><tr><td><strong>Upcoming Deadlines</strong></td><td>The next seven days grouped by date, with a <strong>Calendar</strong> link</td></tr><tr><td><strong>Team Workload</strong></td><td>A bar per team member, broken down into in progress, done and overdue</td></tr><tr><td><strong>Upcoming Meetings</strong></td><td>Meetings coming up</td></tr><tr><td><strong>Recent Activity</strong></td><td>A chronological feed with a <strong>Load more</strong> button</td></tr></tbody></table>
+<p>There is no digital clock, no task-breakdown panel and no &quot;recent tasks&quot; list on this page.</p>
+<h3 id="details-worth-knowing">Details worth knowing</h3>
+<ul><li>Only <strong>Active Clients</strong>, <strong>Active Projects</strong> and <strong>Team Members</strong> are links. Tasks Due Today and Overdue Tasks are read-outs.</li><li>The Overdue Tasks card turns red once there is at least one.</li><li>Today&#x27;s Tasks and Pending Approvals each show at most <strong>8</strong> rows and exclude anything already Done or Published. Each row opens the project the task belongs to.</li><li>Upcoming Deadlines marks today in amber and anything past in red.</li><li>Workload bars are scaled against the busiest person, not against a fixed capacity.</li></ul>
 <hr>
-
-<h2>4. Brand Management</h2>
-
-<h3>4.1 Brands List</h3>
-
+<h2 id="4-brand-management">4. Brand Management</h2>
+<h3 id="41-brands-list">4.1 Brands List</h3>
 <p><strong>Route:</strong> <code>/brands</code></p>
-
-<p><strong>What you see:</strong> A responsive grid of brand cards (3 columns on desktop).</p>
-
-<p><strong>Each card shows:</strong></p>
-<ul><li>Brand logo (or initial letter fallback)</li>
-<li>Brand name</li>
-<li>Description (2-line clamp)</li>
-<li>Platform badges (Instagram, Twitter, TikTok, LinkedIn, etc.)</li>
-<li>Website URL indicator</li>
-<p></ul></p>
-<p><strong>Actions:</strong></p>
-<ul><li><strong>Search</strong> - Type to filter brands by name (300ms debounce)</li>
-<li><strong>+ New Brand</strong> - Navigate to brand creation form</li>
-<li><strong>Click card</strong> - Open brand detail page</li>
-<p></ul></p>
-<h3>4.2 Create Brand</h3>
-
+<p><strong>What you see:</strong> four counters, a control row, then a responsive grid of brand cards (up to 3 columns).</p>
+<p><strong>Counters:</strong> Total Brands (active only), Active Projects, Total Tasks, Team Members.</p>
+<p><strong>Controls:</strong></p>
+<table><thead><tr><th>Control</th><th>Options</th></tr></thead><tbody><tr><td><strong>Search brands</strong></td><td>Filters by name, debounced</td></tr><tr><td><strong>Platform</strong></td><td>All Platforms, Instagram, Facebook, X (Twitter), LinkedIn, TikTok, YouTube, Blog, Newsletter, Other</td></tr><tr><td><strong>Status</strong></td><td>All Status, Active, Archived</td></tr><tr><td><strong>Sort</strong></td><td>Name, Recently Updated, Most Projects, Most Tasks</td></tr><tr><td><strong>New Brand</strong></td><td>Opens the creation form</td></tr></tbody></table>
+<p><strong>Each card shows:</strong> the logo (or a colour-hashed initial), the name, a two-line description, three tooltipped counts (projects, tasks, team members), platform badges in each platform&#x27;s colour, and markers for Website and Guidelines once those are filled in.</p>
+<p><strong>Archiving, not deleting:</strong> hovering a card reveals a three-dot menu with <strong>Edit Brand</strong>, <strong>View Projects</strong> and <strong>Archive Brand</strong> (or <strong>Restore Brand</strong>). Archiving is a soft flag: the card stays on the list at reduced opacity and drops out of the Total Brands counter. There is no hard delete in this UI.</p>
+<h3 id="42-create-brand">4.2 Create Brand</h3>
 <p><strong>Route:</strong> <code>/brands/new</code></p>
-
-<p><strong>Form fields:</strong></p>
-<ol><li>Brand name</li>
-<li>Description</li>
-<li>Logo upload</li>
-<li>Active platforms (multi-select: Instagram, Facebook, Twitter, LinkedIn, TikTok, YouTube, Blog, Newsletter)</li>
-<li>Website URL</li>
-<li>Brand guidelines (tone, colors, fonts)</li>
-<li>Click <strong>Create Brand</strong></li>
-<p></ol></p>
-<h3>4.3 Brand Detail</h3>
-
+<table><thead><tr><th>Field</th><th>Notes</th></tr></thead><tbody><tr><td><strong>Brand Name</strong></td><td>Required</td></tr><tr><td><strong>Description</strong></td><td>Free text</td></tr><tr><td><strong>Website URL</strong></td><td>Free text</td></tr><tr><td><strong>Logo</strong></td><td>Upload, replace or remove. PNG or JPG up to 5MB</td></tr><tr><td><strong>Platforms</strong></td><td>Nine checkboxes</td></tr></tbody></table>
+<p>Click <strong>Create Brand</strong> to land on the new brand&#x27;s page. Colours and fonts are not set here - they live on the Guidelines tab.</p>
+<h3 id="43-brand-detail">4.3 Brand Detail</h3>
 <p><strong>Route:</strong> <code>/brands/[id]</code></p>
-
-<p><strong>Header:</strong> Brand logo, name, and description with an <strong>Edit</strong> button.</p>
-
-<p><strong>5 Tabs:</strong></p>
-
-<table><thead><tr><th>Tab</th><th>Contents</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>General brand information, key metrics</td></tr><tr><td><strong>Contacts</strong></td><td>Brand point-of-contact list, add/edit contacts</td></tr><tr><td><strong>Guidelines</strong></td><td>Brand style guide: tone of voice, color palette, typography, do's and don'ts</td></tr><tr><td><strong>Assets</strong></td><td>Logo files, images, templates, fonts - upload and manage</td></tr><tr><td><strong>Client Access</strong></td><td>Control which external users can access this brand via the client portal</td></tr></tbody></table>
-<h3>4.4 Edit Brand</h3>
-
+<p><strong>Header:</strong> logo, name, description, and an <strong>Edit</strong> button.</p>
+<p><strong>7 Tabs:</strong></p>
+<table><thead><tr><th>Tab</th><th>Contents</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>Read-only Details, Platforms, Brand Colors and Brand Fonts cards</td></tr><tr><td><strong>Contacts</strong></td><td>Contact list plus an add form: name, job title, email, phone, notes, and a primary-contact checkbox</td></tr><tr><td><strong>Guidelines</strong></td><td>Editable brand colours and fonts, each with an optional usage note, plus a Saved AI Notes card</td></tr><tr><td><strong>Assets</strong></td><td>Asset library with a type filter and an <strong>Upload Asset</strong> dialog</td></tr><tr><td><strong>Social</strong></td><td>Social media connections for this brand - this is where accounts are actually connected</td></tr><tr><td><strong>Knowledge Base</strong></td><td>Documents scoped to this brand, with an <strong>Add Knowledge</strong> button</td></tr><tr><td><strong>Client Access</strong></td><td>Grant or revoke portal access by email</td></tr></tbody></table>
+<p>The tab can be preselected with <code>?tab=</code>.</p>
+<p>The primary contact set on the <strong>Contacts</strong> tab is the address invoices are emailed to, and the first colour added on <strong>Guidelines</strong> becomes that brand&#x27;s dot in the Calendar brand filter.</p>
+<h3 id="44-edit-brand">4.4 Edit Brand</h3>
 <p><strong>Route:</strong> <code>/brands/[id]/edit</code></p>
-
-<p>Same form as creation, pre-populated with current brand data.</p>
-
+<p>The same form as creation, pre-populated.</p>
 <hr>
-
-<h2>5. Project Management</h2>
-
-<h3>5.1 Projects List</h3>
-
+<h2 id="5-project-management">5. Project Management</h2>
+<h3 id="51-projects-list">5.1 Projects List</h3>
 <p><strong>Route:</strong> <code>/projects</code></p>
-
-<p><strong>What you see:</strong> Grid of project cards.</p>
-
-<p><strong>Each card shows:</strong></p>
-<ul><li>Project name</li>
-<li>Brand association (logo)</li>
-<li>Project type badge (Content Ops / Web Build / Full Service)</li>
-<li>Status badge (Draft, Active, Paused, Completed, Archived)</li>
-<li>End date</li>
-<p></ul></p>
-<p><strong>Filters & Actions:</strong></p>
-<ul><li><strong>Search</strong> - Filter by project name</li>
-<li><strong>Type filter</strong> - Content Ops, Web Build, Full Service</li>
-<li><strong>Status filter</strong> - Draft, Active, Paused, Completed, Archived</li>
-<li><strong>+ New Project</strong> - Open creation form</li>
-<li><strong>Click card</strong> - Open project detail</li>
-<p></ul></p>
-<h3>5.2 Create Project</h3>
-
+<p><strong>What you see:</strong> four counters, a control row, then a <strong>single-column list</strong> - one full-width row per project. It is not a card grid.</p>
+<p><strong>Counters:</strong> Active, Completed, With Overdue, Total.</p>
+<p><strong>Controls:</strong></p>
+<table><thead><tr><th>Control</th><th>Options</th></tr></thead><tbody><tr><td><strong>Search projects</strong></td><td>Filters by name, debounced</td></tr><tr><td><strong>Type</strong></td><td>All Types, Content Operations, Web Build, Full Service</td></tr><tr><td><strong>Status</strong></td><td>All Status, Active, Draft, Paused, Completed, Archived</td></tr><tr><td><strong>Sort</strong></td><td>Recently Updated, Due Date, Progress, Client Name</td></tr></tbody></table>
+<p><strong>Each row shows:</strong> brand logo, project and brand names, end date, a type badge, a status badge, and a health dot; below that a progress bar, &quot;X/Y tasks&quot; with a percentage, a red overdue count when there is one, and up to three assignee avatars with a <code>+N</code> overflow.</p>
+<p>The health dot is calculated, not set by hand: <strong>On Track</strong> (green), <strong>At Risk</strong> (amber) or <strong>Off Track</strong> (red), driven by how much work is overdue and whether the end date has passed with work outstanding.</p>
+<h3 id="52-create-project">5.2 Create Project</h3>
 <p><strong>Route:</strong> <code>/projects/new</code></p>
-
-<p><strong>Form fields:</strong></p>
-<ol><li><strong>Project name</strong> - Text input</li>
-<li><strong>Project type</strong> - Visual card selector:</li>
-<p></ol>   - <strong>Content Ops</strong> - Social media & recurring content management</p>
-<p>   - <strong>Web Build</strong> - Website design & development projects</p>
-<p>   - <strong>Full Service</strong> - Combined content + web projects</p>
-<ol><li><strong>Brand</strong> - Dropdown selector</li>
-<li><strong>Description</strong> - Text area</li>
-<li><strong>Start date</strong> and <strong>End date</strong> - Date pickers</li>
-<li>Click <strong>Create Project</strong></li>
-<p></ol></p>
-<h3>5.3 Project Detail</h3>
-
+<table><thead><tr><th>Step</th><th>Field</th></tr></thead><tbody><tr><td>1</td><td><strong>Project Type</strong> - Content Ops, Web Build or Full Service (Full Service is the default)</td></tr><tr><td>2</td><td><strong>Brand</strong> (required)</td></tr><tr><td>3</td><td><strong>Project Name</strong> (required)</td></tr><tr><td>4</td><td><strong>Description</strong></td></tr><tr><td>5</td><td><strong>Start Date</strong> and <strong>End Date</strong></td></tr><tr><td>6</td><td><strong>Service Templates</strong> - optional multi-select</td></tr></tbody></table>
+<p>The ten service templates are <strong>Website, SEO, Content, Social Media, Paid Ads, Email Marketing, Branding, CRO, Analytics, Strategy</strong>. Each tile shows a live task count drawn from the Task Library.</p>
+<p>Creating a project needs a <strong>manager or admin</strong> role. On creation the app also attaches a workflow template, creates phases for web build and full service projects, sets aside a meeting room, and opens a <code>#project-name</code> chat channel.</p>
+<p>If you picked any services, you are taken to the new project&#x27;s Tasks tab with the task selection drawer already open; otherwise straight to the project.</p>
+<h3 id="53-project-detail">5.3 Project Detail</h3>
 <p><strong>Route:</strong> <code>/projects/[id]</code></p>
-
-<p><strong>Header:</strong> Project name, brand logo, type badge, settings button.</p>
-
-<p><strong>Tabs</strong> (vary by project type):</p>
-
-<table><thead><tr><th>Tab</th><th>Shown For</th><th>Purpose</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>All</td><td>Project summary, key dates, description</td></tr><tr><td><strong>Board</strong></td><td>Content Ops, Full Service</td><td>Kanban board with task cards (drag-and-drop columns)</td></tr><tr><td><strong>Phases</strong></td><td>Web Build, Full Service</td><td>Phase tracker with milestone progression</td></tr><tr><td><strong>List</strong></td><td>All</td><td>Flat task list with sorting and bulk actions</td></tr><tr><td><strong>Meetings</strong></td><td>All</td><td>Project-specific meetings list</td></tr><tr><td><strong>Team</strong></td><td>All</td><td>Assigned team members and their roles</td></tr></tbody></table>
+<p><strong>Header:</strong> brand logo, project name, type badge, health badge, and the brand name. Two buttons sit on the right: <strong>Room</strong>, and <strong>Settings</strong> for managers and admins.</p>
+<p><strong>Tabs:</strong></p>
+<table><thead><tr><th>Tab</th><th>Shown For</th><th>Purpose</th></tr></thead><tbody><tr><td><strong>Overview</strong></td><td>All</td><td>Project summary and key dates</td></tr><tr><td><strong>Tasks</strong></td><td>All</td><td>Work grouped by service, then by phase, with collapsible sections and summed estimates</td></tr><tr><td><strong>Board</strong></td><td>Content Ops, Full Service</td><td>Kanban board</td></tr><tr><td><strong>Phases</strong></td><td>Web Build, Full Service</td><td>Phase tracker with milestones</td></tr><tr><td><strong>List</strong></td><td>All</td><td>Flat task list</td></tr><tr><td><strong>Meetings</strong></td><td>All</td><td>Project-specific meetings</td></tr><tr><td><strong>Intake &amp; Briefs</strong></td><td>All</td><td>AI extraction of structured intake from a completed meeting transcript, then per-service briefs</td></tr><tr><td><strong>Emails</strong></td><td>All</td><td>Threads from a connected Gmail or Outlook account, linked to this project</td></tr><tr><td><strong>Team</strong></td><td>All</td><td>Assigned team members</td></tr><tr><td><strong>Chat</strong></td><td>All</td><td>Realtime project channel, with an unread badge</td></tr></tbody></table>
+<p>The tab can be preselected with <code>?tab=</code>.</p>
+<h3 id="54-project-room">5.4 Project Room</h3>
+<p><strong>Route:</strong> <code>/projects/[id]/room</code></p>
+<p>Every project has a standing video room, created with the project. The lobby offers:</p>
+<ul><li><strong>Copy Guest Link</strong> - a <code>/meet/{slug}</code> URL a client can open without an account</li><li><strong>Start Session</strong> - opens the LiveKit room with the participants/notes/chat/AI sidebar</li><li><strong>Session History</strong> - the last ten sessions with duration, participant count, and a Transcript badge where one exists</li></ul>
+<p>When a session ends the app summarises it, notifies the people who were there, and emails the summary out, guests included.</p>
 <hr>
-
-<h2>6. Task Workflow & Kanban Board</h2>
-
-<h3>Task Statuses (Pipeline)</h3>
-
-<p>Tasks flow through these statuses:</p>
-
-<pre><code>Backlog → To Do → In Progress → In Review → Client Review → Approved → Scheduled → Published → Done
-<p>                                                                                         ↕</p>
-<p>                                                                                      Blocked</code></pre></p>
-
-<h3>Kanban Board (Content Ops)</h3>
-
-<p><strong>Columns:</strong> Each status is a column. Tasks are cards that can be dragged between columns.</p>
-
-<p><strong>Task Card shows:</strong></p>
-<ul><li>Task title</li>
-<li>Assignee avatar</li>
-<li>Due date</li>
-<li>Priority indicator</li>
-<li>Platform badge (for content items)</li>
-<p></ul></p>
-<p><strong>Task actions:</strong></p>
-<ul><li>Click to open task detail</li>
-<li>Drag to change status</li>
-<li>Assign/reassign team members</li>
-<li>Set due dates</li>
-<li>Add comments (with @mentions)</li>
-<li>Attach files</li>
-<li>Link to deliverables</li>
-<p></ul></p>
-<h3>Phase Tracker (Web Projects)</h3>
-
-<p>Web projects use a phased approach:</p>
-
-<pre><code>Discovery → Wireframing → Client Review (Structure) → Design → Client Review (Design) → Content Creation → Development → Testing → Client Review (Staging) → Launch → Post-Launch → Complete</code></pre>
-
-<p>Each phase shows:</p>
-<ul><li>Phase name and description</li>
-<li>Milestone marker</li>
-<li>Completion status (Not Started / In Progress / Completed / Skipped)</li>
-<li>Associated tasks within the phase</li>
-<p></ul></p>
+<h2 id="6-task-workflow--boards">6. Task Workflow &amp; Boards</h2>
+<h3 id="61-task-statuses">6.1 Task Statuses</h3>
+<p>There are <strong>eleven</strong> task statuses:</p>
+<table><thead><tr><th>Value</th><th>Label</th></tr></thead><tbody><tr><td><code>backlog</code></td><td>Backlog</td></tr><tr><td><code>todo</code></td><td>To Do</td></tr><tr><td><code>in_progress</code></td><td>In Progress</td></tr><tr><td><code>in_review</code></td><td>Internal Review</td></tr><tr><td><code>client_review</code></td><td>Client Review</td></tr><tr><td><code>approved</code></td><td>Approved</td></tr><tr><td><code>scheduled</code></td><td>Scheduled</td></tr><tr><td><code>publishing</code></td><td>Publishing</td></tr><tr><td><code>published</code></td><td>Published</td></tr><tr><td><code>blocked</code></td><td>Blocked</td></tr><tr><td><code>done</code></td><td>Done</td></tr></tbody></table>
+<p><strong>Publishing</strong> is a machine-only status. The scheduled publisher claims a task by moving it into Publishing and reverts it if the post fails; no picker in the app offers it.</p>
+<p>Priorities are a 0-4 scale shown as <strong>None, Low, Medium, High, Urgent</strong>. A task at priority None shows no badge on a board card.</p>
+<h3 id="62-kanban-board-content-ops-and-full-service">6.2 Kanban Board (Content Ops and Full Service)</h3>
+<p>The Board tab shows <strong>six</strong> of the eleven statuses as columns:</p>
+<pre><code>To Do → In Progress → Internal Review → Client Review → Approved → Done</code></pre>
+<p>Tasks in Backlog, Scheduled, Publishing, Published or Blocked do not appear on this board.</p>
+<p><strong>Each column header</strong> carries a status colour dot, the title, a count, and a <code>+</code> button that creates a task already set to that status.</p>
+<p><strong>A task card shows:</strong> the title; a sparkle icon when the task was AI-generated; a priority badge when priority is above None; up to two tags plus a <code>+N</code>; the due date; and a single-letter assignee avatar.</p>
+<p><strong>Drag and drop</strong> moves a card between columns and saves the new status, rolling back with a &quot;Failed to move task&quot; toast if the save fails. Reordering within a column is not persisted.</p>
+<h3 id="63-task-detail">6.3 Task Detail</h3>
+<p>Clicking a task opens a <strong>panel that slides in from the right</strong>. There is no standalone task page.</p>
+<table><thead><tr><th>Sub-tab</th><th>Shown for</th><th>Contents</th></tr></thead><tbody><tr><td><strong>Details</strong></td><td>Always</td><td>Title, description, status, priority, assignee, due date, a read-only tag list, and - on content projects - a Scheduling block with a <strong>Schedule</strong>/<strong>Change</strong> button</td></tr><tr><td><strong>Content</strong></td><td>Content Ops, Full Service</td><td>The rich-text content editor</td></tr><tr><td><strong>Files</strong></td><td>Web Build, Full Service</td><td>Deliverables: upload files, <strong>Import from Figma</strong>, per-deliverable status, change notes and version history</td></tr><tr><td><strong>Comments</strong></td><td>Always</td><td>Threaded comments, one level of replies, an <strong>Internal</strong> toggle that hides a comment from the client, and <strong>Resolve</strong></td></tr></tbody></table>
+<p>Comments do <strong>not</strong> support @mentions - mentions exist in chat only. Files attach to deliverables rather than directly to tasks, so they are available on web build and full service projects.</p>
+<h3 id="64-phase-tracker-web-build-and-full-service">6.4 Phase Tracker (Web Build and Full Service)</h3>
+<p>Phases are copied from a workflow template when the project is created. The web build template has <strong>six</strong> phases:</p>
+<pre><code>Discovery → Wireframe → Design → Development → Testing → Launch</code></pre>
+<p>Each phase has a status of <strong>Not started / In progress / Completed / Skipped</strong>, and each row shows the phase name, the status (a dropdown for managers and admins, a static badge for everyone else), a task count, and a thin progress bar. Progress counts tasks that are Done or Approved.</p>
+<p>Managers and admins get a <strong>Milestone</strong> button per phase, which sets a milestone name and a target date. Those dates are what draw the amber diamonds on the Timeline and what the client sees on the portal&#x27;s Project Milestones tab.</p>
 <hr>
-
-<h2>7. Content Calendar</h2>
-
+<h2 id="7-content-calendar">7. Content Calendar</h2>
 <p><strong>Route:</strong> <code>/calendar</code></p>
-
-<p>A monthly calendar view for content planning and scheduling.</p>
-
-<h3>What You See</h3>
-<ul><li><strong>Month/Year header</strong> with Previous/Next navigation and Today button</li>
-<li><strong>Calendar grid</strong> with day cells</li>
-<li><strong>Content items</strong> and <strong>tasks</strong> displayed on their scheduled dates</li>
-<li>Color-coded by status</li>
-<p></ul></p>
-<h3>Actions</h3>
-<ul><li><strong>Brand filter</strong> - Show all brands or filter to a specific one</li>
-<li><strong>Navigate months</strong> - Previous / Next buttons, or jump to Today</li>
-<li><strong>Click item</strong> - Open task detail</li>
-<p></ul></p>
+<p>Three sources are merged onto one grid: <strong>task due dates</strong>, <strong>content items scheduled from a task</strong>, and <strong>meetings</strong>. The header keeps a running count of each for the range in view, plus a red <strong>Deadlines</strong> count of tasks still open.</p>
+<h3 id="views-and-navigation">Views and navigation</h3>
+<table><thead><tr><th>Control</th><th>Behaviour</th></tr></thead><tbody><tr><td><strong>Month / Week / Day</strong></td><td>Tabs on the right</td></tr><tr><td><strong>Back / forward arrows</strong></td><td>Step by month, week or day depending on the view</td></tr><tr><td><strong>Today</strong></td><td>Jumps back to now</td></tr><tr><td><strong>Brand filter</strong></td><td>Narrows the whole page to one client, with a colour dot per brand</td></tr><tr><td><strong>Legend</strong></td><td>Shows which colour belongs to which event type</td></tr></tbody></table>
+<h3 id="actions">Actions</h3>
+<ul><li><strong>Drag to reschedule</strong> works in <strong>Month and Week</strong> views. Tasks get a new due date; content and meetings keep their time of day and only move the date. A toast confirms the move and a failure puts the event back. Day view has no dragging.</li><li><strong>Quick create</strong>: hover any day cell in Month or Week and a small <code>+</code> appears in the corner; Day view has an <strong>Add Event</strong> button instead. Both open the same <strong>Create Event</strong> dialog with the date pre-filled.<ul><li><strong>Task</strong> tab: Title, Project (active projects only), Due Date</li><li><strong>Meeting</strong> tab: Title, Date, Time, Duration, Type (Internal / Client / Review). This tab is <strong>disabled unless you are a manager or admin</strong>.</li></ul></li><li>A month cell shows three events, then a <strong>+N more</strong> link. That link and the day number both switch you into Day view.</li></ul>
+<h3 id="two-things-the-calendar-does-not-do">Two things the calendar does not do</h3>
+<ul><li><strong>Grid events are not clickable.</strong> They are read-outs; go back through the project or the meeting to open the detail. What <em>is</em> clickable is the day number, the &quot;+N more&quot; link, and the hover <code>+</code>.</li><li><strong>Google Calendar events are not merged onto the grid.</strong> The legend includes a green <strong>Calendar</strong> entry, but no event of that type is ever produced. Connecting Google Calendar in Settings syncs events into the database; the Calendar page does not read them.</li></ul>
+<p>On a wide screen (1280px and up) an <strong>Upcoming</strong> panel sits to the right of the grid listing the next ten events from today, with Today and Tomorrow spelled out. It is hidden on narrower windows, and its rows are not links either.</p>
 <hr>
-
-<h2>8. Gantt Timeline</h2>
-
+<h2 id="8-timeline">8. Timeline</h2>
 <p><strong>Route:</strong> <code>/timeline</code></p>
-
-<p>A visual timeline of all tasks across projects using Frappe Gantt.</p>
-
-<h3>What You See</h3>
-<ul><li>Horizontal Gantt bars representing task durations</li>
-<li><strong>Today marker</strong> (blue vertical line)</li>
-<li>Status-colored bars:</li>
-<p></ul>  - Blue = In Progress</p>
-<p>  - Orange = In Review</p>
-<p>  - Purple = Client Review</p>
-<p>  - Green = Done</p>
-<p>  - Red = Blocked</p>
-<p>  - Gray = Other</p>
-
-<h3>Controls</h3>
-<ul><li><strong>Project filter</strong> - All Projects or a specific one</li>
-<li><strong>View mode</strong> - Day / Week / Month granularity toggle</li>
-<li><strong>Status legend</strong> at top</li>
-<p></ul></p>
+<p>A Gantt chart of every task in your <strong>active</strong> projects, grouped by brand and then by project down the left-hand side. Projects that are not active are left out entirely. When the chart loads it scrolls itself so today sits near the left.</p>
+<p>The chart is built in-house. It is not a third-party Gantt widget.</p>
+<h3 id="controls">Controls</h3>
+<table><thead><tr><th>Control</th><th>Options</th></tr></thead><tbody><tr><td><strong>View mode</strong></td><td>Day, Week, Month, Quarter (Month is the default)</td></tr><tr><td><strong>Filters</strong></td><td>Brand, Project, Assignee, Status, Priority</td></tr><tr><td><strong>Clear</strong></td><td>Drops every filter at once; only appears when a filter is set</td></tr><tr><td><strong>Zoom</strong></td><td>A slider from <strong>50% to 300%</strong>, with buttons either side and a live percentage</td></tr></tbody></table>
+<p>Brand and project rows in the left column collapse when clicked.</p>
+<h3 id="interacting-with-bars">Interacting with bars</h3>
+<ul><li><strong>Drag a bar sideways</strong> to shift the start and due date together.</li><li><strong>Drag the right edge</strong> to change only the due date. There is no left-edge handle.</li><li>Both save on release and roll back with a toast if the save fails. These are the same task records the project boards use.</li><li><strong>Hover a bar</strong> for status, priority, assignee and both dates.</li><li><strong>Double-click empty chart space</strong> to open <strong>Quick Add Task</strong> against the project of the row you clicked, with that day as the start date and the due date three days later.</li></ul>
+<p>A task with no start or due date is still drawn - from the day it was created, for three days - so dragging its bar is the quickest way to give it real dates.</p>
+<h3 id="what-is-drawn">What is drawn</h3>
+<ul><li>A blue <strong>Today</strong> line running the full height, with a label pill</li><li>Weekend shading, and a tint on today&#x27;s column</li><li>Bars coloured by status, dimmed when done, outlined red when overdue</li><li><strong>Dashed grey arrows</strong> joining tasks that depend on each other</li><li><strong>Amber diamonds</strong> on a project row wherever one of its phases has a milestone date</li></ul>
+<p>Zoom, filters and collapsed rows survive moving around the app but reset on a full page reload. The view mode is not persisted at all.</p>
 <hr>
-
-<h2>9. Publishing Queue</h2>
-
+<h2 id="9-publishing-queue">9. Publishing Queue</h2>
 <p><strong>Route:</strong> <code>/queue</code></p>
-
-<p>Manages the pipeline of approved content ready for publishing.</p>
-
-<h3>What You See</h3>
-<ul><li>Table with columns: Platform, Status, Content preview, Scheduled date</li>
-<li>Status badges (Approved, Scheduled, Published)</li>
-<li>Total item count</li>
-<p></ul></p>
-<h3>Filters</h3>
-<ul><li><strong>Brand</strong> - Filter by brand</li>
-<li><strong>Platform</strong> - Filter by social platform</li>
-<li><strong>Status</strong> - Approved / Scheduled / Published</li>
-<p></ul></p>
-<h3>Actions Per Item</h3>
-<table><thead><tr><th>Button</th><th>Action</th></tr></thead><tbody><tr><td><strong>Schedule</strong></td><td>Opens dialog to set publish date/time</td></tr><tr><td><strong>Mark Published</strong></td><td>Manually marks content as published</td></tr><tr><td><strong>Unschedule</strong></td><td>Removes scheduled date</td></tr><tr><td><strong>External Link</strong></td><td>Opens published content URL</td></tr></tbody></table>
+<p>Every content item whose task has reached the publishing stretch of its life. Two filters at the top - <strong>All Brands</strong> and <strong>All Platforms</strong> - narrow the whole board.</p>
+<h3 id="pipeline-view">Pipeline view</h3>
+<p>Four columns, with live counts beside the page title:</p>
+<table><thead><tr><th>Column</th><th>Task statuses</th><th>Drag from</th><th>Drop onto</th></tr></thead><tbody><tr><td><strong>In Review</strong></td><td>Internal Review, Client Review</td><td>No</td><td>No</td></tr><tr><td><strong>Approved</strong></td><td>Approved</td><td>Yes</td><td>No</td></tr><tr><td><strong>Scheduled</strong></td><td>Scheduled</td><td>Yes</td><td>Yes</td></tr><tr><td><strong>Published</strong></td><td>Published</td><td>No</td><td>Yes</td></tr></tbody></table>
+<p>So the legal drags are Approved → Scheduled and Approved or Scheduled → Published. Dropping onto Scheduled opens the Schedule dialog; dropping onto Published records the item as published.</p>
+<h3 id="card-buttons">Card buttons</h3>
+<table><thead><tr><th>Column</th><th>Buttons</th></tr></thead><tbody><tr><td>In Review</td><td>Static <strong>Awaiting Review</strong> text</td></tr><tr><td>Approved</td><td><strong>Schedule</strong></td></tr><tr><td>Scheduled</td><td><strong>Publish Now</strong> <em>or</em> <strong>Publish</strong>, plus <strong>Reschedule</strong> and an <strong>X</strong> that unschedules</td></tr><tr><td>Published</td><td><strong>View</strong> when there is a URL, otherwise static <strong>Published</strong> text</td></tr></tbody></table>
+<p>Hovering also reveals a history icon (<strong>View publish log</strong>) and an <strong>Open task</strong> link.</p>
+<h3 id="publish-now-is-not-the-same-as-publish">Publish Now is not the same as Publish</h3>
+<p>Which of the two a scheduled card offers depends on whether that brand has a live, active connection for that platform:</p>
+<ul><li><strong>Publish Now</strong> really posts to Facebook, Instagram, X or LinkedIn.</li><li><strong>Publish</strong> only records the item as published inside Agency Beats. It does not post anywhere.</li></ul>
+<p>A green or red dot beside the platform badge shows the connection state. Accounts are connected per brand, on the brand&#x27;s <strong>Social</strong> tab.</p>
+<h3 id="scheduling-and-automatic-publishing">Scheduling and automatic publishing</h3>
+<p>The <strong>Schedule Content</strong> dialog asks for a date and a time, starting at 09:00; days before today are disabled. <strong>Reschedule</strong> reopens it with the current date filled in.</p>
+<p>A scheduled job runs <strong>every fifteen minutes</strong>, claims anything whose time has passed, and posts it. A failed attempt is put back and retried up to <strong>three</strong> times before it is treated as a permanent failure, and you get a notification at every stage. If the platform token has expired the app tries to refresh it first, and only asks you to reconnect when that also fails. Tasks are claimed atomically, so a double-firing job cannot double-post.</p>
+<h3 id="bulk-actions-and-the-list-view">Bulk actions and the List view</h3>
+<p>Hovering a card reveals a checkbox. Tick a few and a bar appears at the bottom of the screen: <strong>N selected</strong>, <strong>Publish All</strong>, <strong>Unschedule All</strong>, <strong>Clear</strong>.</p>
+<p>The <strong>List</strong> tab drops the columns and groups everything by scheduled date instead - <strong>Today</strong>, <strong>Tomorrow</strong>, then the weekday, and finally <strong>Unscheduled</strong>. Drag and drop is Pipeline-only.</p>
 <hr>
-
-<h2>10. Meetings & Video Conferencing</h2>
-
-<h3>10.1 Meetings List</h3>
-
+<h2 id="10-meetings--video-rooms">10. Meetings &amp; Video Rooms</h2>
+<h3 id="101-meetings-list">10.1 Meetings List</h3>
 <p><strong>Route:</strong> <code>/meetings</code></p>
-
-<p><strong>What you see:</strong></p>
-<ul><li><strong>Upcoming meetings</strong> highlighted in blue cards with date, time, and video icon</li>
-<li><strong>All meetings</strong> listed as cards below</li>
-<li>Each card shows: title, type badge, status badge, duration, participant count</li>
-<p></ul></p>
-<p><strong>Filters:</strong></p>
-<ul><li><strong>Search</strong> - Filter by meeting title</li>
-<li><strong>Status</strong> - All / Scheduled / In Progress / Completed / Cancelled</li>
-<li><strong>Type</strong> - Client call, Internal sync, Project kickoff, etc.</li>
-<p></ul></p>
-<p><strong>Actions:</strong></p>
-<ul><li><strong>Schedule Meeting</strong> - Opens dialog: title, type, date, time, duration, project, brand, description</li>
-<li><strong>Click card</strong> - Navigate to meeting detail</li>
-<p></ul></p>
-<h3>10.2 Meeting Room</h3>
-
+<p>Every meeting in the organization, grouped by when it happens. Three counters under the title track upcoming meetings, meetings completed this week, and completed meetings that still have nothing written up.</p>
+<ul><li><strong>Next Up</strong> cards at the top show only meetings you are on</li><li>Groups run <strong>Today, Tomorrow, This Week, Upcoming, Earlier</strong></li><li>Filter by search, brand, type, status, and a date range</li></ul>
+<p><strong>Schedule Meeting</strong> asks for a title, a type of <strong>Internal / Client / Review</strong>, a duration between fifteen and ninety minutes, a date and time, and optionally a brand and a project. <strong>Creating a meeting requires a manager or admin role.</strong> Whoever creates it becomes the host and is added as a participant, and a video room is set aside at the same time.</p>
+<h3 id="102-meeting-detail">10.2 Meeting Detail</h3>
 <p><strong>Route:</strong> <code>/meetings/[meetingId]</code></p>
-
-<p><strong>Header:</strong> Meeting title, status badge, type badge, date, time, duration, description.</p>
-
+<p><strong>Header:</strong> title, status badge, type badge, date, time, duration and description, with <strong>Join Meeting</strong> and, for the host, edit and invite controls.</p>
 <p><strong>4 Tabs:</strong></p>
-
-<table><thead><tr><th>Tab</th><th>Features</th></tr></thead><tbody><tr><td><strong>Details</strong></td><td>Meeting Type, Status, Duration info cards</td></tr><tr><td><strong>Transcript</strong></td><td>Full real-time transcript powered by Deepgram</td></tr><tr><td><strong>AI</strong></td><td>Meeting Summarizer (generates summary) + Brief Generator (creates action items)</td></tr><tr><td><strong>Participants</strong></td><td>Participant list with avatars, Add Participant button</td></tr></tbody></table>
-<p><strong>Key Actions:</strong></p>
-<ul><li><strong>Join Meeting</strong> - Enters full-screen video room (LiveKit)</li>
-<li><strong>Leave Meeting</strong> - Exits video, returns to detail view</li>
-<li><strong>Edit</strong> - Opens edit dialog (title, type, date, time, duration)</li>
-<li><strong>Invite</strong> - Opens invite participant dialog</li>
-<li><strong>Generate Summary</strong> - AI creates meeting summary from transcript</li>
-<li><strong>Generate Brief</strong> - AI creates structured action items/brief</li>
-<p></ul></p>
-<h3>Video Room Features</h3>
-<ul><li>Real-time video/audio via LiveKit</li>
-<li>Screen sharing</li>
-<li>Participant grid</li>
-<li>Mute/unmute controls</li>
-<li>Camera on/off</li>
-<li>Live transcription sidebar (Deepgram)</li>
-<p></ul></p>
+<table><thead><tr><th>Tab</th><th>Contents</th></tr></thead><tbody><tr><td><strong>Details</strong></td><td>Meeting Type, Status and Duration cards</td></tr><tr><td><strong>Transcript</strong></td><td>The stored transcript and summary, plus the paste/upload panel</td></tr><tr><td><strong>AI</strong></td><td>Meeting Summarizer, and - once a summary exists - the Brief Generator</td></tr><tr><td><strong>Participants</strong></td><td>Participant list with an <strong>Add Participant</strong> button</td></tr></tbody></table>
+<p><strong>Only the host</strong> can cancel a meeting or change its status. Only people on the participant list can get a token for the room, and anyone added as a <strong>viewer</strong> can watch and listen without publishing camera or microphone.</p>
+<h3 id="103-transcripts-are-pasted-or-uploaded">10.3 Transcripts are pasted or uploaded</h3>
+<p>Agency Beats does <strong>not</strong> capture the words of a scheduled call for you. There is no live transcription sidebar and nothing in the app streams audio to a transcription service.</p>
+<p>Instead, on the <strong>Transcript</strong> tab you paste the transcript your meeting tool exported, or upload it as a file - <code>.txt</code>, <code>.vtt</code>, <code>.srt</code> or <code>.md</code>. Leave <strong>Also mark this meeting completed</strong> ticked: a project&#x27;s <strong>Intake &amp; Briefs</strong> tab only reads transcripts from meetings that are marked completed.</p>
+<h3 id="104-turning-talk-into-work">10.4 Turning talk into work</h3>
+<p>The <strong>AI</strong> tab writes a summary from a saved transcript. Once a summary exists, the Brief Generator underneath it turns that into a content brief, a set of project requirements, or a change request.</p>
+<h3 id="105-video-room">10.5 Video Room</h3>
+<p>Joining a meeting opens a full-screen LiveKit room with video, audio, screen sharing, a participant grid, and mute and camera controls. <strong>Leave Meeting</strong> returns you to the meeting detail. The status moves to In Progress and then Completed as the room opens and closes.</p>
+<p>The richer sidebar - participants, transcript, notes, chat and AI - belongs to <strong>project rooms</strong> (<code>/projects/[id]/room</code>), not to the meeting detail page.</p>
 <hr>
-
-<h2>11. AI Agents</h2>
-
+<h2 id="11-messages">11. Messages</h2>
+<p><strong>Route:</strong> <code>/messages</code></p>
+<p>Organization-wide channels and one-to-one direct messages. The left column lists <strong>General</strong>, <strong>Announcements</strong>, and every DM you are part of. The two channels are created for your organization the first time anybody opens the page.</p>
+<ul><li>Unread conversations show a red count and a bolder name, mirrored by the badge next to <strong>Messages</strong> in the sidebar</li><li><strong>New DM</strong> opens a searchable list of your teammates</li><li>Opening a conversation marks it read, and so does returning to the tab</li></ul>
+<p><strong>Announcements is admin-only to post in.</strong> Everyone can read it; anyone who is not an admin sees a locked bar where the message box would be, and the server refuses the message as well.</p>
+<h3 id="writing-a-message">Writing a message</h3>
+<p>Enter sends, Shift+Enter adds a line. Typing <code>@</code> brings up your teammates, and mentioning someone sends them a notification linking back to the conversation. The paperclip uploads a file of up to 10MB, shown as a removable chip before you send.</p>
+<h3 id="slash-commands">Slash commands</h3>
+<p>Start the box with <code>/</code> to reach the AI commands. Each reads the recent messages in the channel and posts its answer back into the conversation.</p>
+<table><thead><tr><th>Command</th><th>Result</th></tr></thead><tbody><tr><td><code>/ai summarize</code></td><td>A summary of the recent conversation</td></tr><tr><td><code>/ai tasks</code></td><td>Actionable tasks pulled out of the chat</td></tr><tr><td><code>/ai decisions</code></td><td>The decisions that were made</td></tr></tbody></table>
+<h3 id="reactions-pins-and-threads">Reactions, pins and threads</h3>
+<p>Hovering a message reveals an emoji button and an actions menu. You can react from a grid of thirty emoji (click again to take it back), <strong>pin</strong> a message - five per channel, reachable from the banner at the top - and edit or delete your own messages. Replies open in a thread panel on the right, and the parent message shows a reply count and the time of the last reply.</p>
+<p>Linking a task or a brief is offered in <strong>project</strong> chat, not here.</p>
+<hr>
+<h2 id="12-ai-agents">12. AI Agents</h2>
 <p><strong>Route:</strong> <code>/ai</code></p>
-
-<p>A hub of 5 AI-powered marketing intelligence tools.</p>
-
-<h3>Available Agents</h3>
-
-<table><thead><tr><th>Tab</th><th>Icon</th><th>What It Does</th></tr></thead><tbody><tr><td><strong>Ad Copy</strong></td><td>Megaphone</td><td>Generates ad copy variations for campaigns. Input: product/service, target audience, platform, tone. Output: multiple copy options with headlines and body text.</td></tr><tr><td><strong>SEO Research</strong></td><td>Search</td><td>Performs keyword research and SEO strategy. Input: topic/keyword, competitor URLs. Output: keyword suggestions, search volume estimates, content recommendations.</td></tr><tr><td><strong>Performance</strong></td><td>Bar Chart</td><td>Generates performance analysis reports. Input: metrics data, time period. Output: trend analysis, insights, recommendations.</td></tr><tr><td><strong>Competitor</strong></td><td>Target</td><td>Analyzes competitor marketing strategies. Input: competitor brand/URL. Output: positioning analysis, channel breakdown, strengths/weaknesses.</td></tr><tr><td><strong>Strategy</strong></td><td>Lightbulb</td><td>Creates marketing strategy recommendations. Input: brand goals, audience, budget. Output: channel mix, content themes, timeline suggestions.</td></tr></tbody></table>
-<p>Each agent uses the Anthropic Claude API via Vercel AI SDK with streaming responses.</p>
-
+<p>The sidebar calls this <strong>AI Agents</strong>; the page itself is headed <strong>Marketing AI Workspace</strong>. It is a grid of cards - click one to open its form underneath the grid, click it again to close. Only one tool is open at a time.</p>
+<h3 id="the-seven-tools">The seven tools</h3>
+<table><thead><tr><th>Group</th><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><strong>Content Creation</strong></td><td><strong>Ad Copy Generator</strong></td><td>Ad copy for any platform, with brand context</td></tr><tr><td></td><td><strong>CTA Suggestions</strong></td><td>High-converting call-to-action variations</td></tr><tr><td></td><td><strong>Content Drafter</strong></td><td>Drafts a post from a brief, in the brand&#x27;s voice, per platform</td></tr><tr><td><strong>Research &amp; Analysis</strong></td><td><strong>SEO Research</strong></td><td>Keyword opportunities and content gap analysis</td></tr><tr><td></td><td><strong>Competitor Analysis</strong></td><td>Positioning, content and strategy against named competitors</td></tr><tr><td><strong>Performance &amp; Strategy</strong></td><td><strong>Performance Report</strong></td><td>A narrative report from the same task and content data Analytics charts</td></tr><tr><td></td><td><strong>Brand Strategy</strong></td><td>An editor for pillars, personas, tone and objectives - see below</td></tr></tbody></table>
+<h3 id="what-each-tool-asks-for">What each tool asks for</h3>
+<p>Every form starts with a brand and then asks for the few specifics that tool needs. Most fields take free text, so a sentence of real detail beats a keyword.</p>
+<table><thead><tr><th>Tool</th><th>Inputs</th><th>Button</th></tr></thead><tbody><tr><td>Ad Copy Generator</td><td>Brand, Platform, Campaign Objective, Target Audience, Desired CTA</td><td><strong>Generate Ad Copy</strong></td></tr><tr><td>CTA Suggestions</td><td>Brand, Industry / Context, CTA Purpose, Placement</td><td><strong>Generate CTAs</strong></td></tr><tr><td>Content Drafter</td><td>Brand, Platform, Brief / Instructions</td><td><strong>Generate Draft</strong></td></tr><tr><td>SEO Research</td><td>Brand (required), Focus Topic, Focus URL</td><td><strong>Run SEO Research</strong></td></tr><tr><td>Competitor Analysis</td><td>Your Brand (required), Competitors one per line (required), Analysis Focus</td><td><strong>Run Competitor Analysis</strong></td></tr><tr><td>Performance Report</td><td>Brand, Date Range, Report Focus</td><td><strong>Generate Report</strong></td></tr></tbody></table>
+<p>SEO Research classifies <strong>search intent</strong> - informational, navigational, transactional - for the keywords it proposes. It does not report search volume, and there is no keyword-data source behind it.</p>
+<h3 id="output-stacks-up">Output stacks up</h3>
+<p>Answers stream in as formatted markdown below the form. <strong>Ad Copy Generator, CTA Suggestions, SEO Research, Competitor Analysis and Performance Report</strong> keep each run as a numbered variation, so you can generate again and compare: up to <strong>five</strong> are kept, switched with <strong>V1 / V2</strong> tabs, with <strong>Copy</strong> and <strong>Clear</strong> above them. The Content Drafter has a Copy button only, and Brand Strategy produces no output at all.</p>
+<h3 id="what-the-model-is-given">What the model is given</h3>
+<p>Picking a brand does more than label the output. The request is assembled from the brand profile, passages retrieved from the knowledge base, that brand&#x27;s recent content items and non-internal client comments, its saved strategy, and how you rated earlier outputs.</p>
+<p>The blue <strong>Context loaded:</strong> line under the brand select is a live check on that - it counts the content pillars, personas, tone and platforms found for the brand. If it does not appear, the brand has no strategy saved yet.</p>
+<h3 id="rating-output-is-not-cosmetic">Rating output is not cosmetic</h3>
+<p>Under a finished output sits a row of actions:</p>
+<table><thead><tr><th>Action</th><th>Effect</th></tr></thead><tbody><tr><td><strong>Save</strong></td><td>Kept as an example of what worked</td></tr><tr><td><strong>Discard</strong></td><td>Kept as an example of what to avoid</td></tr><tr><td><strong>Save to Brand</strong></td><td>Appends the text to that brand&#x27;s guidelines. Disabled until a brand is selected</td></tr><tr><td><strong>Rate:</strong> 1-5 stars</td><td>Feeds the same loop</td></tr></tbody></table>
+<p>That feedback loop is scoped per brand <em>and</em> per tool, so rating ad copy for one client never bends CTA suggestions or another client&#x27;s work.</p>
+<h3 id="brand-strategy-is-an-editor-not-a-generator">Brand Strategy is an editor, not a generator</h3>
+<p>The Brand Strategy card is the odd one out: <strong>it generates nothing.</strong> It is a form whose contents are injected into every other tool on this page. It opens collapsible sections for:</p>
+<ol><li><strong>Content Pillars</strong> - name, description, keywords</li><li><strong>Audience Personas</strong> - name, demographics, pain points, goals, preferred platforms</li><li><strong>Tone &amp; Voice</strong> - voice, tone, do&#x27;s, don&#x27;ts, sample phrases</li><li><strong>Campaign Objectives</strong> - objective, KPIs, target date, status</li><li><strong>Competitive Notes</strong> - free text</li></ol>
+<p>Press <strong>Save Strategy</strong> when you are done. Filling this in for a brand you work on often is the cheapest way to raise the quality of all the other tools at once.</p>
+<p>Generation runs on Anthropic Claude through the Vercel AI SDK, streamed.</p>
 <hr>
-
-<h2>12. Analytics Dashboard</h2>
-
+<h2 id="13-knowledge-base">13. Knowledge Base</h2>
+<p><strong>Route:</strong> <code>/knowledge-base</code></p>
+<p>The page is headed <strong>Agency Intelligence Hub</strong>. It holds the documents your AI tools read. When you add a document its text is extracted, split into segments, and each segment is embedded - which is what lets the AI tools retrieve passages by meaning rather than by keyword match.</p>
+<h3 id="adding-knowledge">Adding knowledge</h3>
+<p><strong>Add Knowledge</strong> opens a dialog with <strong>eight</strong> tabs. Three take raw material; the other five are structured forms that ask the right questions for that kind of knowledge.</p>
+<table><thead><tr><th>Raw</th><th>Structured</th></tr></thead><tbody><tr><td>Upload File</td><td>Customer Persona</td></tr><tr><td>Paste Text</td><td>Strategy</td></tr><tr><td>Import URL</td><td>Competitor</td></tr><tr><td></td><td>Campaign</td></tr><tr><td></td><td>SOP / Process</td></tr></tbody></table>
+<p>Every tab has a category select, an <strong>Assign to Brand</strong> select, and an Agency / Brand / Project scope radio. Dragging a file onto the document grid opens the dialog on Upload File.</p>
+<h3 id="watching-a-document-become-searchable">Watching a document become searchable</h3>
+<p>Each card carries a status badge while the text is processed, and a stats bar at the top counts <strong>Documents</strong>, <strong>Segments Indexed</strong> and <strong>Total Words</strong> for whatever brand you have filtered to.</p>
+<table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Processing</strong></td><td>Text is still being extracted</td></tr><tr><td><strong>Ready</strong></td><td>Indexed, with a segment count on the card</td></tr><tr><td><strong>No Text</strong></td><td>Nothing could be extracted - a scanned image, for example</td></tr><tr><td><strong>Failed</strong></td><td>Hover the card and use the retry button</td></tr></tbody></table>
+<h3 id="asking-it-questions">Asking it questions</h3>
+<p>The purple <strong>Ask Knowledge Base</strong> card runs a semantic search over your documents and answers from the passages it finds, with four suggested questions to start from. If nothing relevant matches, it says so rather than guessing.</p>
+<h3 id="retrieval-is-scoped-by-brand">Retrieval is scoped by brand</h3>
+<p>With a brand selected in the filter, an answer draws on that brand&#x27;s documents plus anything filed agency-wide, and never on another client&#x27;s material. The same rule governs every tool on the AI Agents page, so one client&#x27;s knowledge cannot leak into work produced for another.</p>
+<p><strong>What enforces this is the Assign to Brand field, not the Scope radio next to it.</strong> The scope radio is a list filter only. A document left as <em>No brand (agency-wide)</em> is readable in work for every client - right for your own SOPs and templates, wrong for anything a client gave you.</p>
+<h3 id="sharing-and-version-history">Sharing and version history</h3>
+<p>Click a document to open it. <strong>Share</strong> generates a link at <code>/kb/share/...</code> with an optional expiry date and password, counts views, and can be revoked at any time. Documents created through one of the structured forms also get a <strong>History</strong> button for previewing and restoring earlier versions.</p>
+<p>A share link only renders <strong>structured</strong> content, so links to Persona, Strategy, Competitor, Campaign and SOP documents show the real thing, while a link to an uploaded file shows only its title and description.</p>
+<hr>
+<h2 id="14-analytics-dashboard">14. Analytics Dashboard</h2>
 <p><strong>Route:</strong> <code>/analytics</code></p>
-
-<p>Comprehensive performance metrics for the agency.</p>
-
-<h3>Filters</h3>
-<ul><li><strong>Brand</strong> - All brands or specific brand</li>
-<li><strong>Date Range</strong> - Last 7 days / Last 30 days / Last 90 days / All time</li>
-<p></ul></p>
-<h3>Dashboard Sections</h3>
-
-<table><thead><tr><th>Section</th><th>Metrics</th></tr></thead><tbody><tr><td><strong>Overview Stats</strong></td><td>Total brands, Active projects, Tasks completed, Overdue tasks, Total tasks</td></tr><tr><td><strong>Task Charts</strong></td><td>Status distribution pie/bar chart, Tasks over time trend line</td></tr><tr><td><strong>Project Progress</strong></td><td>Per-project completion percentage bars</td></tr><tr><td><strong>Team Workload</strong></td><td>Per-member task distribution</td></tr><tr><td><strong>Content by Platform</strong></td><td>Breakdown of content across Instagram, Twitter, LinkedIn, etc.</td></tr><tr><td><strong>Content Pipeline</strong></td><td>Content items by workflow stage (Draft → In Review → Approved → Published)</td></tr></tbody></table>
-<p>All charts are built with Recharts.</p>
-
+<p>Analytics reports on the work that lives in this app: projects, tasks and content items. Nothing here comes from ad platforms or social accounts, so the numbers move when your team moves work through the board.</p>
+<h3 id="filters">Filters</h3>
+<p>Two selects at the top control every card below them; change either and all the charts refetch together.</p>
+<ul><li><strong>Brand</strong> - All Brands, or a single brand</li><li><strong>Date range</strong> - Last 7 days, Last 30 days, Last 90 days, Last year, All time</li></ul>
+<h3 id="overview-cards">Overview cards</h3>
+<p><strong>Total Brands</strong>, <strong>Active Projects</strong>, <strong>Tasks Completed</strong> (shown as completed over total), <strong>Overdue Tasks</strong>.</p>
+<p>All but Total Brands carry a small green or red percentage comparing against the immediately preceding window of the same length - so switching the date range changes what the trend is measured against. When there is no previous window to compare with, the badge reads <strong>New</strong>. On Overdue Tasks the colour is inverted, so a decrease is green.</p>
+<h3 id="sections-and-charts">Sections and charts</h3>
+<table><thead><tr><th>Section</th><th>Charts</th><th>Drill-down</th></tr></thead><tbody><tr><td><strong>Task Analytics</strong></td><td>Tasks Over Time (area)</td><td>-</td></tr><tr><td></td><td>Team Workload (stacked bar)</td><td><strong>Yes</strong></td></tr><tr><td><strong>Projects &amp; Status</strong></td><td>Task Status Distribution (donut)</td><td><strong>Yes</strong></td></tr><tr><td></td><td>Project Progress (horizontal bar)</td><td><strong>Yes</strong></td></tr><tr><td><strong>Content Pipeline</strong></td><td>Content by Platform (bar)</td><td>-</td></tr><tr><td></td><td>Content Pipeline (funnel)</td><td>-</td></tr><tr><td><strong>Intelligence</strong></td><td>AI Insights, Compare Periods</td><td>-</td></tr></tbody></table>
+<p><strong>Three of the six charts drill down.</strong> Clicking a workload bar, a donut slice or a project bar opens a sheet from the right listing the matching tasks with priority, status, project and due date - and each row links through to its project. The other three charts take no click.</p>
+<h3 id="the-intelligence-row">The Intelligence row</h3>
+<p><strong>AI Insights</strong> sends your task counts to the model and gets back three to five one-line observations about velocity, bottlenecks, capacity and deadlines. It shows &quot;Not enough data to generate insights&quot; until there are tasks in range.</p>
+<p><strong>Compare Periods</strong> puts two ranges side by side for <strong>Tasks Created</strong>, <strong>Tasks Completed</strong> and <strong>Overdue Tasks</strong>, with a Change column that inverts colour on overdue. It has <strong>its own two range selects, which ignore the page date filter</strong> - so you can leave the page on Last 30 days while comparing Last 7 days against Last 90 days inside the card. It does still respect the page brand filter.</p>
+<h3 id="where-this-connects">Where this connects</h3>
+<p>The <strong>Performance Report</strong> tool on the AI Agents page reads the same task and content data and writes it up as prose. Use Analytics to spot the number, and that tool when you need it explained.</p>
+<p>Charts are built with Recharts.</p>
 <hr>
-
-<h2>13. Notifications</h2>
-
-<h3>13.1 Notification Bell</h3>
-
-<p><strong>Location:</strong> Top bar header (visible on every dashboard page)</p>
-
-<ul><li>Bell icon with unread count badge</li>
-<li>Click to open popover with recent notifications</li>
-<li>Grouped view for compact display</li>
-<li>"View All" link to full notifications page</li>
-<p></ul></p>
-<h3>13.2 Notifications Page</h3>
-
+<h2 id="15-notifications">15. Notifications</h2>
+<h3 id="151-notification-bell">15.1 Notification Bell</h3>
+<p><strong>Location:</strong> the top bar, on the right, on every dashboard page.</p>
+<ul><li>A bell icon with an unread badge, capped at <strong>99+</strong>, refreshed every 30 seconds</li><li>Clicking it opens a popover with the <strong>latest 10</strong> notifications</li><li><strong>Mark all as read</strong> appears in the popover header when there is anything unread</li><li><strong>View all</strong> at the bottom goes to <code>/notifications</code></li></ul>
+<p>The popover is read-only: archive, restore and delete controls appear on the full page, not in the bell.</p>
+<h3 id="152-notifications-page">15.2 Notifications Page</h3>
 <p><strong>Route:</strong> <code>/notifications</code></p>
-
-<p><strong>Header:</strong> Bell icon, "Notifications" title, unread count message, <strong>Mark all as read</strong> button.</p>
-
-<p><strong>Search & Filter Bar:</strong></p>
-<ul><li><strong>Search input</strong> - Full-text search across notification titles and bodies (debounced)</li>
-<li><strong>Filter popover</strong> - Checkboxes for each event type:</li>
-<p></ul>  - Task Assigned</p>
-<p>  - Task Status Changed</p>
-<p>  - Comment Added</p>
-<p>  - Due Date Approaching</p>
-<p>  - Content Scheduled</p>
-<p>  - Content Published</p>
-<p>  - Meeting Starting</p>
-<ul><li>Active filter count badge</li>
-<p></ul></p>
-<p><strong>3 Tabs:</strong></p>
-
-<table><thead><tr><th>Tab</th><th>Shows</th></tr></thead><tbody><tr><td><strong>All</strong></td><td>Every notification</td></tr><tr><td><strong>Unread</strong></td><td>Only unread (with red count badge)</td></tr><tr><td><strong>Archived</strong></td><td>Manually or auto-archived notifications</td></tr></tbody></table>
-<p><strong>Each Notification Shows:</strong></p>
-<ul><li>Icon colored by type</li>
-<li>Title (bold if unread)</li>
-<li>Body text preview</li>
-<li>Relative timestamp ("2 hours ago")</li>
-<li>Group badge if grouped ("3 comments on Task X")</li>
-<li>Action buttons (if applicable): Approve / Reject / Complete / Acknowledge</li>
-<li>Archive / Unarchive button</li>
-<li>Delete button</li>
-<li>Click to navigate to related resource</li>
-<p></ul></p>
-<p><strong>Infinite scroll</strong> with "Load more" pagination.</p>
-
-<h3>13.3 Notification Channels</h3>
-
-<p>Notifications are delivered across 5 channels (configurable per event type in Settings):</p>
-
-<table><thead><tr><th>Channel</th><th>Delivery</th></tr></thead><tbody><tr><td><strong>In-App</strong></td><td>Real-time via Supabase Realtime, shown in bell + notifications page</td></tr><tr><td><strong>Email</strong></td><td>Individual emails via Resend, or batched in daily/weekly digest</td></tr><tr><td><strong>Web Push</strong></td><td>Native browser notifications (requires user permission)</td></tr><tr><td><strong>Slack</strong></td><td>Block Kit messages to configured Slack channel</td></tr><tr><td><strong>Webhook</strong></td><td>HMAC-signed HTTP POST to custom endpoint</td></tr></tbody></table>
-<h3>13.4 Event Types</h3>
-
-<table><thead><tr><th>Event</th><th>When It Fires</th></tr></thead><tbody><tr><td>Task Assigned</td><td>A task is assigned to you</td></tr><tr><td>Task Status Changed</td><td>A task you're involved with changes status</td></tr><tr><td>Comment Added</td><td>Someone comments on a task you're on</td></tr><tr><td>Due Date Approaching</td><td>A task due date is within 24 hours (cron-driven)</td></tr><tr><td>Content Scheduled</td><td>Content is scheduled for publishing</td></tr><tr><td>Content Published</td><td>Content goes live on a platform</td></tr><tr><td>Meeting Starting</td><td>A meeting you're invited to is about to begin</td></tr></tbody></table>
+<p><strong>Header:</strong> a bell tile, the title, either &quot;You have N unread notifications&quot; or <strong>&quot;You&#x27;re all caught up&quot;</strong>, and a <strong>Mark all as read</strong> button when there is anything unread.</p>
+<p><strong>Search and filter:</strong></p>
+<ul><li>A <strong>Search notifications...</strong> box, debounced, matching notification titles and bodies</li><li>A <strong>Filter</strong> popover headed <strong>Filter by type</strong>, with a checkbox per event type and a <strong>Clear filters</strong> action, plus a count badge on the trigger</li></ul>
+<p><strong>3 Tabs:</strong> <strong>All</strong>, <strong>Unread</strong> (with a red count badge), <strong>Archived</strong>.</p>
+<p><strong>Each notification shows</strong> an icon coloured by type, the title (bold if unread), a body preview, a relative timestamp, and a count chip when several of the same kind have been grouped. Hovering reveals <strong>Archive</strong> (or <strong>Restore</strong> on the Archived tab) and a delete button. Clicking the row marks it read and follows its link.</p>
+<p>Pagination is a <strong>Load more</strong> button, twenty at a time. Note that grouping only applies to the unfiltered list, so the group chips disappear as soon as you type in the search box or tick a filter.</p>
+<h3 id="153-notification-channels">15.3 Notification Channels</h3>
+<p>Five channels, configurable per event type in Settings:</p>
+<table><thead><tr><th>Channel</th><th>Delivery</th></tr></thead><tbody><tr><td><strong>In-App</strong></td><td>Realtime, shown in the bell and on the notifications page</td></tr><tr><td><strong>Email</strong></td><td>Individual emails via Resend, or batched into a digest</td></tr><tr><td><strong>Push</strong></td><td>Native browser notifications (requires permission)</td></tr><tr><td><strong>Slack</strong></td><td>Messages to the incoming webhook configured under Settings → Apps</td></tr><tr><td><strong>Webhook</strong></td><td>HMAC-SHA256 signed HTTP POST to your endpoint</td></tr></tbody></table>
+<h3 id="154-event-types">15.4 Event Types</h3>
+<p>Fourteen event types exist in the system:</p>
+<table><thead><tr><th>Event</th><th>Configurable</th></tr></thead><tbody><tr><td>Task Assigned</td><td>Yes</td></tr><tr><td>Status Changed</td><td>Yes</td></tr><tr><td>New Comment</td><td>Yes</td></tr><tr><td>Due Date Approaching</td><td>Yes</td></tr><tr><td>Content Scheduled</td><td>Yes</td></tr><tr><td>Content Published</td><td>Yes</td></tr><tr><td>Meeting Starting</td><td>Yes</td></tr><tr><td>Meeting Ended</td><td>No</td></tr><tr><td>Meeting Summary Ready</td><td>No</td></tr><tr><td>Chat Mention</td><td>No</td></tr><tr><td>Direct Message</td><td>No</td></tr><tr><td>Thread Reply</td><td>No</td></tr><tr><td>Published to Social</td><td>No</td></tr><tr><td>Social Publish Failed</td><td>No</td></tr></tbody></table>
+<p>The seven marked <strong>Yes</strong> are the ones the preference grid, the type filter and the webhook event picker offer. The other seven still fire and still arrive in-app; they simply cannot be filtered or routed per channel from the UI.</p>
+<p>Several of these are driven on a schedule - due-date reminders, digests and queued deliveries all run from the platform&#x27;s scheduled jobs (see <a href="#20-settings--integrations">Settings &amp; Integrations</a>).</p>
 <hr>
-
-<h2>14. Team Management</h2>
-
+<h2 id="16-task-library">16. Task Library</h2>
+<p><strong>Route:</strong> <code>/task-library</code></p>
+<p>A catalogue of ready-made task templates for the ten service types the app knows about. It is a reference you read from and copy into projects, not a place where work is tracked - templates here are read-only.</p>
+<p><strong>Ten services</strong> in the left sidebar, each showing its task count: <strong>Website, SEO, Content, Social Media, Paid Ads, Email Marketing, Branding, CRO, Analytics, Strategy</strong>.</p>
+<p>Choosing a service loads its templates and puts a summary under the title: the number of tasks and the total estimated hours across all of them.</p>
+<p><strong>Templates are grouped by phase.</strong> Each group is a small table with <strong>Task</strong>, <strong>Type</strong> and <strong>Est.</strong> columns; a dash in Est. means that template carries no estimate.</p>
+<p><strong>Narrowing a long service:</strong> the <strong>Search tasks</strong> box matches on task name and description, and the chips underneath filter by task type - only the types that actually appear in the current service are offered. Switching to a different service clears both.</p>
+<p><strong>Getting these into a project:</strong> <strong>Add to Project</strong> asks which project you want, then <strong>Open Task Drawer</strong> takes you to that project with the Tasks tab open and the drawer already filtered to the service you were browsing. The same drawer opens automatically right after you create a project with services attached, so most of the time you never need to come here first.</p>
+<hr>
+<h2 id="17-team-management">17. Team Management</h2>
 <p><strong>Route:</strong> <code>/team</code></p>
-
-<h3>What You See</h3>
-<ul><li><strong>Member count</strong> header</li>
-<li><strong>Grid of member cards</strong>, each showing:</li>
-<p></ul>  - Name and email</p>
-<p>  - Role badge (color-coded)</p>
-<p>  - Department tag</p>
-<p>  - Job title</p>
-<ul><li><strong>Department filter</strong> dropdown</li>
-<p></ul></p>
-<h3>Actions</h3>
-
-<p><strong>Invite a new member:</strong></p>
-<ol><li>Click <strong>+ New Member</strong></li>
-<li>Enter email address</li>
-<li>Select role (Admin, Manager, Creator, Developer, Viewer)</li>
-<li>Optionally select department</li>
-<li>Optionally set job title</li>
-<li>Click <strong>Send Invite</strong></li>
-<li>Invitation email is sent with a unique link</li>
-<p></ol></p>
-<p><strong>Manage departments:</strong></p>
-<ol><li>Click <strong>Department Manager</strong></li>
-<li>Create new departments with custom colors</li>
-<li>Edit existing department names/colors</li>
-<li>Delete unused departments</li>
-<p></ol></p>
-<p><strong>Edit a member:</strong></p>
-<ul><li>Click the dropdown menu on a member card</li>
-<li><strong>Edit</strong> - Change role, department, job title</li>
-<li><strong>Remove</strong> - Remove from organization</li>
-<p></ul></p>
-<h3>Role Badges</h3>
-
-<table><thead><tr><th>Role</th><th>Color</th></tr></thead><tbody><tr><td>Admin</td><td>Red</td></tr><tr><td>Manager</td><td>Purple</td></tr><tr><td>Creator</td><td>Blue</td></tr><tr><td>Developer</td><td>Green</td></tr><tr><td>Viewer</td><td>Gray</td></tr></tbody></table>
+<p>Everyone in your organization, grouped by department, with what each person is currently carrying. Stats along the top: <strong>Team Members</strong>, <strong>Departments</strong>, <strong>Active Tasks</strong>. Members without a department appear in an <strong>Unassigned</strong> group at the end.</p>
+<h3 id="what-a-member-card-shows">What a member card shows</h3>
+<p>Name, job title, skills and a role badge, plus a live workload read from their assigned tasks:</p>
+<ul><li>Counts for active tasks and the projects they span</li><li>An overdue count in red when any assigned task is past its due date</li><li>A capacity bar with a workload label. The bar treats <strong>twelve active tasks as full</strong>, so anyone at the end of the bar has twelve or more open</li></ul>
+<h3 id="finding-people">Finding people</h3>
+<p>The search box matches on <strong>name, job title and skills</strong> - the quickest way to find who has done a particular kind of work before. The dropdown next to it narrows to one department or to Unassigned.</p>
+<h3 id="inviting-someone-admin-only">Inviting someone (admin only)</h3>
+<ol><li>Click <strong>Invite Member</strong></li><li>Enter an email address and a role</li><li>Optionally choose a department and a job title</li><li>The app emails an invitation link that expires in <strong>7 days</strong></li></ol>
+<p>Roles offered here are <strong>Admin, Manager, Creator, Developer and Viewer</strong>. <strong>Client is deliberately not on that list</strong> - client access is granted per brand from that brand&#x27;s <strong>Client Access</strong> tab, so a client only ever sees the portal.</p>
+<p>Inviting the same address again cancels the previous invitation. The invite is refused if it would take you past your plan&#x27;s seat limit.</p>
+<h3 id="pending-invitations-admin-only">Pending invitations (admin only)</h3>
+<p>Once there is at least one outstanding invitation, a <strong>Pending invitations</strong> card appears above the member list showing each address, the role it was sent for, and either its expiry date or the word <strong>Expired</strong>. <strong>Cancel</strong> revokes the invitation and the link stops working immediately; you can always send a fresh one afterwards.</p>
+<h3 id="departments-and-changes-admin-only">Departments and changes (admin only)</h3>
+<p><strong>Departments</strong> opens a dialog to add, rename, recolour or delete departments. Deleting one moves its members to Unassigned rather than removing them. Department colours tint the grouping headers on this page, so picking distinct colours makes a large team much easier to scan.</p>
+<p>Admins can also edit any member&#x27;s role, department and job title from the menu on their card, or remove them from the organization.</p>
+<h3 id="role-badges">Role Badges</h3>
+<table><thead><tr><th>Role</th><th>Colour</th></tr></thead><tbody><tr><td>Admin</td><td>Red</td></tr><tr><td>Manager</td><td>Purple</td></tr><tr><td>Creator</td><td>Blue</td></tr><tr><td>Developer</td><td>Green</td></tr><tr><td>Viewer</td><td>Gray</td></tr></tbody></table>
 <hr>
-
-<h2>15. Settings & Integrations</h2>
-
-<p><strong>Route:</strong> <code>/settings</code></p>
-
-<h3>15.1 Organization Settings (Admin only)</h3>
-
-<table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td><strong>Organization name</strong></td><td>Editable text input</td></tr><tr><td><strong>Organization ID</strong></td><td>Read-only, monospace (for API integrations)</td></tr><tr><td><strong>Save Changes</strong></td><td>Saves updated org name</td></tr></tbody></table>
-<h3>15.2 Account Information</h3>
-
-<table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td><strong>Your role</strong></td><td>Read-only display of current role (e.g., "Admin")</td></tr></tbody></table>
-<h3>15.3 Figma Integration</h3>
-
-<ul><li><strong>Connect to Figma</strong> button</li>
-<li>OAuth flow to link Figma account</li>
-<li>Once connected, Figma file changes trigger webhooks</li>
-<p></ul></p>
-<h3>15.4 Slack Integration (Admin only)</h3>
-
-<ol><li>Enter Slack <strong>Webhook URL</strong> (from Slack workspace settings > Incoming Webhooks)</li>
-<li>Toggle <strong>Active</strong> on/off</li>
-<li>Click <strong>Save</strong></li>
-<li>Click <strong>Test Connection</strong> to send a test message to the channel</li>
-<li>Click trash icon to remove the integration</li>
-<p></ol></p>
-<h3>15.5 Webhook Integration (Admin only)</h3>
-
-<ol><li>Enter <strong>Endpoint URL</strong> for your custom webhook receiver</li>
-<li>Click refresh icon to <strong>Generate Signing Secret</strong></li>
-<li>Copy the secret (use to verify <code>X-AgencyBeats-Signature</code> header)</li>
-<li>Select <strong>Subscribed Events</strong> (checkboxes for each event type, empty = all)</li>
-<li>Toggle <strong>Active</strong> on/off</li>
-<li>Click <strong>Save</strong></li>
-<p></ol></p>
-<h3>15.6 Notification Preferences (All users)</h3>
-
-<p>A grid showing all 7 event types as rows and 5 channels as columns:</p>
-
-<pre><code>In-App  Email  Push  Slack  Webhook
-<p>Task Assigned         ✓       ✓     ✓     ✓      ✓</p>
-<p>Task Status Changed   ✓       ✓     ✓     ✓      ✓</p>
-<p>Comment Added         ✓       ✓     ✓     ✓      ✓</p>
-<p>Due Date Approaching  ✓       ✓     ✓     ✓      ✓</p>
-<p>Content Scheduled     ✓       ✓     ✓     ✓      ✓</p>
-<p>Content Published     ✓       ✓     ✓     ✓      ✓</p>
-<p>Meeting Starting      ✓       ✓     ✓     ✓      ✓</code></pre></p>
-
-<p>Each cell is a toggle switch. Below the grid:</p>
-
-<ul><li><strong>Email Digest</strong> selector: None (individual emails) / Daily / Weekly</li>
-<p></ul></p>
-<h3>15.7 Quiet Hours (All users)</h3>
-
-<table><thead><tr><th>Setting</th><th>Options</th></tr></thead><tbody><tr><td><strong>Enable</strong></td><td>Toggle on/off</td></tr><tr><td><strong>Start Time</strong></td><td>Time picker (e.g., 22:00)</td></tr><tr><td><strong>End Time</strong></td><td>Time picker (e.g., 08:00)</td></tr><tr><td><strong>Timezone</strong></td><td>Dropdown with common timezones</td></tr></tbody></table>
-<p>When enabled, non-in-app notifications are queued during quiet hours and delivered when the window ends.</p>
-
-<h3>15.8 Auto-Assignment Rules (Manager+ only)</h3>
-
-<p>Configure rules for automatically assigning tasks based on criteria like team member skills, workload, or department.</p>
-
+<h2 id="18-invoices">18. Invoices</h2>
+<p><strong>Route:</strong> <code>/invoices</code></p>
+<p>Invoices are the bills <strong>you raise against your own clients</strong>. They are records and documents: the app numbers them, renders the PDF and emails it, but <strong>it never takes a payment</strong>. Your agency&#x27;s own subscription to this platform is a different thing entirely, and lives on the <a href="#19-billing--subscription">Billing</a> page.</p>
+<p>Nothing is visible to a client until you send it, and <strong>Mark paid</strong> is you recording that the money arrived - not a payment being collected.</p>
+<p><strong>Every action on this page requires a manager or admin role.</strong> Anyone can open the page, but creating, sending, editing, marking paid and voiding are all hidden and refused below manager.</p>
+<h3 id="181-the-invoices-tab">18.1 The Invoices tab</h3>
+<p>A status filter (<strong>All invoices / Drafts / Sent / Paid / Void</strong>) and, when anything is outstanding, a running total of everything currently sent but unpaid. Each row shows the reference, status, client, issue and due dates, and total.</p>
+<p><strong>New invoice</strong> opens a form for the client, currency, issue and due dates, an optional tax percentage, line items and free-text notes. Line items take a description, quantity and unit price; subtotal, tax and total are recalculated as you type. The invoice saves as a <strong>draft</strong>.</p>
+<p><strong>Send to client</strong> flips the invoice to sent, renders the PDF on the server, stores it, and emails it to the client&#x27;s <strong>primary contact</strong> with the PDF attached and a link to their portal. A <strong>Download PDF</strong> entry then appears in the row menu. If the client has no contact with an email address, or the send bounces, the toast says so rather than pretending it arrived - the invoice is still sent and still visible in the portal.</p>
+<h3 id="182-the-lifecycle-is-strict">18.2 The lifecycle is strict</h3>
+<p>An issued invoice is a document of record, so the app is deliberately inflexible about it:</p>
+<table><thead><tr><th>State</th><th>What you can do</th></tr></thead><tbody><tr><td><strong>Draft</strong></td><td>Edit or delete</td></tr><tr><td><strong>Sent</strong></td><td>Mark paid, or void</td></tr><tr><td><strong>Paid</strong></td><td>Nothing - a paid invoice cannot be voided</td></tr><tr><td><strong>Void</strong></td><td>Nothing</td></tr></tbody></table>
+<p>Voiding keeps the number, so the sequence never has gaps.</p>
+<h3 id="183-the-recurring-tab">18.3 The Recurring tab</h3>
+<p>A retainer is a schedule that issues the same invoice every <strong>month, quarter or year</strong>. You set the client, cadence, billing day, first issue date, optional end date and the line items once, and each period produces an invoice from them. The billing day is capped at 28 so every month can honour it.</p>
+<ul><li><strong>New retainer</strong> creates one; existing schedules can be <strong>Paused</strong>, <strong>Resumed</strong>, <strong>Edited</strong> or <strong>Deleted</strong></li><li>A banner appears when schedules are due, with a <strong>Generate due invoices</strong> action</li><li>Deleting a schedule keeps every invoice it has already issued</li></ul>
+<p>With <strong>Send automatically</strong> on, each generated invoice is rendered, stored and emailed to the brand&#x27;s primary contact without you touching it. Give that contact an email address first - otherwise the invoice is issued with nowhere to send it, and the generation run reports it in an <strong>undelivered</strong> count.</p>
+<p>A scheduled job issues due retainer invoices once a day.</p>
+<h3 id="184-what-the-client-sees">18.4 What the client sees</h3>
+<p>Sent, paid and void invoices appear on the <strong>Invoices</strong> tab of that brand&#x27;s client portal, with an outstanding-balance banner and a <strong>PDF</strong> download. Drafts never appear. <strong>The client cannot pay from the portal</strong> - there is no payment action there.</p>
 <hr>
-
-<h2>16. Billing & Subscription</h2>
-
+<h2 id="19-billing--subscription">19. Billing &amp; Subscription</h2>
 <p><strong>Route:</strong> <code>/billing</code></p>
-
-<h3>What You See</h3>
-
-<table><thead><tr><th>Section</th><th>Content</th></tr></thead><tbody><tr><td><strong>Current Plan</strong></td><td>Plan name, feature list, usage limits</td></tr><tr><td><strong>Subscription Status</strong></td><td>Color-coded badge: Active (green), Trialing (blue), Past Due (yellow), Canceled (red)</td></tr><tr><td><strong>Usage Metrics</strong></td><td>Progress bars showing consumption (e.g., "3/5 brands used")</td></tr><tr><td><strong>Plan Comparison</strong></td><td>Side-by-side: Starter, Pro, Agency plans with pricing</td></tr><tr><td><strong>Next Billing</strong></td><td>Date and amount</td></tr></tbody></table>
-<h3>Actions</h3>
-
-<table><thead><tr><th>Action</th><th>Who</th><th>Description</th></tr></thead><tbody><tr><td><strong>Upgrade Plan</strong></td><td>Admin</td><td>Initiates Stripe Checkout for plan upgrade</td></tr><tr><td><strong>Manage Billing</strong></td><td>Admin</td><td>Opens Stripe Customer Portal (update payment method, view invoices, cancel)</td></tr></tbody></table>
-<h3>Plan Tiers</h3>
-
-<table><thead><tr><th>Feature</th><th>Starter</th><th>Pro</th><th>Agency</th></tr></thead><tbody><tr><td>Brands</td><td>5</td><td>25</td><td>Unlimited</td></tr><tr><td>Team Members</td><td>5</td><td>25</td><td>Unlimited</td></tr><tr><td>Projects</td><td>10</td><td>50</td><td>Unlimited</td></tr><tr><td>AI Credits</td><td>Limited</td><td>Standard</td><td>Unlimited</td></tr><tr><td>Integrations</td><td>Basic</td><td>Full</td><td>Full + API</td></tr></tbody></table>
-<p>After Stripe checkout, the app handles <code>?success=true</code> and <code>?canceled=true</code> URL params for user feedback.</p>
-
+<p>Billing is what <strong>your agency pays for Agency Beats</strong>. It is separate from the <a href="#18-invoices">Invoices</a> page, which is what your clients pay you. Everything here is backed by Stripe.</p>
+<h3 id="what-you-see">What You See</h3>
+<table><thead><tr><th>Section</th><th>Content</th></tr></thead><tbody><tr><td><strong>Status bar</strong></td><td>Plan name, subscription status, next billing date, current member count, and a countdown of remaining days while you are in a trial</td></tr><tr><td><strong>Past due warning</strong></td><td>Appears above everything if a payment failed</td></tr><tr><td><strong>Usage</strong></td><td>Progress bars for the two things the plans cap - team members and brands</td></tr><tr><td><strong>Plan cards</strong></td><td>The three tiers, with an <strong>Upgrade</strong> button for admins</td></tr><tr><td><strong>Payment Method</strong></td><td>The card on file, its expiry, and the next charge date</td></tr><tr><td><strong>Billing history</strong></td><td>Recent Stripe invoices with links to download the PDF or open the hosted copy</td></tr></tbody></table>
+<p>Subscription status covers <strong>free, trialing, active and past due</strong>.</p>
+<h3 id="plan-tiers">Plan Tiers</h3>
+<table><thead><tr><th></th><th>Starter</th><th>Pro</th><th>Agency</th></tr></thead><tbody><tr><td><strong>Base price</strong></td><td>$0</td><td>$49 / month</td><td>$149 / month</td></tr><tr><td><strong>Per additional seat</strong></td><td>-</td><td>$10</td><td>$8</td></tr><tr><td><strong>Included seats</strong></td><td>3</td><td>1</td><td>1</td></tr><tr><td><strong>Team members</strong></td><td>3</td><td>10</td><td>Unlimited</td></tr><tr><td><strong>Brands</strong></td><td>3</td><td>10</td><td>Unlimited</td></tr></tbody></table>
+<p><strong>These limits are enforced, not advisory.</strong> Once you are at the seat cap, the Invite Member button on the Team page starts refusing new invitations.</p>
+<p>When you pass about <strong>70%</strong> of either limit, a small inline prompt appears under that usage bar naming the next plan and what it would give you. The prompt is admin-only.</p>
+<h3 id="actions">Actions</h3>
+<table><thead><tr><th>Action</th><th>Who</th><th>Description</th></tr></thead><tbody><tr><td><strong>Upgrade</strong></td><td>Admin</td><td>Hands you to Stripe Checkout and returns you here with a confirmation. Your current plan shows a disabled <strong>Current Plan</strong> button instead.</td></tr><tr><td><strong>Update Payment Method</strong></td><td>Admin</td><td>Opens the Stripe customer portal, which is also where you change the card, cancel, or pull older receipts than the ones listed here</td></tr></tbody></table>
+<p>Checkout charges the plan&#x27;s base price <strong>plus a per-seat line priced at your current member count</strong>.</p>
 <hr>
-
-<h2>17. Client Portal</h2>
-
-<p>A stripped-down, client-facing view of project content and milestones.</p>
-
-<h3>17.1 Portal Home</h3>
-
+<h2 id="20-settings--integrations">20. Settings &amp; Integrations</h2>
+<p><strong>Route:</strong> <code>/settings</code></p>
+<p>Settings is a single page with a searchable nav down the left. Picking a panel swaps the content on the right and writes <code>?section=</code> into the address bar, so <strong>any panel can be linked to or bookmarked</strong>. The search box at the top filters the nav by panel name.</p>
+<p>You only see the panels your role allows - the nav hides the rest rather than showing something you cannot use.</p>
+<h3 id="201-the-panels">20.1 The panels</h3>
+<table><thead><tr><th>Group</th><th>Panel</th><th>Heading</th><th>Who</th></tr></thead><tbody><tr><td><strong>Workspace</strong></td><td>General</td><td>General</td><td>Everyone can view; only admins can edit</td></tr><tr><td></td><td>Organization</td><td>Organization</td><td>Admin</td></tr><tr><td></td><td>Account</td><td>Account</td><td>Everyone</td></tr><tr><td><strong>Users &amp; Permissions</strong></td><td>Team Members</td><td><em>(link to <code>/team</code>)</em></td><td>Manager+</td></tr><tr><td></td><td>Departments</td><td><em>(link to <code>/team</code>)</em></td><td>Manager+</td></tr><tr><td><strong>Integrations</strong></td><td>Email</td><td>Email Connections</td><td>Everyone</td></tr><tr><td></td><td>Calendar</td><td>Calendar</td><td>Everyone</td></tr><tr><td></td><td>Apps</td><td>Apps &amp; Integrations</td><td>Admin</td></tr><tr><td></td><td>Social Media</td><td>Social Media</td><td>Admin</td></tr><tr><td></td><td>Webhooks</td><td>Webhooks</td><td>Admin</td></tr><tr><td><strong>Notifications</strong></td><td>Preferences</td><td>Notification Preferences</td><td>Everyone</td></tr><tr><td></td><td>Quiet Hours</td><td>Quiet Hours</td><td>Everyone</td></tr><tr><td><strong>Automation</strong></td><td>Auto-Assignment</td><td>Auto-Assignment Rules</td><td>Manager+</td></tr><tr><td><strong>Security</strong></td><td>API Keys</td><td>API Keys</td><td>Admin</td></tr><tr><td></td><td>Audit Log</td><td>Audit Log</td><td>Admin</td></tr></tbody></table>
+<p>The two entries under <strong>Users &amp; Permissions</strong> are not panels - they are links that navigate away from Settings to the Team page.</p>
+<h3 id="202-workspace-and-your-account">20.2 Workspace and your account</h3>
+<p><strong>General</strong> holds the defaults scheduling reads: <strong>Default Task Duration</strong> (0.5, 1, 2, 4 or 8 hours), <strong>Working Days</strong> (seven toggles, Mon-Fri by default) and <strong>Organization Timezone</strong>. Non-admins see it as a read-only view - the controls are disabled and the save button is hidden.</p>
+<p><strong>Organization</strong> is where an admin sets the organization logo and name, and reads the <strong>Organization ID</strong> for API use.</p>
+<p><strong>Account</strong> is yours alone: avatar, full name, a read-only role, and a <strong>Personal Timezone</strong> that overrides the organization one for you - which matters if part of the team works from somewhere else. A second card handles <strong>Change Email</strong> (a confirmation is sent to the new address) and <strong>Change Password</strong>.</p>
+<h3 id="203-integrations">20.3 Integrations</h3>
+<table><thead><tr><th>Panel</th><th>What it connects</th></tr></thead><tbody><tr><td><strong>Email</strong></td><td>Gmail or Outlook by OAuth, read and write. Connected accounts list their last sync and can be disconnected; existing threads stay visible</td></tr><tr><td><strong>Calendar</strong></td><td>Google Calendar, <strong>read-only - the app never writes to your calendar</strong>. Google Calendar is the only provider offered</td></tr><tr><td><strong>Apps</strong></td><td>Two cards: <strong>Figma Integration</strong> (OAuth, plus a Figma team ID list) and <strong>Slack Integration</strong> (an incoming webhook URL you paste in, an Active switch, and <strong>Test Connection</strong>)</td></tr><tr><td><strong>Social Media</strong></td><td>An <strong>overview only</strong>. It shows which platforms each brand has connected and links you to that brand to change anything. Connecting and disconnecting happens on the brand&#x27;s Social tab</td></tr><tr><td><strong>Webhooks</strong></td><td>Your endpoint URL and a signing secret the app generates</td></tr></tbody></table>
+<p><strong>Slack does not have its own settings panel.</strong> It lives inside <strong>Apps</strong>.</p>
+<h3 id="204-testing-before-you-trust-it">20.4 Testing before you trust it</h3>
+<p>Both outbound integrations can be checked without waiting for a real event. Slack has a <strong>Test Connection</strong> button; the webhook panel has <strong>Send Test</strong> and reports the status code it got back.</p>
+<p>Webhook payloads are signed with HMAC-SHA256 - verify the <code>X-AgencyBeats-Signature</code> header. Leaving the event list empty subscribes you to everything; tick specific events only when you want to narrow it.</p>
+<p>The <strong>Delivery Log</strong> sits at the bottom of the Webhooks panel - it is not a separate panel - and appears once a webhook has been saved. It lists <strong>Time, Event, Status, Duration</strong> and per-row actions: an eye icon opening the request payload, and a retry that appears only on failed deliveries.</p>
+<h3 id="205-notifications">20.5 Notifications</h3>
+<p><strong>Preferences</strong> is a grid of the seven configurable event types against the five delivery channels - one toggle per cell. Below the grid, <strong>Email Digest</strong> offers <strong>Off</strong>, <strong>Daily Digest</strong> or <strong>Weekly Digest</strong>.</p>
+<p>The Slack and Webhook columns only do anything once the matching integration is configured under Apps or Webhooks.</p>
+<p><strong>Quiet Hours</strong> pauses push, email, Slack and webhook notifications during a window you set; in-app notifications still appear. You configure a start and end hour (hourly granularity), an <strong>Active Days</strong> row of seven day toggles, and a timezone. The default is 22:00-08:00, Monday to Friday, UTC.</p>
+<h3 id="206-automation">20.6 Automation</h3>
+<p><strong>Auto-Assignment Rules</strong> route new tasks automatically. Each rule has a name, a set of IF conditions, a THEN action, and a numeric priority.</p>
+<p><strong>Conditions</strong> - four, all optional, all defaulting to <em>Any</em>:</p>
+<table><thead><tr><th>Condition</th><th>Options</th></tr></thead><tbody><tr><td><strong>Project Type</strong></td><td>Content Operations, Web Build, Full Service</td></tr><tr><td><strong>Platform</strong></td><td>Instagram, Facebook, X (Twitter), LinkedIn, TikTok, YouTube, Blog, Newsletter</td></tr><tr><td><strong>Task Type</strong></td><td>The sixteen task types</td></tr><tr><td><strong>Service Type</strong></td><td>The ten service types</td></tr></tbody></table>
+<p><strong>Actions</strong> - three:</p>
+<table><thead><tr><th>Action</th><th>Extra field</th></tr></thead><tbody><tr><td><strong>Assign to member</strong></td><td>The member to assign to</td></tr><tr><td><strong>Round robin</strong></td><td>A checklist of members; at least two are required</td></tr><tr><td><strong>Assign to department</strong></td><td>The department. The task goes to whichever member of it has the fewest active tasks</td></tr></tbody></table>
+<p>There is no skill or workload condition. Rules can be created, toggled active or inactive, and deleted - <strong>they cannot be edited</strong> once created.</p>
+<h3 id="207-security">20.7 Security</h3>
+<p><strong>API Keys</strong> generates keys shown exactly once - copy it there and then, because afterwards only the prefix, creation date and last-used date are visible. Revoked keys are not deleted; they move to a struck-through <strong>Revoked Keys</strong> list. There are no scopes or expiry dates.</p>
+<p><strong>Audit Log</strong> is a read-only chronological record with <strong>Time, Actor, Action, Entity</strong> columns, paginated by a <strong>Load More</strong> button. There is no filtering, search or export.</p>
+<h3 id="208-scheduled-jobs">20.8 Scheduled jobs</h3>
+<p>A set of platform jobs runs on a schedule via GitHub Actions. They are live, not dormant.</p>
+<table><thead><tr><th>Frequency</th><th>Jobs</th></tr></thead><tbody><tr><td><strong>Every 15 minutes</strong></td><td>Publish scheduled content; deliver queued notifications; sync mailboxes</td></tr><tr><td><strong>Hourly</strong></td><td>Sync calendars</td></tr><tr><td><strong>Daily, 08:00 UTC</strong></td><td>Issue due retainer invoices; send digests; send due-date reminders</td></tr><tr><td><strong>Daily, 03:00 UTC</strong></td><td>Archive old notifications; renew mailbox watches</td></tr></tbody></table>
+<hr>
+<h2 id="21-client-portal">21. Client Portal</h2>
+<p>A stripped-down, client-facing view. The portal has its own header - the Agency Beats logo, a <strong>Client Portal</strong> badge, a <strong>My Brands</strong> button and <strong>Sign Out</strong> - and none of the main sidebar.</p>
+<h3 id="211-portal-home">21.1 Portal Home</h3>
 <p><strong>Route:</strong> <code>/portal</code></p>
-
-<p><strong>What clients see:</strong></p>
-<ul><li>Grid of brand cards they have access to</li>
-<li>Each card shows brand logo (or initials), name, description</li>
-<li>Click a brand card to enter the brand portal</li>
-<p></ul></p>
-<h3>17.2 Brand Portal</h3>
-
+<p>Headed <strong>My Brands</strong>. A grid of cards for the brands the client has been given access to, each showing the logo (or initials), name and description. Clicking one enters that brand&#x27;s portal. With no access yet: &quot;Your agency will grant you access to brands for review.&quot;</p>
+<p>Access is granted per brand, by email, from that brand&#x27;s <strong>Client Access</strong> tab.</p>
+<h3 id="212-brand-portal">21.2 Brand Portal</h3>
 <p><strong>Route:</strong> <code>/portal/[brandId]</code></p>
-
-<p><strong>Header:</strong> Brand name and description.</p>
-
-<p><strong>2 Tabs:</strong></p>
-
-<table><thead><tr><th>Tab</th><th>Content</th></tr></thead><tbody><tr><td><strong>Content Review</strong></td><td>Queue of content items awaiting client approval. Clients can review drafts, leave comments, approve or request revisions.</td></tr><tr><td><strong>Project Milestones</strong></td><td>Visual timeline of project phases with completion status. Shows which phases are complete, in progress, or upcoming.</td></tr></tbody></table>
-<h3>Client Capabilities</h3>
-<ul><li>View content drafts with rich media</li>
-<li>Add review comments</li>
-<li>Approve or request changes</li>
-<li>Track project phase progress</li>
-<li>View scheduled and published content</li>
-<li>See upcoming milestones and deadlines</li>
-<p></ul></p>
-<h3>What Clients Cannot Do</h3>
-<ul><li>Access the main dashboard</li>
-<li>Create or manage projects</li>
-<li>Manage team members</li>
-<li>View billing information</li>
-<li>Access AI tools</li>
-<li>Modify brand settings</li>
-<p></ul></p>
+<p><strong>3 Tabs:</strong></p>
+<table><thead><tr><th>Tab</th><th>Content</th></tr></thead><tbody><tr><td><strong>Content Review</strong></td><td>Tasks sitting in Client Review for this brand&#x27;s projects, with their content item and deliverables</td></tr><tr><td><strong>Project Milestones</strong></td><td>Read-only. Active and completed projects with a progress bar and a numbered phase list showing milestone names and due dates</td></tr><tr><td><strong>Invoices</strong></td><td>Sent, paid and void invoices with an outstanding-balance banner and a <strong>PDF</strong> download. Drafts never appear</td></tr></tbody></table>
+<h3 id="213-what-a-client-can-do">21.3 What a client can do</h3>
+<table><thead><tr><th>Action</th><th>Detail</th></tr></thead><tbody><tr><td><strong>Approve</strong></td><td>Opens a dialog with an optional comment. Moves the task to Approved</td></tr><tr><td><strong>Request Changes</strong></td><td>Opens a dialog where <strong>a comment is required</strong>. Moves the task back to In Progress</td></tr><tr><td><strong>Comment on a design</strong></td><td>For image deliverables, a <strong>Comment</strong> button opens the annotator: click the design to drop a pin where a change is wanted, then write the comment. Your agency sees these against the exact spot</td></tr><tr><td><strong>View a deliverable</strong></td><td><strong>Open</strong> for Figma files, <strong>View</strong> to download others</td></tr></tbody></table>
+<p>Comments a client leaves are never internal, so your team sees them on the task. Clients <strong>cannot resolve</strong> annotations.</p>
+<h3 id="214-what-clients-cannot-do">21.4 What clients cannot do</h3>
+<ul><li>Access the main dashboard, projects, brands, team, AI tools or analytics</li><li>Create or edit anything beyond approving, requesting changes, and commenting</li><li>Pay an invoice from the portal</li><li>See draft invoices, internal comments, or any brand they have not been granted access to</li></ul>
 <hr>
-
-<h2>18. User Roles & Permissions</h2>
-
-<h3>Role Hierarchy</h3>
-
-<pre><code>Admin &gt; Manager &gt; Creator / Developer &gt; Viewer &gt; Client</code></pre>
-
-<h3>Permission Matrix</h3>
-
-<table><thead><tr><th>Capability</th><th>Admin</th><th>Manager</th><th>Creator</th><th>Developer</th><th>Viewer</th><th>Client</th></tr></thead><tbody><tr><td>View dashboard</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>-</td></tr><tr><td>Create/edit projects</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>-</td><td>-</td></tr><tr><td>Manage brands</td><td>✓</td><td>✓</td><td>✓</td><td>-</td><td>-</td><td>-</td></tr><tr><td>Create/edit tasks</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>-</td><td>-</td></tr><tr><td>Comment on tasks</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>Schedule meetings</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>-</td><td>-</td></tr><tr><td>Use AI agents</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>-</td><td>-</td></tr><tr><td>View analytics</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>-</td></tr><tr><td>Manage team</td><td>✓</td><td>✓</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>Edit org settings</td><td>✓</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>Manage integrations (Slack, Webhooks)</td><td>✓</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>Manage billing</td><td>✓</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>Auto-assignment rules</td><td>✓</td><td>✓</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>Access client portal</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>✓</td></tr><tr><td>Approve content (portal)</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>✓</td></tr><tr><td>Notification preferences</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>-</td></tr><tr><td>Quiet hours</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>-</td></tr></tbody></table>
+<h2 id="22-in-app-walkthrough">22. In-App Walkthrough</h2>
+<p>A guided tour that lives inside the app, in a panel down the right-hand side. It is meant to be re-runnable, not a one-time onboarding wizard.</p>
+<h3 id="how-to-open-it">How to open it</h3>
+<table><thead><tr><th>Entry point</th><th>Where</th></tr></thead><tbody><tr><td><strong>Walkthrough</strong></td><td>At the bottom of the sidebar, above your user menu. It shows an &quot;N left&quot; count once you have started</td></tr><tr><td><strong>Run the walkthrough</strong></td><td>Under <strong>Help</strong> in the command palette (Cmd+K on a Mac, Ctrl+K elsewhere)</td></tr></tbody></table>
+<h3 id="what-it-is">What it is</h3>
+<p><strong>Seventeen sections</strong>, one per page of the app, in reading order: an opening orientation, then Dashboard, Brands, Projects, Content Calendar, Publishing Queue, Timeline, Meetings, Messages, Analytics, AI Agents, Knowledge Base, Task Library, Team, Invoices, Billing and Settings &amp; Integrations.</p>
+<p>The panel header shows the current section&#x27;s title and <strong>Section N of M</strong>, with a progress bar beneath it.</p>
+<h3 id="two-ways-to-read-it">Two ways to read it</h3>
+<ul><li><strong>Step through it.</strong> <strong>Continue</strong> reveals one message at a time. When you reach the end of a section the button becomes <strong>Next section</strong>, which moves you to the next page <em>and</em> navigates the app there, so you are always reading about the thing in front of you. <strong>Back</strong> walks it in reverse.</li><li><strong>Navigate yourself.</strong> If you open a page on your own while the panel is open, the walkthrough follows you and expands that page&#x27;s section in full - arriving somewhere yourself is a &quot;what is this page&quot; question, not a guided step.</li></ul>
+<p>The list icon in the header opens the <strong>section index</strong>: every section with its one-line summary, a tick against the ones you have finished, and a click to jump straight there.</p>
+<h3 id="messages-that-point-at-things">Messages that point at things</h3>
+<p>A message marked with a crosshair is about a specific element on the page, and that element gets a ring drawn around it while the message is being read. Hovering an earlier message re-points the ring at whatever it describes.</p>
+<p>Targeted messages exist on <strong>Dashboard, Brands, Projects, Calendar and Queue</strong>. If an element a message names is not on screen, nothing is highlighted and the message reads normally.</p>
+<p>Messages can also carry a <strong>tip</strong> - a lightbulb block with a non-obvious way to get more out of that area.</p>
+<h3 id="progress-and-roles">Progress and roles</h3>
+<p>Progress is kept in your browser&#x27;s local storage, so it survives a reload and picks up where you stopped. The panel itself does not reopen on its own - you always launch it deliberately.</p>
+<p><strong>Sections above your role are skipped entirely</strong>, so the walkthrough never describes a page you would be bounced out of. In practice that means the Invoices section is hidden below manager, and Billing below admin.</p>
+<p>At the end you get a <strong>Start over</strong> button, which forgets all progress and returns to the first section.</p>
+<p>Separately from the in-app panel, there is a web rendering of this same catalog at <code>/guide/walkthrough</code> on the marketing site, for reading outside the app.</p>
 <hr>
-
-<h2>Sidebar Navigation</h2>
-
-<p>All authenticated dashboard users see the same 12-item sidebar:</p>
-
-<table><thead><tr><th>#</th><th>Item</th><th>Icon</th><th>Route</th></tr></thead><tbody><tr><td>1</td><td>Dashboard</td><td>Grid</td><td><code>/dashboard</code></td></tr><tr><td>2</td><td>Projects</td><td>Folder</td><td><code>/projects</code></td></tr><tr><td>3</td><td>Brands</td><td>Palette</td><td><code>/brands</code></td></tr><tr><td>4</td><td>Calendar</td><td>Calendar</td><td><code>/calendar</code></td></tr><tr><td>5</td><td>Queue</td><td>List</td><td><code>/queue</code></td></tr><tr><td>6</td><td>Meetings</td><td>Video</td><td><code>/meetings</code></td></tr><tr><td>7</td><td>Timeline</td><td>Gantt</td><td><code>/timeline</code></td></tr><tr><td>8</td><td>Analytics</td><td>Bar Chart</td><td><code>/analytics</code></td></tr><tr><td>9</td><td>AI Agents</td><td>Bot</td><td><code>/ai</code></td></tr><tr><td>10</td><td>Team</td><td>Users</td><td><code>/team</code></td></tr><tr><td>11</td><td>Billing</td><td>Credit Card</td><td><code>/billing</code></td></tr><tr><td>12</td><td>Settings</td><td>Gear</td><td><code>/settings</code></td></tr></tbody></table>
-<p><strong>Sidebar header:</strong> Agency Beats logo + branding (links to <code>/dashboard</code>)</p>
-<p><strong>Sidebar footer:</strong> User dropdown with Sign Out and Settings links</p>
-
+<h2 id="23-user-roles--permissions">23. User Roles &amp; Permissions</h2>
+<h3 id="role-hierarchy">Role Hierarchy</h3>
+<p>Roles are ranked numerically. Note that <strong>Developer sits below Creator</strong>.</p>
+<table><thead><tr><th>Role</th><th>Level</th></tr></thead><tbody><tr><td>Admin</td><td>50</td></tr><tr><td>Manager</td><td>40</td></tr><tr><td>Creator</td><td>30</td></tr><tr><td>Developer</td><td>25</td></tr><tr><td>Viewer</td><td>10</td></tr><tr><td>Client</td><td>5</td></tr></tbody></table>
+<h3 id="where-roles-actually-gate-things">Where roles actually gate things</h3>
+<p>Most of the app is open to everyone in the organization. The real gates are these:</p>
+<table><thead><tr><th>Capability</th><th>Minimum role</th></tr></thead><tbody><tr><td>Create, edit or archive brands</td><td>Manager</td></tr><tr><td>Create or edit projects; open project Settings</td><td>Manager</td></tr><tr><td>Schedule a meeting; change a meeting&#x27;s status</td><td>Manager (status changes are host-only)</td></tr><tr><td>Create a meeting from the Calendar quick-create dialog</td><td>Manager</td></tr><tr><td>Set a phase status or a phase milestone</td><td>Manager</td></tr><tr><td>Auto-assignment rules</td><td>Manager</td></tr><tr><td><strong>Invoices - every action: create, send, mark paid, void, retainers</strong></td><td>Manager</td></tr><tr><td>Invite, edit or remove team members; manage departments</td><td>Admin</td></tr><tr><td>Edit organization settings, General settings, Apps, Social Media, Webhooks</td><td>Admin</td></tr><tr><td>API Keys, Audit Log</td><td>Admin</td></tr><tr><td><strong>Billing - upgrading, payment method</strong></td><td>Admin</td></tr><tr><td>Post in the Announcements channel</td><td>Admin</td></tr><tr><td>Client portal</td><td>Client, per brand</td></tr></tbody></table>
+<p><strong>Analytics, AI Agents and the Knowledge Base are not role-gated.</strong> Every procedure behind them is open to anyone in the organization, and the sidebar does no role filtering. Middleware only guards <code>/portal</code> and <code>/super-admin</code>; everything else is enforced in the API layer and by row-level security.</p>
+<p>The <strong>Client</strong> role is not offered when inviting a team member. It is granted per brand from that brand&#x27;s <strong>Client Access</strong> tab, and a client only ever sees the portal.</p>
+<h3 id="super-admin">Super Admin</h3>
+<p>Platform operators - not organization admins - get an extra <strong>Platform</strong> group in the sidebar leading to <code>/super-admin</code>. It requires a super-admin flag on the user account, checked both in middleware and on every procedure; a signed-in user without it is redirected to <code>/dashboard</code>.</p>
+<p>It covers a platform overview, an organization list with enable/disable and an impersonation action, a subscriptions table with a per-organization plan override, and a list of platform admins.</p>
 <hr>
-
-<h2>Application Summary</h2>
-
-<h3>By the Numbers</h3>
-
-<table><thead><tr><th>Metric</th><th>Count</th></tr></thead><tbody><tr><td>Dashboard pages</td><td>21</td></tr><tr><td>Marketing pages</td><td>9</td></tr><tr><td>Portal pages</td><td>2</td></tr><tr><td>Auth pages</td><td>3</td></tr><tr><td>API routes</td><td>19</td></tr><tr><td><strong>Total routes</strong></td><td><strong>54</strong></td></tr><tr><td>Sidebar items</td><td>12</td></tr><tr><td>Notification channels</td><td>5</td></tr><tr><td>Notification event types</td><td>7</td></tr><tr><td>AI agents</td><td>5</td></tr><tr><td>User roles</td><td>6</td></tr><tr><td>Task statuses</td><td>10</td></tr><tr><td>Project types</td><td>3</td></tr><tr><td>Web project phases</td><td>12</td></tr></tbody></table>
-<h3>Tech Stack</h3>
-
-<table><thead><tr><th>Layer</th><th>Technology</th></tr></thead><tbody><tr><td>Frontend</td><td>Next.js 15, TypeScript, TailwindCSS, Shadcn UI</td></tr><tr><td>API</td><td>tRPC (type-safe)</td></tr><tr><td>Database</td><td>Supabase (PostgreSQL + RLS + Realtime)</td></tr><tr><td>Auth</td><td>Supabase Auth (email/password + Google OAuth)</td></tr><tr><td>Video</td><td>LiveKit (self-hosted)</td></tr><tr><td>Transcription</td><td>Deepgram</td></tr><tr><td>AI</td><td>Anthropic Claude + Vercel AI SDK</td></tr><tr><td>Email</td><td>Resend</td></tr><tr><td>Push</td><td>Web Push (VAPID)</td></tr><tr><td>Charts</td><td>Recharts</td></tr><tr><td>Gantt</td><td>Frappe Gantt</td></tr><tr><td>Editor</td><td>Tiptap (rich text)</td></tr><tr><td>Storage</td><td>Cloudflare R2</td></tr><tr><td>Payments</td><td>Stripe</td></tr><tr><td>Integrations</td><td>Figma, Slack, Custom Webhooks</td></tr></tbody></table>
+<h2 id="sidebar-navigation">Sidebar Navigation</h2>
+<p>The sidebar is grouped by intent. All authenticated dashboard users see the same <strong>16</strong> items:</p>
+<table><thead><tr><th>Group</th><th>#</th><th>Item</th><th>Route</th></tr></thead><tbody><tr><td><strong>Work</strong></td><td>1</td><td>Dashboard</td><td><code>/dashboard</code></td></tr><tr><td></td><td>2</td><td>Projects</td><td><code>/projects</code></td></tr><tr><td></td><td>3</td><td>Brands</td><td><code>/brands</code></td></tr><tr><td></td><td>4</td><td>Calendar</td><td><code>/calendar</code></td></tr><tr><td></td><td>5</td><td>Queue</td><td><code>/queue</code></td></tr><tr><td></td><td>6</td><td>Meetings</td><td><code>/meetings</code></td></tr><tr><td></td><td>7</td><td>Messages</td><td><code>/messages</code></td></tr><tr><td></td><td>8</td><td>Timeline</td><td><code>/timeline</code></td></tr><tr><td><strong>Intelligence</strong></td><td>9</td><td>Analytics</td><td><code>/analytics</code></td></tr><tr><td></td><td>10</td><td>AI Agents</td><td><code>/ai</code></td></tr><tr><td></td><td>11</td><td>Knowledge Base</td><td><code>/knowledge-base</code></td></tr><tr><td><strong>Operations</strong></td><td>12</td><td>Task Library</td><td><code>/task-library</code></td></tr><tr><td></td><td>13</td><td>Team</td><td><code>/team</code></td></tr><tr><td></td><td>14</td><td>Invoices</td><td><code>/invoices</code></td></tr><tr><td></td><td>15</td><td>Billing</td><td><code>/billing</code></td></tr><tr><td></td><td>16</td><td>Settings</td><td><code>/settings</code></td></tr></tbody></table>
+<ul><li><strong>Work</strong> is the day-to-day delivery surface. <strong>Intelligence</strong> is where you look at what happened and ask questions of your own material. <strong>Operations</strong> is the running of the agency itself.</li><li><strong>Projects</strong> and <strong>Messages</strong> carry unread badges.</li><li>Super admins see an extra <strong>Platform</strong> group.</li><li><strong>Sidebar header:</strong> the Agency Beats logo, linking to <code>/dashboard</code></li><li><strong>Sidebar footer:</strong> the <strong>Walkthrough</strong> launcher, then a user dropdown with <strong>Settings</strong> and <strong>Sign out</strong></li></ul>
+<h3 id="command-palette">Command Palette</h3>
+<p><strong>Cmd+K</strong> on a Mac, <strong>Ctrl+K</strong> elsewhere, from anywhere in the app. This is the only global keyboard shortcut.</p>
+<p>It searches your brands and projects by name and jumps straight to them, and also offers direct entries for <strong>Projects, Brands, Calendar, Timeline, Team, Settings</strong>, plus <strong>Run the walkthrough</strong> under a Help heading. It is usually faster than the sidebar once you have more than a handful of brands.</p>
+<hr>
+<h2 id="application-summary">Application Summary</h2>
+<h3 id="by-the-numbers">By the Numbers</h3>
+<table><thead><tr><th>Metric</th><th>Count</th></tr></thead><tbody><tr><td>Dashboard pages</td><td>24</td></tr><tr><td>Marketing pages</td><td>10</td></tr><tr><td>Auth pages</td><td>5</td></tr><tr><td>Super admin pages</td><td>5</td></tr><tr><td>Portal pages</td><td>2</td></tr><tr><td>Guest / public pages</td><td>2</td></tr><tr><td><strong>Total pages</strong></td><td><strong>48</strong></td></tr><tr><td>API routes</td><td>62</td></tr><tr><td>Sidebar items</td><td>16</td></tr><tr><td>Walkthrough sections</td><td>17</td></tr><tr><td>Settings panels</td><td>13</td></tr><tr><td>AI tools</td><td>7</td></tr><tr><td>Notification channels</td><td>5</td></tr><tr><td>Notification event types</td><td>14 (7 configurable)</td></tr><tr><td>User roles</td><td>6</td></tr><tr><td>Task statuses</td><td>11</td></tr><tr><td>Kanban columns</td><td>6</td></tr><tr><td>Project types</td><td>3</td></tr><tr><td>Web build phases</td><td>6</td></tr><tr><td>Service types</td><td>10</td></tr></tbody></table>
+<h3 id="tech-stack">Tech Stack</h3>
+<table><thead><tr><th>Layer</th><th>Technology</th></tr></thead><tbody><tr><td>Frontend</td><td>Next.js 15, React 19, TypeScript, TailwindCSS, Shadcn UI</td></tr><tr><td>API</td><td>tRPC (type-safe)</td></tr><tr><td>Database</td><td>Supabase (PostgreSQL + RLS + Realtime)</td></tr><tr><td>Auth</td><td>Supabase Auth (email/password + Google OAuth)</td></tr><tr><td>Video</td><td>LiveKit</td></tr><tr><td>AI</td><td>Anthropic Claude via the Vercel AI SDK</td></tr><tr><td>Embeddings</td><td>OpenAI</td></tr><tr><td>Email</td><td>Resend</td></tr><tr><td>Push</td><td>Web Push (VAPID)</td></tr><tr><td>Charts</td><td>Recharts</td></tr><tr><td>Timeline</td><td>Hand-built, no Gantt library</td></tr><tr><td>Drag and drop</td><td>dnd-kit</td></tr><tr><td>Editor</td><td>Tiptap (rich text)</td></tr><tr><td>Storage</td><td>Cloudflare R2</td></tr><tr><td>PDF</td><td>PDFKit (invoice rendering)</td></tr><tr><td>Payments</td><td>Stripe</td></tr><tr><td>Scheduled jobs</td><td>GitHub Actions</td></tr><tr><td>Integrations</td><td>Figma, Slack, Gmail, Outlook, Google Calendar, Meta, X, LinkedIn, custom webhooks</td></tr></tbody></table>
 </body>
 </html>
