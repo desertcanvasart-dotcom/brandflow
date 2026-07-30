@@ -20,9 +20,9 @@ const MAX_BATCH = 200
  * (schedule_id, period_start) means a schedule can never be billed twice
  * for the same period, whatever the cadence of this endpoint.
  *
- * NOTE: nothing in this deployment currently calls any /api/cron/*
- * endpoint — there is no Railway cron and no GitHub Actions schedule.
- * Until one exists, use the "Generate due invoices" action in the app.
+ * Driven daily by .github/workflows/cron.yml. Schedules with auto-send
+ * on are emailed to the client as part of generation; `undelivered` in
+ * the response counts the ones that were issued but did not reach anyone.
  */
 export async function GET(req: NextRequest) {
   const authHeader = req.headers.get('authorization')
@@ -54,6 +54,7 @@ export async function GET(req: NextRequest) {
       due: schedules.length,
       generated: result.generated.length,
       skipped: result.skipped.length,
+      undelivered: result.generated.filter((g) => g.deliveryError).length,
       details: result,
     })
   } catch (err) {

@@ -3,7 +3,7 @@ import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, orgProcedure, managerProcedure, authedProcedure } from '../init'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { logActivity } from '@/lib/activity/log'
-import { deliverInvoice } from '@/lib/invoices/deliver'
+import { deliverInvoiceById } from '@/lib/invoices/deliver'
 import type { Database } from '@/types/database'
 
 type InvoiceRow = Database['public']['Tables']['invoices']['Row']
@@ -266,53 +266,9 @@ export const invoiceRouter = createTRPCRouter({
 
       // Render, store and email. Sending is best-effort: the invoice is
       // already 'sent', and a bounced email must not roll that back.
-      let delivery: Awaited<ReturnType<typeof deliverInvoice>> | null = null
+      let delivery: Awaited<ReturnType<typeof deliverInvoiceById>> = null
       try {
-        const [{ data: org }, { data: contact }] = await Promise.all([
-          ctx.supabase.from('organizations').select('name').eq('id', ctx.orgId).single<{ name: string }>(),
-          ctx.supabase
-            .from('brand_contacts')
-            .select('email')
-            .eq('brand_id', existing.brand_id)
-            .not('email', 'is', null)
-            .order('is_primary', { ascending: false })
-            .limit(1)
-            .maybeSingle<{ email: string | null }>(),
-        ])
-
-        delivery = await deliverInvoice(
-          existing.id,
-          {
-            reference: existing.reference,
-            status: 'sent',
-            currency: existing.currency,
-            issueDate: existing.issue_date,
-            dueDate: existing.due_date,
-            periodStart: existing.period_start,
-            periodEnd: existing.period_end,
-            subtotal: existing.subtotal,
-            taxRate: existing.tax_rate,
-            taxAmount: existing.tax_amount,
-            total: existing.total,
-            notes: existing.notes,
-            agencyName: org?.name ?? 'Your agency',
-            clientName: existing.brands?.name ?? 'Client',
-            lineItems: [...(existing.invoice_line_items ?? [])]
-              .sort((a, b) => a.sort_order - b.sort_order)
-              .map((l) => ({
-                description: l.description,
-                quantity: Number(l.quantity),
-                unitPrice: l.unit_price,
-                amount: l.amount,
-              })),
-          },
-          contact?.email ?? null,
-        )
-
-        await ctx.supabase
-          .from('invoices')
-          .update({ pdf_url: delivery.pdfUrl })
-          .eq('id', input.id)
+        delivery = await deliverInvoiceById(existing.id)
       } catch (err) {
         console.error('[invoice.send] delivery failed:', err)
       }

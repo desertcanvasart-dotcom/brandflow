@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { deliverInvoiceById } from '@/lib/invoices/deliver'
 import type { Database } from '@/types/database'
 
 type ScheduleRow = Database['public']['Tables']['invoice_schedules']['Row']
@@ -43,7 +44,17 @@ export function periodFor(issueDate: string, cadence: Cadence, anchorDay: number
 }
 
 export interface GenerationResult {
-  generated: { scheduleId: string; invoiceId: string; reference: string }[]
+  generated: {
+    scheduleId: string
+    invoiceId: string
+    reference: string
+    /**
+     * Present only for auto-send schedules. null means the client was
+     * emailed; a string is why they were not, so a silent non-delivery
+     * cannot look like a successful billing run.
+     */
+    deliveryError?: string | null
+  }[]
   skipped: { scheduleId: string; reason: string }[]
 }
 
@@ -171,10 +182,36 @@ export async function generateDueInvoices(
       })
       .eq('id', schedule.id)
 
+    // An auto-send schedule promises the client actually receives the
+    // invoice. Inserting it as 'sent' is only half of that: without this
+    // the PDF is never rendered and no email goes out, while the agency
+    // sees a sent invoice. Delivery failure is recorded, not thrown —
+    // the invoice exists and the schedule has moved on, so retrying the
+    // whole generation would double-bill.
+    let deliveryError: string | null | undefined
+    if (schedule.auto_send) {
+      try {
+        const delivery = await deliverInvoiceById(invoice.id)
+        deliveryError = delivery
+          ? delivery.emailError
+          : 'Invoice could not be loaded for delivery'
+      } catch (err) {
+        deliveryError =
+          err instanceof Error ? err.message : 'Failed to deliver invoice'
+      }
+      if (deliveryError) {
+        console.error(
+          `[recurring-invoices] ${invoice.reference} was not delivered:`,
+          deliveryError,
+        )
+      }
+    }
+
     result.generated.push({
       scheduleId: schedule.id,
       invoiceId: invoice.id,
       reference: invoice.reference,
+      ...(schedule.auto_send ? { deliveryError: deliveryError ?? null } : {}),
     })
 
     // A schedule can be behind by more than one period if nothing ran for
