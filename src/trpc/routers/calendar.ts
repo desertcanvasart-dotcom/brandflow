@@ -3,6 +3,7 @@ import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, orgProcedure, managerProcedure } from '../init'
 import { generateICSFile } from '@/lib/calendar/ics'
 import { sendEmail } from '@/lib/email/send'
+import { fromAddressForOrg } from '@/lib/email/from-address'
 import { meetingInviteEmail } from '@/lib/email/templates'
 import type { Database } from '@/types/database'
 
@@ -264,11 +265,16 @@ export const calendarRouter = createTRPCRouter({
         description: input.description,
       })
 
+      // Resolved once, not per attendee — every invite in this batch comes
+      // from the same organisation.
+      const from = await fromAddressForOrg(ctx.orgId)
+
       // Send to each attendee
       const results = await Promise.allSettled(
         input.attendeeEmails.map((email) =>
           sendEmail({
             to: email,
+            from,
             subject,
             html,
             attachments: [

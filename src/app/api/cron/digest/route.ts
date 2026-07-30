@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { compileDigest, buildDigestEmailHtml } from '@/lib/notifications/digest'
 import { sendEmail } from '@/lib/email/send'
+import { createFromAddressResolver } from '@/lib/email/from-address'
 
 export async function GET(req: NextRequest) {
   // Verify cron secret
@@ -37,6 +38,10 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    // One cache for the whole run: this loop sends per user, but the sending
+    // domain is per organisation and cannot change mid-run.
+    const resolveFrom = createFromAddressResolver()
+
     let sent = 0
 
     for (const { userId, orgId, frequency } of userOrgs.values()) {
@@ -66,7 +71,7 @@ export async function GET(req: NextRequest) {
           frequency as 'daily' | 'weekly'
         )
 
-        await sendEmail({ to: email, subject, html })
+        await sendEmail({ to: email, from: await resolveFrom(orgId), subject, html })
         sent++
       } catch (error) {
         console.error('[digest] Failed for user:', userId, error)

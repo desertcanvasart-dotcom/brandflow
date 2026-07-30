@@ -43,8 +43,11 @@ export async function dispatchToChannels(params: DeliveryParams): Promise<void> 
           const email = data?.user?.email
           if (!email) return
 
+          const { fromAddressForOrg } = await import('@/lib/email/from-address')
+
           await sendEmail({
             to: email,
+            from: await fromAddressForOrg(notification.organization_id),
             subject: params.emailSubject ?? notification.title,
             html: params.emailHtml!,
           })

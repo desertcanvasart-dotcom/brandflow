@@ -3,6 +3,7 @@ import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, orgProcedure, adminProcedure, authedProcedure, publicProcedure } from '../init'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { sendEmail } from '@/lib/email/send'
+import { fromAddressForOrg } from '@/lib/email/from-address'
 import { invitationEmail } from '@/lib/email/templates'
 import { canAddSeat } from '@/lib/stripe/helpers'
 import { logActivity } from '@/lib/activity/log'
@@ -156,7 +157,12 @@ export const memberRouter = createTRPCRouter({
       // A failed send must not roll the invitation back — the token is valid
       // and can be resent. But the admin has to be told, or an invite that
       // never arrived looks identical to one that did.
-      const delivery = await sendEmail({ to: input.email, subject, html })
+      const delivery = await sendEmail({
+        to: input.email,
+        from: await fromAddressForOrg(ctx.orgId),
+        subject,
+        html,
+      })
 
       // Audit log
       await logActivity({

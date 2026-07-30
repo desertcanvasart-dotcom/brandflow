@@ -5,6 +5,7 @@ import { MEETING_SUMMARIZER_PROMPT } from '@/lib/ai/prompts'
 import { triggerEmbedding } from '@/lib/ai/embedding-triggers'
 import { createNotifications } from '@/lib/notifications/create'
 import { sendEmail } from '@/lib/email/send'
+import { fromAddressForOrg } from '@/lib/email/from-address'
 import { meetingSummaryEmail } from '@/lib/email/templates'
 import type { Database } from '@/types/database'
 
@@ -226,10 +227,16 @@ export async function triggerPostMeetingAutomation(
 
       // Send emails to all participants
       const allRecipients = [...userEmails, ...guestEmails]
+
+      // Resolved once — every recipient of this summary belongs to the same
+      // meeting, and so to the same organisation.
+      const from = await fromAddressForOrg(orgId)
+
       await Promise.allSettled(
         allRecipients.map((recipient) =>
           sendEmail({
             to: recipient.email,
+            from,
             subject: emailContent.subject,
             html: emailContent.html,
           })

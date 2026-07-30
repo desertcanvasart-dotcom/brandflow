@@ -1872,13 +1872,13 @@ export type Database = {
           created_by: string
           currency: string
           due_date: string | null
+          emailed_at: string | null
+          emailed_to: string | null
           id: string
           issue_date: string
           notes: string | null
           number: number
           organization_id: string
-          emailed_at: string | null
-          emailed_to: string | null
           paid_at: string | null
           pdf_url: string | null
           period_end: string | null
@@ -1900,13 +1900,13 @@ export type Database = {
           created_by: string
           currency?: string
           due_date?: string | null
+          emailed_at?: string | null
+          emailed_to?: string | null
           id?: string
           issue_date?: string
           notes?: string | null
           number: number
           organization_id: string
-          emailed_at?: string | null
-          emailed_to?: string | null
           paid_at?: string | null
           pdf_url?: string | null
           period_end?: string | null
@@ -1928,13 +1928,13 @@ export type Database = {
           created_by?: string
           currency?: string
           due_date?: string | null
+          emailed_at?: string | null
+          emailed_to?: string | null
           id?: string
           issue_date?: string
           notes?: string | null
           number?: number
           organization_id?: string
-          emailed_at?: string | null
-          emailed_to?: string | null
           paid_at?: string | null
           pdf_url?: string | null
           period_end?: string | null
@@ -2883,6 +2883,59 @@ export type Database = {
           },
           {
             foreignKeyName: "organization_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_sending_domains: {
+        Row: {
+          created_at: string
+          dns_records: Json
+          domain: string
+          from_display_name: string | null
+          from_local_part: string
+          id: string
+          last_checked_at: string | null
+          organization_id: string
+          resend_domain_id: string
+          status: string
+          updated_at: string
+          verified_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          dns_records?: Json
+          domain: string
+          from_display_name?: string | null
+          from_local_part?: string
+          id?: string
+          last_checked_at?: string | null
+          organization_id: string
+          resend_domain_id: string
+          status?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          dns_records?: Json
+          domain?: string
+          from_display_name?: string | null
+          from_local_part?: string
+          id?: string
+          last_checked_at?: string | null
+          organization_id?: string
+          resend_domain_id?: string
+          status?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_sending_domains_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"

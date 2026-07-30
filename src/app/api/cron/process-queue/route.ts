@@ -4,6 +4,7 @@ import { sendPushNotification } from '@/lib/notifications/push'
 import { sendSlackNotification } from '@/lib/notifications/slack'
 import { sendWebhookNotification } from '@/lib/notifications/webhook'
 import { sendEmail } from '@/lib/email/send'
+import { createFromAddressResolver } from '@/lib/email/from-address'
 import { trackEvent } from '@/lib/notifications/analytics'
 import type { NotificationType } from '@/types/enums'
 import type { Database } from '@/types/database'
@@ -30,6 +31,10 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ processed: 0 })
     }
 
+    // One cache for the whole batch: up to 100 queued items, typically across
+    // far fewer organisations than that.
+    const resolveFrom = createFromAddressResolver()
+
     let processed = 0
 
     for (const item of queueItems) {
@@ -45,6 +50,7 @@ export async function GET(req: NextRequest) {
               if (email) {
                 await sendEmail({
                   to: email,
+                  from: await resolveFrom(notification.organization_id),
                   subject: notification.title,
                   html: `<p>${notification.body ?? notification.title}</p>`,
                 })
