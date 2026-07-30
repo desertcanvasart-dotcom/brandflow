@@ -183,6 +183,12 @@ export function SendingDomainSettings() {
               <>
                 Mail sends from <strong>{config.fromAddress}</strong>.
               </>
+            ) : isFailed ? (
+              <>
+                Verification did not pass. The records marked below are the ones still missing or
+                wrong at your DNS provider — correct those and check again. Meanwhile mail keeps
+                sending from Agency Beats, so nothing is interrupted.
+              </>
             ) : (
               <>
                 Add the records below to your DNS, then check. Until this domain verifies, mail
@@ -198,6 +204,10 @@ export function SendingDomainSettings() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    {/* Status leads: the table scrolls sideways in a narrow
+                        card, and "which record is wrong" is the one thing that
+                        must never be the part scrolled out of view. */}
+                    <TableHead>Status</TableHead>
                     <TableHead>Type</TableHead>
                     <TableHead>Name</TableHead>
                     <TableHead>Value</TableHead>
@@ -207,6 +217,22 @@ export function SendingDomainSettings() {
                 <TableBody>
                   {records.map((r, i) => (
                     <TableRow key={`${r.name}-${i}`}>
+                      <TableCell>
+                        {/* Per-record status is the only thing that tells a
+                            tenant which record to go and fix. */}
+                        <Badge
+                          variant={
+                            r.status === 'verified'
+                              ? 'default'
+                              : r.status === 'failed'
+                                ? 'destructive'
+                                : 'secondary'
+                          }
+                          className="whitespace-nowrap text-[10px]"
+                        >
+                          {r.status ?? 'pending'}
+                        </Badge>
+                      </TableCell>
                       <TableCell className="whitespace-nowrap font-mono text-xs">
                         {r.type}
                         {r.priority !== undefined && (
@@ -279,17 +305,23 @@ export function SendingDomainSettings() {
                 })
               }}
             >
-              <div className="grid gap-4 sm:grid-cols-2">
+              {/* Deliberately single column. Two columns keys off viewport
+                  width, but the constraint here is the card's width — and a
+                  long domain beside the input leaves it unusably narrow. */}
+              <div className="grid gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="local-part">Mailbox</Label>
                   <div className="flex items-center gap-1">
+                    {/* min-w-0 so the input can shrink rather than being
+                        squeezed to nothing by the nowrap domain beside it. */}
                     <Input
                       id="local-part"
+                      className="min-w-0 flex-1"
                       value={localPart || config.from_local_part}
                       onChange={(e) => setLocalPart(e.target.value)}
                       placeholder="noreply"
                     />
-                    <span className="whitespace-nowrap text-sm text-muted-foreground">
+                    <span className="truncate text-sm text-muted-foreground">
                       @{config.domain}
                     </span>
                   </div>
