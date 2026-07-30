@@ -1,6 +1,5 @@
 import { z } from 'zod/v4'
-import { resend } from '@/lib/email/client'
-import { FROM_EMAIL } from '@/lib/email/send'
+import { sendEmail } from '@/lib/email/send'
 
 const CONTACT_INBOX = 'hello@agencybeats.com'
 
@@ -23,17 +22,16 @@ export async function POST(req: Request) {
 
   const email = parsed.data.email
 
-  try {
-    await resend.emails.send({
-      from: FROM_EMAIL,
-      to: CONTACT_INBOX,
-      replyTo: email,
-      subject: 'Newsletter signup',
-      // Email is echoed in a text-only body, so no HTML escaping is needed —
-      // zod has already constrained it to a valid address.
-      text: `New newsletter signup: ${email}`,
-    })
-  } catch {
+  const { delivered } = await sendEmail({
+    to: CONTACT_INBOX,
+    replyTo: email,
+    subject: 'Newsletter signup',
+    // Email is echoed in a text-only body, so no HTML escaping is needed —
+    // zod has already constrained it to a valid address.
+    text: `New newsletter signup: ${email}`,
+  })
+
+  if (!delivered) {
     return Response.json(
       { error: 'Could not sign you up right now. Please try again later.' },
       { status: 502 }

@@ -1,9 +1,8 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { resend } from '@/lib/email/client'
 import { putObject } from '@/lib/r2/put'
 import { renderInvoicePdf, type InvoicePdfData } from './pdf'
 import { formatMoney } from '@/lib/money'
-import { FROM_EMAIL } from '@/lib/email/send'
+import { sendEmail } from '@/lib/email/send'
 import type { Database } from '@/types/database'
 
 type InvoiceRow = Database['public']['Tables']['invoices']['Row']
@@ -70,23 +69,17 @@ export async function deliverInvoice(
 
   const portalUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://agencybeats.com'}/portal`
 
-  try {
-    const { error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: recipient,
-      subject: `Invoice ${data.reference} from ${data.agencyName}`,
-      html: emailHtml(data, portalUrl),
-      attachments: [{ filename: `${data.reference}.pdf`, content: pdf }],
-    })
-    if (error) {
-      return { pdfUrl, emailedTo: null, emailError: error.message }
-    }
-  } catch (err) {
-    return {
-      pdfUrl,
-      emailedTo: null,
-      emailError: err instanceof Error ? err.message : 'Failed to send email',
-    }
+  const { delivered, error } = await sendEmail({
+    to: recipient,
+    subject: `Invoice ${data.reference} from ${data.agencyName}`,
+    html: emailHtml(data, portalUrl),
+    attachments: [{ filename: `${data.reference}.pdf`, content: pdf }],
+  })
+
+  if (!delivered) {
+    // The PDF is already stored, so hand it back regardless — the invoice
+    // exists even when the email announcing it did not go out.
+    return { pdfUrl, emailedTo: null, emailError: error }
   }
 
   await supabaseAdmin
