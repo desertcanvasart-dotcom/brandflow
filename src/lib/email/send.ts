@@ -31,6 +31,16 @@ type EmailBody = RequireAtLeastOne<{ html: string; text: string }>
 export type SendEmailParams = {
   to: string
   subject: string
+  /**
+   * Overrides {@link FROM_EMAIL} for tenant-branded mail.
+   *
+   * Must be an address on a domain verified in Resend, or the send is
+   * rejected — resolve it from the org rather than constructing it inline,
+   * so an unverified domain can never reach this. Omit for platform mail:
+   * password reset and the marketing forms deliberately stay on the platform
+   * address. See docs/SPEC-tenant-sending-domains.md.
+   */
+  from?: string
   /** Where a human reply should go, when that is not the sending address. */
   replyTo?: string
   attachments?: Array<{ filename: string; content: Buffer | string }>
@@ -53,7 +63,7 @@ export type SendEmailParams = {
 export async function sendEmail(params: SendEmailParams): Promise<SendResult> {
   try {
     const { error } = await resend.emails.send({
-      from: FROM_EMAIL,
+      from: params.from ?? FROM_EMAIL,
       to: params.to,
       subject: params.subject,
       replyTo: params.replyTo,
