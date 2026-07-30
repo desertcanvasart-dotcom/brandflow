@@ -20,6 +20,7 @@ import { AutoAssignmentRules } from '@/components/settings/auto-assignment-rules
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings'
 import { AuditLogSettings } from '@/components/settings/audit-log-settings'
 import { EmailConnectionSettings } from '@/components/settings/email-connection-settings'
+import { SendingDomainSettings } from '@/components/settings/sending-domain-settings'
 import { CalendarSettings } from '@/components/settings/calendar-settings'
 import { SocialMediaSettings } from '@/components/settings/social-media-settings'
 
@@ -30,6 +31,7 @@ const SECTION_TITLES: Record<SettingsSection, string> = {
   notifications: 'Notification Preferences',
   'quiet-hours': 'Quiet Hours',
   email: 'Email Connections',
+  'sending-domain': 'Sending Domain',
   calendar: 'Calendar',
   apps: 'Apps & Integrations',
   'social-media': 'Social Media',
@@ -92,6 +94,7 @@ function SettingsContent() {
           )}
           {activeSection === 'quiet-hours' && <QuietHours />}
           {activeSection === 'email' && <EmailConnectionSettings />}
+          {activeSection === 'sending-domain' && isAdmin && <SendingDomainSettings />}
           {activeSection === 'calendar' && <CalendarSettings />}
           {activeSection === 'apps' && isAdmin && <AppsIntegrations />}
           {activeSection === 'social-media' && isAdmin && <SocialMediaSettings />}
