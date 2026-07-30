@@ -10,6 +10,11 @@ confirm it took. Work top to bottom; later steps depend on earlier ones.
 > The sibling document [GETTING-STARTED-FIRST-CLIENT.md](GETTING-STARTED-FIRST-CLIENT.md) covers the
 > social-media and content-operations path. If you do both, read that one too — brand setup is shared
 > and is not repeated here in full.
+>
+> The app also carries its own walkthrough — **Walkthrough** at the bottom of the sidebar, or
+> `Run the walkthrough` in the command palette (Cmd/Ctrl+K). It follows you from page to page and
+> explains whatever you are looking at, which is the quickest way to get oriented before working
+> through the steps below.
 
 ---
 
@@ -40,7 +45,7 @@ A website build uses a different spine than content work. Five objects:
 | **Project** | One website build. Type **Web Build** is what turns on phases and deliverables. | `/projects` |
 | **Phase** | A stage of the build. Created automatically from your workflow template when the project is created. | Project → **Phases** |
 | **Task** | A checklist item inside a phase. Some are **gates** — the approvals that release the next stage. | Project → Phases / Tasks |
-| **Deliverable** | The artifact attached to a task: a wireframe, mockup, prototype, code, document, or asset. Versioned. | Task detail → **Deliverable** tab |
+| **Deliverable** | The artifact attached to a task: a wireframe, mockup, prototype, code, document, or asset. Versioned. | Task detail → **Files** tab |
 
 The chain: **Brand → Project → Phase → Task (some are gates) → Deliverable → client approval.**
 
@@ -69,9 +74,10 @@ different results:
 
 | | System default (what you get out of the box) | Studio template (org-owned) |
 | --- | --- | --- |
+| Template name | `Web Build Default` | `Website Studio Workflow` |
 | Phases | Discovery → Wireframe → Design → Development → Testing → Launch | Onboarding → Dig → Design → Build → Launch → Optimize |
-| Tasks seeded | **None** — six empty phases | **Full checklist per phase**, auto-created |
-| Gates | None | Explicit `GATE —` tasks at each phase boundary |
+| Tasks seeded | **None** — six empty phases | **33 tasks** across the six phases, auto-created |
+| Gates | None | Five `GATE —` tasks, each last in its phase |
 
 The studio template is installed by running the org-scoped migration against your organization:
 
@@ -83,9 +89,12 @@ It resolves your organization by slug and **aborts if the slug is missing or unk
 never silently fall back to the shared default, and it never modifies the shared default, so other
 tenants on the same deployment are unaffected.
 
-Once installed, creating a Web Build project seeds roughly thirty checklist tasks across the six
-phases automatically, including the gate tasks. Without it you get six empty phases and you are
-writing your own methodology from scratch every time.
+Once installed, creating a Web Build project seeds all thirty-three checklist tasks automatically —
+a database trigger fires as each phase row is created and fills it from your org's templates. Without
+it you get six empty phases and you are writing your own methodology from scratch every time.
+
+The same applies to **Full Service** projects: they get their phases from the `web_build` template
+too, so the studio checklist follows them as well.
 
 > Decide this **before** creating real projects. Projects created under the system default keep the
 > phases they were born with — installing the template later does not retrofit them.
@@ -101,7 +110,7 @@ erroring.
 | Semantic search + knowledge base recall | `OPENAI_API_KEY` (embeddings) | Documents upload but never become searchable |
 | **Figma import** | `FIGMA_CLIENT_ID` / `FIGMA_CLIENT_SECRET` | Connect button fails at OAuth |
 | **File and image uploads** | `R2_*` credentials, **plus the bucket's CORS allowing your app origin**, plus a genuinely public `R2_PUBLIC_URL` | Uploads fail outright, or succeed and render as broken images |
-| Kickoff call recording | `LIVEKIT_*`, `DEEPGRAM_API_KEY` | Meetings work, but no transcript is captured — you can still paste one in by hand |
+| Video meeting rooms | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Join Meeting cannot get a token |
 | Invoice email | `RESEND_API_KEY` and `EMAIL_FROM` on a Resend-verified domain | Emails rejected; the invoice still saves and appears in the portal |
 | Notification delivery, digests, reminders, recurring invoices | `CRON_SECRET` in Railway **and** the same value as a `CRON_SECRET` GitHub repository secret | Scheduled runs fail — visibly, in the repo's Actions tab |
 | Email in the project Emails tab | `GOOGLE_CLIENT_ID`/`SECRET` or `MICROSOFT_CLIENT_ID`/`SECRET`, plus `EMAIL_ENCRYPTION_KEY` | No mailbox can be connected |
@@ -116,11 +125,20 @@ serve images to a browser.
 Scheduled *publishing* and the social OAuth apps matter far less here than on the content side — you
 are not posting to platforms. If you do no social work at all, you can ignore them.
 
+**Note that nothing records or transcribes your kickoff call.** The Onboarding checklist's "Hold
+kickoff call (record in app)" means: hold the call in the project Room, then paste or upload the
+transcript your own tool produced onto the meeting's **Transcript** tab (`.txt`, `.vtt`, `.srt`,
+`.md`). Only then can Intake & Briefs read it.
+
 ### 2c. Connect Figma
 
-**Settings → Apps & Integrations → Connect Figma** (admin only). This is what lets you pull a frame
+**Settings → Apps → Connect Figma** (admin only; the panel's own heading reads *Apps &
+Integrations*, the sidebar entry reads *Apps*). This is what lets you pull a page from a Figma file
 straight into a task as a deliverable, with a live embed and a thumbnail, instead of exporting PNGs
 by hand. Do it once for the organization.
+
+**Then add your Figma team IDs** in the same panel. Connecting alone is not enough — the file browser
+has nothing to list until at least one team ID is saved.
 
 ---
 
@@ -160,12 +178,17 @@ Creating it does more than make a row. In one shot the app also:
 - **Creates a project chat channel**, so build discussion has a home and decisions marked in chat
   surface on the project Overview.
 
-Set **start and end dates** — the Timeline view draws from them — and leave status **Active**.
+Set **start and end dates** — the Timeline view draws from them. Projects are created **Active**;
+leave them that way, because Timeline only draws active projects.
 
-**Choosing the type.** Web Build gives you phases and the task **Deliverable** tab. If this client
-also wants ongoing social or blog content, use **Full Service** instead: it gives phases *and* the
-kanban board, content items, and the publishing queue. You cannot add the content side later without
-changing the project type, so decide now.
+**Choosing the type.** Web Build gives you phases and the task **Files** tab. If this client also
+wants ongoing social or blog content, use **Full Service** instead: it gives phases *and* the kanban
+board, content items, and the publishing queue.
+
+> **The type cannot be changed after creation.** The Settings dialog covers name, description,
+> status, dates and deletion — there is no type field, and no API to change it. Adding the content
+> side later means a second project, or recreating this one. **If there is any chance of ongoing
+> content work, create it as Full Service.**
 
 **Verify:** the project detail page shows a **Phases** tab. Open it — you should see your six phases,
 each with its checklist underneath. If the phases are empty, you are on the system default template;
@@ -191,15 +214,20 @@ Two things to do to every seeded task:
 
 ### The gate tasks
 
-Tasks whose title starts with `GATE —` are the approval boundaries, and they are seeded at a higher
-priority so they sort to the top. They are the commercial spine of the process:
+Tasks whose title starts with `GATE —` are the approval boundaries. Each sits **last in its phase**,
+which is the point: the gate is what closes the stage. They are the commercial spine of the process:
 
 | Phase | Gate | What it protects |
 | --- | --- | --- |
 | Onboarding | Questionnaire + assets received, kickoff held | Nothing starts on a client stall |
-| Dig | Written approval of the Dig Brief | **Approved sitemap freezes scope** — new pages become change orders |
+| Dig | Written approval of the Dig Brief in portal | **Approved sitemap freezes scope** — new pages become change orders |
 | Design | Written approval of all page designs | Later design changes become change orders |
 | Build | Written launch approval + final invoice paid | No launch before payment clears |
+| Optimize | Archive project | The engagement is closed out deliberately, not by drift |
+
+**Launch has no gate** — by the time you are there the Build gate has already cleared payment and
+approval, so nothing is being held back. Its three tasks are the pre-launch checklist, go-live and
+the "we're live" email.
 
 Treat a gate as done only when the client's written approval exists — which, in this system, means
 they approved it in the portal (Step 5).
@@ -211,7 +239,7 @@ Each phase's status badge is a menu: click it and pick **Not started**, **In pro
 the permission on the underlying procedure.
 
 Phase status is deliberately manual and does not follow task completion. The progress bar under each
-phase fills automatically as its tasks are marked done or approved; the *status* is your declaration
+phase fills automatically as its tasks reach **Done** or **Approved**; the *status* is your declaration
 that the stage is genuinely finished — normally when its gate task has the client's written approval.
 Marking a phase completed does not start the next one; advance that one yourself when work actually
 begins.
@@ -226,8 +254,8 @@ their language ("Homepage design approved") rather than yours ("Design gate clos
 
 ## Step 4 — Deliverables: designs, files, and Figma
 
-**Where:** open a task → **Deliverable** tab. (This tab appears only on Web Build and Full Service
-projects.)
+**Where:** open a task → the **Files** tab. (Deliverables are what it holds; the tab is labelled
+*Files*, and it appears only on Web Build and Full Service projects.)
 
 A deliverable is the artifact the task produces. Types: wireframe, mockup, prototype, code, document,
 asset, other. Each has a status — draft, in review, approved, rejected, final — and every upload
@@ -236,15 +264,16 @@ creates a **new version**, with a change note, so you can show what moved betwee
 Two ways to attach one:
 
 - **Upload a file** — the exported design, a PDF, a spec document, a zip.
-- **Import from Figma** — browse your Figma teams, projects, and files in-app, and pull a file or a
-  specific frame straight in. You get a live embed and a thumbnail that can be refreshed, so the task
-  always shows the current state of the frame rather than a stale export.
+- **Import from Figma** — browse your Figma teams → projects → files → pages in-app, and pull in
+  either the whole file or one page. You get a live embed and a thumbnail with a **Refresh** button,
+  so the task shows the current state of the design rather than a stale export. This option only
+  appears once Figma is connected ([2c](#2c-connect-figma)).
 
 For a design-led studio the Figma path is the point: the design lives where you designed it, and the
 task points at it rather than duplicating it.
 
-**Verify:** the Deliverable tab shows the embed or file, with a version number, and the version
-history lists your change notes. If an upload fails, check the storage prerequisites in
+**Verify:** the Files tab shows the embed or file, with a version number, and the version list shows
+your change notes. If an upload fails, check the storage prerequisites in
 [2b](#2b-platform-capabilities) before anything else — bucket CORS is the usual culprit.
 
 ---
@@ -257,11 +286,13 @@ The portal is where the gates actually get satisfied. Your client signs in, sees
 and approves or requests changes — and those actions move your tasks.
 
 **Grant access:** the client must already have an account. `Grant Access` looks up an existing user
-by email and fails with "No user found with that email" otherwise. There is no client invitation
-flow. So: they sign up at `/signup`, then you grant that email under Brand → Client Access.
+by email and fails with **"No user found with that email. They must sign up first."** otherwise.
+There is no client invitation flow. So: they sign up at `/signup`, then you grant that email under
+Brand → Client Access. Granting is manager-and-above.
 
 **How a review reaches them:** move the task to **Client Review**. Anything in that status, on a
-project belonging to their brand, appears in their portal queue with Approve and Request Changes.
+project belonging to their brand, appears under **Content Review** on their brand's portal page with
+Approve and Request Changes.
 
 - **Approve** → the task moves to **Approved**, with their comment attached.
 - **Request Changes** → the task moves back to **In Progress**, with their note attached. That is
@@ -273,13 +304,18 @@ shows its name, type and version with a View button. So attaching the deliverabl
 puts it in front of the client — you no longer need to paste the link into the description.
 
 Clients can also **pin feedback directly onto a design**. Where a deliverable has something to look
-at — a Figma thumbnail or an image — a **Comment** button opens the design and lets them drop a pin
-exactly where they want a change. You see those pins on the same canvas in the task's Deliverable
-tab, and resolve them as you work through the round. That is the "portal annotations, consolidated"
-revision round the Design checklist asks for.
+at — a Figma thumbnail or an uploaded *image* — a **Comment** button opens the design and lets them
+drop a pin exactly where they want a change. You see those pins on the same canvas in the task's
+Files tab, and resolve them as you work through the round (clients cannot resolve their own). That is
+the "portal annotations, consolidated" revision round the Design checklist asks for.
 
-The portal also shows a **milestones** view per project: your phases, in order, with a progress
-figure driven by the phase statuses you set in Step 3.
+That button only appears when there is an image to annotate. A PDF or a zip gets a plain View link,
+so if you want pinned feedback on a design, give the deliverable a Figma import or an image export
+rather than a PDF.
+
+The portal also shows a **Project Milestones** tab: your phases, in order, reading "n of m phases
+complete" from the phase statuses you set in Step 3. There is an **Invoices** tab too, where the
+invoices you have sent them can be downloaded as PDFs.
 
 ---
 
@@ -295,14 +331,17 @@ your explicit approval.
 
 ### The six stations
 
-| # | Skill | Produces | Phase |
-| --- | --- | --- | --- |
-| 1 | `dig-research` | Dig Brief — competitor scan, search/AEO landscape, audience, positioning | Dig |
-| 2 | `strategy-sitemap` | Sitemap + page-by-page content plan + conversion goals | Dig → Design boundary |
-| 3 | `content` | First-draft copy for every page, on-brand and AEO-structured | Design |
-| 4 | `design-direction` | Style direction + section-by-section layout spec | Design |
-| 5 | `build-spec` | Build-ready spec — components, pages, tech notes, asset list | Build |
-| 6 | `seo-aeo-qa` | Pre-launch SEO/AEO and QA checklist, filled in against the built site | Build → Launch |
+| # | Step id | Skill name | Produces | Phase |
+| --- | --- | --- | --- | --- |
+| 1 | `01-dig-research` | `website-dig-research` | Dig Brief — competitor scan, search/AEO landscape, audience, positioning | Dig |
+| 2 | `02-strategy-sitemap` | `website-strategy-sitemap` | Sitemap + page-by-page content plan + conversion goals | Dig → Design boundary |
+| 3 | `03-content` | `website-content` | First-draft copy for every page, on-brand and AEO-structured | Design |
+| 4 | `04-design-direction` | `website-design-direction` | Style direction + section-by-section layout spec | Design |
+| 5 | `05-build-spec` | `website-build-spec` | Build-ready spec — components, pages, tech notes, asset list | Build |
+| 6 | `06-seo-aeo-qa` | `website-seo-aeo-qa` | Pre-launch SEO/AEO and QA checklist, filled in against the built site | Build → Launch |
+
+The step ids are what appear in the state file and the orchestrator's output; the skill names are
+what you invoke.
 
 ### Three layers of input — say everything exactly once
 
@@ -314,18 +353,23 @@ This is the part that saves the most time, and the part people get wrong by repe
 | **Client identity** — brand voice, colors, personas, competitors | This app — Brand page + Knowledge Base | Once per client, then pasted into the questionnaire's brand-kit section |
 | **This project** — goals, must-haves, deadline | `pipeline/inputs/questionnaire.md` | Once per project |
 
-Starting a project means copying the onboarding questionnaire into `pipeline/inputs/`, pasting the
-client's brand kit from this app into section A, and answering section B fresh. For a brand-new
-client, fill section A by hand — then enter it into the app so next time it is a paste.
+Starting a project means copying `shared/onboarding-questionnaire.md` to
+`pipeline/inputs/questionnaire.md`, pasting the client's brand kit from this app into section A, and
+answering section B fresh. For a brand-new client, fill section A by hand — then enter it into the
+app so next time it is a paste.
 
 ### Running it
 
-The operator runs the orchestrator from the project's working directory. It is plain Node with no
-dependencies, and it does routing and state only — zero content generation.
+The operator runs the orchestrator from the project's working directory. It is plain Node (≥ 18) with
+no dependencies, and it does routing and state only — zero content generation.
 
 ```bash
-node <path-to>/orchestrator.mjs start --project-id <project-uuid> --brand-id <brand-uuid> --name "Acme Co Website"
+node <path-to>/orchestrator/orchestrator.mjs start \
+  --project-id <project-uuid> --brand-id <brand-uuid> --name "Acme Co Website"
 ```
+
+Every subcommand also takes `--dir <path>` if you would rather not `cd` into the project first; it
+defaults to the current directory.
 
 That seeds `pipeline/state.json` with the six steps, creates `pipeline/artifacts/` and
 `pipeline/inputs/`, and tells you to run skill 1. From then on the loop is:
@@ -386,14 +430,18 @@ Do this once on a test project before a real client is watching.
 
 1. **Create a Web Build project** and confirm the phases and checklists appeared.
 2. **Work an Onboarding task** — assign it, date it, mark it done.
-3. **Attach a deliverable** to a Design task — import a Figma frame or upload a mockup.
-4. **Put the deliverable's link in the task description**, then move the task to **Client Review**.
+3. **Attach a deliverable** to a Design task — import a Figma page or upload a mockup — on the
+   task's **Files** tab.
+4. **Move the task to Client Review.** Nothing else is needed: the deliverable travels with the task
+   into the portal, so you no longer have to paste a link into the description.
 5. **Approve it from the portal** as the client. The task should land in **Approved**.
 6. **Request changes on a second one** and confirm it returns to **In Progress** with the comment
    attached.
-7. **Upload a revised version** of the deliverable with a change note, and confirm the version
-   history shows both.
-8. **Mark the phase completed** and confirm the portal's milestone progress moves.
+7. **Drop a pin on the design from the portal** with the **Comment** button, and confirm it shows up
+   on the same canvas in the task's Files tab.
+8. **Upload a revised version** of the deliverable with a change note, and confirm the version
+   list shows both.
+9. **Mark the phase completed** and confirm the portal's milestone count moves.
 
 **Verify:** every transition above happened without you touching the database, and the client account
 never saw anything outside their own brand.
@@ -423,7 +471,7 @@ tasks are prompts to go look at Search Console yourself.
 **Organization**
 
 - [ ] Studio workflow template installed for your org (six phases with checklists, not six empty ones)
-- [ ] Figma connected under Settings → Apps & Integrations
+- [ ] Figma connected under Settings → Apps, **and at least one Figma team ID saved there**
 - [ ] `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` present if you want AI and knowledge base search
 - [ ] A test file uploads successfully **from the deployed site**, not just localhost, and displays
 
@@ -437,9 +485,9 @@ tasks are prompts to go look at Search Console yourself.
 
 **Project**
 
-- [ ] Type is **Web Build** (or Full Service if they also want content)
+- [ ] Type is **Web Build** (or Full Service if they also want content) — it cannot be changed later
 - [ ] Phases tab shows your six phases with checklists underneath
-- [ ] Gate tasks present at each phase boundary
+- [ ] Five `GATE —` tasks present, one at the end of Onboarding, Dig, Design, Build and Optimize
 - [ ] Every task assigned and dated
 - [ ] Start and end dates set on the project
 
@@ -448,7 +496,8 @@ tasks are prompts to go look at Search Console yourself.
 - [ ] Client has an account and appears under Brand → Client Access
 - [ ] Client has logged into `/portal` and sees only their brand
 - [ ] One task taken through Client Review → Approved from the portal
-- [ ] Review tasks carry the Figma or staging **link in the description**
+- [ ] Review tasks have their **deliverable attached on the Files tab** — that is what the client
+      sees; a link pasted into the description is no longer needed
 - [ ] Portal milestone progress reflects the phase statuses you have set
 
 **Pipeline** (if you are using it)
@@ -462,14 +511,25 @@ tasks are prompts to go look at Search Console yourself.
 ---
 ## Current limitations
 
-Verified against the codebase on 2026-07-25. Everything previously listed here as unwired has since
+Verified against the codebase on 2026-07-30. Everything previously listed here as unwired has since
 been built; what remains are real boundaries of the product, not missing plumbing.
 
 ### Phases come from the template, and only the template
 
-You can set a phase's status and its milestone, but you cannot add, rename, reorder or delete phases
-from the UI. A project keeps the six phases it was created with. If your methodology changes, that is
-a change to the org's workflow template (section 2a) and it applies to *new* projects only.
+You can set a phase's status and its milestone, and you can add a task to a phase, but you cannot
+add, rename, reorder or delete phases from the UI. A project keeps the six phases it was created
+with. If your methodology changes, that is a change to the org's workflow template (section 2a) and
+it applies to *new* projects only.
+
+### Project type is fixed at creation
+
+There is no way to convert a Web Build project into Full Service, or the reverse. If a website client
+later wants ongoing content, that is a second project on the same brand.
+
+### Nothing records or transcribes your calls
+
+Meetings and project rooms give you video and somewhere to keep a transcript. They do not produce
+one — every transcript in the system was pasted or uploaded by a person.
 
 ### Analytics is delivery data, not website performance
 

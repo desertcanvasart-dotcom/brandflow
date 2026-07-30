@@ -4,6 +4,10 @@
 > **Audience:** Agency owners evaluating the platform + new users onboarding
 > **Tone:** Professional, polished SaaS demo
 > **Format:** Screen recording with voiceover narration
+>
+> Every action in this script is one the presenter can actually perform in the
+> current build. Where a screen has a quirk that could derail a live take, it is
+> called out in a **[NOTE]** line — those are for the presenter, not the voiceover.
 
 ---
 
@@ -25,7 +29,7 @@ Most agencies deal with the same headaches. Campaign planning lives in one tool.
 
 Agency Beats consolidates all of that into one intelligent platform. You manage campaigns, collaborate with clients, track performance, and leverage AI — without switching between apps.
 
-**[SCREEN: Homepage — scroll to the "From Idea to Impact" workflow section]**
+**[SCREEN: Homepage — scroll to the six-step workflow section]**
 
 **NARRATOR:**
 The platform follows a six-step workflow that mirrors how agencies actually work: Idea, Plan, Create, Approve, Publish, and Analyze. Every feature you're about to see maps back to one of these stages.
@@ -34,65 +38,94 @@ Let's jump in.
 
 ---
 
-## CHAPTER 1 — SIGN UP & FIRST LOGIN (1:30–2:30)
+## CHAPTER 1 — SIGN UP, FIRST LOGIN & THE GUIDED TOUR (1:30–2:45)
 
 **[SCREEN: Navigate to /signup]**
 
 **NARRATOR:**
-Signing up takes about thirty seconds. Enter your name, your organization name, email, and password — or sign in with Google if you prefer. Once you're in, you're the Admin of your organization. You can invite your team later from the Team page.
+Signing up takes about thirty seconds. Enter your name, your organization name, your email, and a password. That's it — no credit card, no setup wizard. Once you're in, you're the Admin of your organization, and you can invite your team later from the Team page.
 
-**[SCREEN: Complete signup → redirect to /dashboard]**
+**[SCREEN: Complete signup → lands on /projects]**
 
 **NARRATOR:**
-After signup, you land on the Dashboard — the command center for your entire operation. Let's walk through what you see here.
+Sign-up drops you straight into your projects list, which is empty on day one.
+
+**[SCREEN: Sidebar footer — click "Walkthrough"]**
+
+**NARRATOR:**
+So before you touch anything, click **Walkthrough** at the bottom of the sidebar. It opens a guided tour in a panel on the right — seventeen sections covering every part of the app.
+
+**[SCREEN: Walkthrough panel — click "Continue" two or three times, let it navigate to the Dashboard]**
+
+**NARRATOR:**
+It's not a video and it's not a checklist. It explains one idea at a time — you hit Continue to move through a section, and "Next section" to jump to the next part of the app. It'll navigate the app for you as it goes, and on the main screens it draws a ring around the exact thing it's describing.
+
+The tour follows you, too. Navigate anywhere yourself and the panel jumps to that page's section. It remembers where you got to, and it skips sections your role can't reach — a viewer sees fewer sections than an admin.
+
+**[SCREEN: Cmd+K → type "walk" → show "Run the walkthrough" under Help]**
+
+**NARRATOR:**
+You can also pull it up any time from the command palette with Command-K.
+
+**[SCREEN: Close the panel, navigate to /dashboard]**
+
+**NARRATOR:**
+I'll take it from here manually. Let's start with the Dashboard.
+
+**[NOTE]** The walkthrough highlights only render on Dashboard, Brands, Projects, Calendar and Queue. Demo the ring on one of those five — don't promise it elsewhere. Progress lives in browser local storage, so use a fresh profile if you want the "0 of 17" state.
 
 ---
 
-## CHAPTER 2 — THE DASHBOARD (2:30–4:00)
+## CHAPTER 2 — THE DASHBOARD (2:45–4:15)
 
 **[SCREEN: /dashboard — pan across the full page]**
 
 **NARRATOR:**
-The dashboard gives you an at-a-glance view of everything happening across your agency.
+The dashboard gives you an at-a-glance view of everything happening across your agency. It opens with a greeting, then five counters: Active Clients, Active Projects, Tasks Due Today, Overdue Tasks, and Team Members. Overdue lights up when something's slipped, and the client, project and team counters are links straight to those pages.
 
-At the top, you have four stat cards: total projects, total team members, total tasks, and overdue tasks — that last one lights up red when something needs attention.
-
-**[SCREEN: Hover over the task breakdown section]**
+**[SCREEN: Scroll to Today's Tasks and Pending Approvals]**
 
 **NARRATOR:**
-Below that, a task breakdown shows how many tasks are completed, in progress, and overdue. Next to it, your six most recent tasks with their status and due dates — click any one to jump straight into it.
+Underneath, two working lists side by side. **Today's Tasks** — everything due today across the agency. And **Pending Approvals** — anything sitting in internal review or waiting on the client. Neither list is filtered to just your work; this is the whole operation.
 
-**[SCREEN: Scroll to meetings and activity feed]**
+**[SCREEN: Scroll past Active Projects to Upcoming Deadlines and Team Workload]**
 
 **NARRATOR:**
-Further down, you see upcoming meetings and a real-time activity feed showing every action your team has taken — task updates, comments, content changes — all in chronological order.
+Then your active projects, **Upcoming Deadlines** with anything already overdue flagged in red, and **Team Workload**, showing how loaded each person is right now — so you can see who's drowning before they tell you.
+
+**[SCREEN: Scroll to Upcoming Meetings and Recent Activity → click "Load more"]**
+
+**NARRATOR:**
+Finally, upcoming meetings and a live activity feed showing every action your team has taken — task updates, comments, content changes — in chronological order, with a Load more button to go further back.
 
 Now let's set up a brand.
 
 ---
 
-## CHAPTER 3 — BRAND MANAGEMENT (4:00–6:30)
+## CHAPTER 3 — BRAND MANAGEMENT (4:15–6:30)
 
 **[SCREEN: Navigate to /brands → click "New Brand"]**
 
 **NARRATOR:**
 In Agency Beats, everything revolves around brands. Each client you manage gets their own brand profile with its own assets, guidelines, contacts, and content.
 
-Let's create one. Give it a name, add a description, upload the logo, select which platforms this brand is active on — Instagram, LinkedIn, TikTok, YouTube, whatever they use — and drop in their website URL.
+Let's create one. Give it a name, add a description, drop in their website URL, upload a logo, and tick the platforms this brand publishes on — Instagram, LinkedIn, TikTok, YouTube, whatever they use.
 
 **[SCREEN: Save → navigate to brand detail page]**
 
 **NARRATOR:**
-Once created, the brand detail page has five tabs.
+Once created, the brand detail page has seven tabs.
 
 **[SCREEN: Click through each tab]**
 
 **NARRATOR:**
 **Overview** — the high-level summary.
-**Contacts** — your client-side points of contact. Add their name, email, phone.
-**Guidelines** — brand tone of voice, color palettes, typography, dos and don'ts. This is what AI agents reference when generating content.
-**Assets** — upload logos, images, templates, fonts — everything the team needs.
-And **Client Access** — control which external users can see this brand through the client portal.
+**Contacts** — your client-side points of contact.
+**Guidelines** — tone of voice, colour palettes, typography, dos and don'ts. This is what the AI tools reference when they generate content for this brand.
+**Assets** — logos, images, templates, fonts.
+**Social** — the brand's connected publishing accounts.
+**Knowledge Base** — the documents scoped to this client.
+And **Client Access** — control which external users can see this brand through the client portal. That's also where you grant someone the client role; it isn't offered on the Team page.
 
 Now that we have a brand, let's create a project.
 
@@ -110,37 +143,64 @@ Select a type, link it to the brand we just created, give it a name, set a start
 **[SCREEN: Navigate to project detail page — show the tab bar]**
 
 **NARRATOR:**
-Inside a project, the tabs adapt to the project type. Content projects get a Kanban board and content calendar. Web projects get a phase tracker and Gantt timeline. Full service projects get everything.
+Inside a project, the tabs adapt to the type you picked. Everyone gets Overview, Tasks, List, Meetings, Intake, Emails, Team and Chat. Content projects add a Kanban **Board**; web builds add **Phases**; full service gets both.
 
-Let's look at the Kanban board — this is where the day-to-day work happens.
+Let's look at the board — this is where the day-to-day work happens.
 
 **[SCREEN: Click "Board" tab → show Kanban columns]**
 
 **NARRATOR:**
-The board uses a ten-stage pipeline. Tasks flow from Backlog through To Do, In Progress, In Review, Client Review, Approved, Scheduled, Published, and Done. There's also a Blocked column for anything that's stuck.
+Six columns: To Do, In Progress, In Review, Client Review, Approved, and Done. That "Client Review" column is the one that matters — it's the handoff into the client portal, and it's why approvals stop living in your inbox.
 
-Each card shows the task title, who it's assigned to, the due date, priority level, and platform badge. Drag cards between columns to update status — it saves automatically.
+Each card shows the task title, who it's assigned to, the due date, priority, and platform. Drag cards between columns to update status — it saves as soon as you drop.
 
 **[SCREEN: Open a task card → show the detail panel]**
 
 **NARRATOR:**
-Click into any task and you get the full detail panel. Assign or reassign team members, set due dates, add comments with @mentions, attach files, and link deliverables. Everything your team needs is right here — no switching to Slack or email.
+Click into any task and you get the full detail panel. Assign or reassign team members, set due dates, add comments with @mentions, attach files, and link deliverables. Everything your team needs is right here.
+
+**[NOTE]** Scheduled and Published aren't board columns — content moves into those states from the Queue, which is Chapter 6. Don't promise a ten-stage board.
 
 ---
 
-## CHAPTER 5 — CONTENT CALENDAR & GANTT (9:00–11:00)
+## CHAPTER 5 — CONTENT CALENDAR & TIMELINE (9:00–11:00)
 
 **[SCREEN: Navigate to /calendar]**
 
 **NARRATOR:**
-The content calendar gives you a monthly view of everything that's scheduled. Color-coded dots show status at a glance. Filter by brand if you're managing multiple clients. Click any date to see what's planned or to add new content.
+The content calendar merges three things onto one grid: tasks with due dates, scheduled content, and meetings. Colour-coded blocks show what's what, and you can filter the whole view down to a single brand.
+
+**[SCREEN: Toggle Month → Week → Day]**
+
+**NARRATOR:**
+Three views — Month, Week, and Day. Month for the shape of the campaign, Week for the working plan, Day for a single date in detail.
+
+**[SCREEN: In Month view, drag an item to another date]**
+
+**NARRATOR:**
+And it's a working calendar, not a report. Drag anything to a different day and it reschedules on the spot — a task moves its due date, content moves its publish slot, a meeting moves its start time.
+
+**[SCREEN: Hover an empty cell → click the "+" → show the quick-create dialog]**
+
+**NARRATOR:**
+Hover any empty day and a plus appears for quick-creating something right there. On the right, an Upcoming panel keeps the next ten things in view.
 
 **[SCREEN: Navigate to /timeline]**
 
 **NARRATOR:**
-For a broader view, the Gantt timeline shows task durations as horizontal bars across a scrollable timeline. A blue marker shows today's date. Color coding matches task status — blue for in progress, green for done, red for blocked.
+For the wider view, the Timeline. Every active project's tasks laid out as bars across a scrollable schedule, grouped by brand and project, with a line marking today and weekends shaded.
 
-Switch between day, week, and month granularity using the view controls. And filter by project if you want to focus on a specific client.
+**[SCREEN: Click through Day / Week / Month / Quarter, then use the zoom slider]**
+
+**NARRATOR:**
+Switch granularity between Day, Week, Month and Quarter, and use the zoom slider for anything from fifty to three hundred percent. Five filters — brand, project, assignee, status and priority — narrow it down, with one button to clear them all.
+
+**[SCREEN: Drag a bar sideways, then drag its right edge; double-click empty space]**
+
+**NARRATOR:**
+Drag a bar to move the dates. Drag its right edge to change the duration. Dashed arrows show dependencies between tasks, diamonds mark phase milestones, and double-clicking empty space quick-adds a task right where you clicked.
+
+**[NOTE]** Record the calendar at a wide window — the Upcoming panel is hidden on narrower screens. Clicking an event block in the grid does nothing; use the day number or the "+N more" link to drill into a day. Timeline view mode and filters reset on reload, so set them up on camera rather than before.
 
 ---
 
@@ -149,202 +209,274 @@ Switch between day, week, and month granularity using the view controls. And fil
 **[SCREEN: Navigate to /queue]**
 
 **NARRATOR:**
-Once content is approved, it moves to the publishing queue. This is a table view showing every piece of content that's ready to go — filtered by brand, platform, or status.
+Once content is approved, it lands in the publishing queue — a pipeline board with four columns: In Review, Approved, Scheduled, and Published. Filter by brand or platform across the top.
 
-For each item, you can schedule a publish date and time, mark it as published when it goes live, or unschedule if plans change. If the content is already live, you can link directly to the published URL.
+**[SCREEN: Drag a card from Approved to Scheduled → schedule dialog]**
+
+**NARRATOR:**
+Drag a card from Approved into Scheduled and you're asked for a date and time. Drag from Scheduled to Published to mark it live. In Review is read-only — that content isn't yours to move yet.
+
+**[SCREEN: Show the Publish Now button on a card with a connected account]**
+
+**NARRATOR:**
+Two different buttons matter here. **Publish Now** actually posts to the platform — it only appears when that brand has a live social connection. **Mark as Published** just records that it went out, for anything you posted by hand.
+
+**[SCREEN: Click the List toggle]**
+
+**NARRATOR:**
+And if you'd rather work through it as a flat list — say, bulk-publishing a batch — there's a list view toggle in the corner.
 
 ---
 
-## CHAPTER 7 — MEETINGS & VIDEO CONFERENCING (12:00–15:00)
+## CHAPTER 7 — MEETINGS & VIDEO CONFERENCING (12:00–14:15)
 
 **[SCREEN: Navigate to /meetings]**
 
 **NARRATOR:**
-Agency Beats has built-in HD video conferencing — no Zoom or Google Meet needed. It's powered by LiveKit with AI transcription from Deepgram.
+Agency Beats has built-in HD video conferencing — no Zoom or Google Meet needed. It's powered by LiveKit and it runs inside the app, attached to the project it belongs to.
 
 **[SCREEN: Create a new meeting]**
 
 **NARRATOR:**
-Create a meeting with a title, type, date, time, and duration. Link it to a project and brand for context.
+Create a meeting with a title, type, duration, and a date and time. Link it to a brand and a project for context, and add an agenda in the description.
 
-**[SCREEN: Enter a meeting room → show video interface]**
-
-**NARRATOR:**
-In the meeting room, you get real-time HD video and audio, screen sharing, and a participant grid. On the right side, a live transcription sidebar captures everything being said — powered by Deepgram AI.
-
-**[SCREEN: Show meeting detail tabs — Transcript, AI]**
+**[SCREEN: Enter the meeting room → show video interface]**
 
 **NARRATOR:**
-After the meeting, the transcript tab has the full text. But here's where it gets powerful. The AI tab gives you two tools: a **Meeting Summarizer** that auto-generates a structured summary, and a **Brief Generator** that extracts action items and service briefs from the conversation.
+In the room you get HD video and audio, screen sharing, and a participant grid.
 
-**[SCREEN: Show Transcript Chat]**
-
-**NARRATOR:**
-There's also Transcript Chat — a RAG-powered search across your meeting history. Ask it "What did the client say about the homepage design?" and it searches every transcript to find the answer. It can even create tasks or add items to briefs directly from the conversation.
-
-**[SCREEN: Show guest meeting link]**
+**[SCREEN: Back on the meeting page — Transcript tab → paste a transcript, then upload a file]**
 
 **NARRATOR:**
-Need a client to join? Share a guest link. They enter their name and email on a pre-join screen and participate in the call without needing an Agency Beats account. Perfect for client kickoffs and reviews.
+Afterwards, bring the transcript in. Paste it straight into the Transcript tab, or upload the file your meeting tool exported — plain text, VTT, SRT or markdown all work. That one step is what unlocks everything downstream.
+
+**[SCREEN: AI tab]**
+
+**NARRATOR:**
+Because once the transcript is saved, the AI tab gives you two tools: a **Meeting Summarizer** that turns it into a structured summary, and a **Brief Generator** that pulls out action items and service briefs. We'll use that in the next chapter.
+
+**[SCREEN: Navigate to a project → Room]**
+
+**NARRATOR:**
+Projects also have their own persistent room. Same video, plus a sidebar with participants, the session transcript, shared notes, chat, and an AI panel where you can ask questions across what's been said.
+
+**[SCREEN: Copy the room's guest link → open it → guest pre-join screen]**
+
+**NARRATOR:**
+And every project room has a public guest link you can copy and send. Your client opens it, enters their name and email on a pre-join screen, and joins straight from the browser — no Agency Beats account needed. Perfect for kickoffs and reviews.
+
+**[NOTE]** There is no live transcription in the product — nothing transcribes audio as you speak. Transcripts are pasted or uploaded. Do not point a camera at an empty transcript panel during a live call. Two things belong to the **project room** and not to a scheduled meeting: the participants/transcript/notes/chat/AI sidebar, and the guest link. Scheduled meetings have neither.
 
 ---
 
-## CHAPTER 8 — INTAKE & SERVICE BRIEFS (15:00–17:30)
+## CHAPTER 8 — INTAKE & SERVICE BRIEFS (14:15–17:00)
 
 **[SCREEN: Navigate to project → Intake tab]**
 
 **NARRATOR:**
-This is one of the most powerful features. After a client meeting, AI extracts a structured intake record from the transcript — client name, project scope, services discussed, budget, timeline, and requirements.
+This is one of the most powerful features. Pick a completed meeting that has a transcript, hit Extract, and AI pulls a structured intake record out of the conversation — client name, scope, services discussed, budget, timeline, and requirements.
 
 **[SCREEN: Show extracted intake → service briefs]**
 
 **NARRATOR:**
-From that intake, the system generates individual service briefs — one for each service discussed. There are ten brief types: Website, SEO, Content, Social Media, Paid Ads, Email Marketing, Branding, CRO, Analytics, and Strategy. Each brief has fields specific to that service.
+From that intake, the system generates individual service briefs — one for each service discussed. There are ten types: Website, SEO, Content, Social Media, Paid Ads, Email Marketing, Branding, CRO, Analytics, and Strategy. Each brief has fields specific to that service.
 
 **[SCREEN: Show AI task generation from a completed brief]**
 
 **NARRATOR:**
-When a brief is approved and marked complete, you can generate tasks from it. AI compares the brief requirements against over 120 task templates in the Task Library. It includes or excludes each template with a clear reason — so you understand exactly why each task was suggested.
+When a brief is marked complete, you can generate tasks from it. AI takes the brief and works through the task templates for that service — there are over a hundred and twenty in the Task Library — deciding on each one whether it belongs in this engagement, and telling you why. It won't invent tasks; it only judges the templates.
 
-You review the list, add any excluded tasks you want, and import them into your project. In about thirty seconds, you go from a client conversation to a fully scoped task board.
+You get two lists: included, with a reason for each, and excluded, with a reason for each. Anything it left out, you can add back with one click.
+
+In about thirty seconds, you go from a client conversation to a fully scoped task board.
+
+**[NOTE]** Requires a meeting whose status is completed and whose transcript is saved, and a brief whose status is complete. Set both up before recording.
 
 ---
 
-## CHAPTER 9 — AI AGENTS HUB (17:30–19:30)
+## CHAPTER 9 — THE AI WORKSPACE (17:00–19:00)
 
 **[SCREEN: Navigate to /ai]**
 
 **NARRATOR:**
-The AI Agents hub is your marketing intelligence center. Six specialized tools, all powered by Anthropic's Claude API.
+"AI Agents" in the sidebar opens the Marketing AI Workspace. Seven tools, all running on Anthropic's Claude.
 
-**[SCREEN: Click through each agent]**
+**[SCREEN: Click through each tool]**
 
 **NARRATOR:**
-**Ad Copy Generator** — select a platform like Meta or LinkedIn, describe what you're promoting, and get platform-optimized ad variations in seconds.
+**Ad Copy Generator** — pick a platform like Meta or LinkedIn, describe what you're promoting, and get platform-shaped ad variations in seconds.
 
-**CTA Suggestions** — paste your landing page context and get high-converting call-to-action variations with A/B testing recommendations.
+**CTA Suggestions** — paste your landing page context and get high-converting call-to-action variations.
 
-**SEO Research** — enter a topic or keyword and get opportunity analysis, content gaps, and a strategy outline.
+**Content Drafter** — turn a brief into an actual post, in the brand's voice, sized for the platform you're posting to.
+
+**SEO Research** — enter a topic and get search intent, content gaps, and an outline to work from.
 
 **Competitor Analysis** — describe a competitor and get a positioning comparison with content strategy insights.
 
-**Performance Report** — feed in your analytics data and get an AI-written report with insights and recommendations. No more manual spreadsheet reports.
+**Performance Report** — feed in your analytics data and get a written report with insights and recommendations. No more manual spreadsheet reports.
 
-**Brand Strategy** — define brand pillars, personas, tone, and objectives with AI guidance.
+**Brand Strategy** — this one's different. It's a structured form where you define brand pillars, personas, tone and objectives once, and everything else draws on it.
 
-**[SCREEN: Brief pause on the AI response panel]**
+**[SCREEN: Generate an output, then generate again to show the V1 / V2 tabs]**
 
 **NARRATOR:**
-Every agent in the hub draws from your Knowledge Base. That means the more brand documents, past campaigns, and reference materials you upload, the smarter and more relevant the AI outputs become.
+Run any of the generating tools twice and you don't lose the first answer — variations stack up as tabs, up to five, so you can compare and pick.
+
+**[SCREEN: Brief pause on the response panel]**
+
+**NARRATOR:**
+And every one of these draws on your Knowledge Base for the brand you've selected. The more brand documents, past campaigns and reference material you load in, the more the output sounds like you and not like a chatbot.
 
 Which brings us to the Knowledge Base.
 
+**[NOTE]** Brand Strategy generates nothing — it saves a form. Content Drafter and Brand Strategy don't stack variations; the other five do. Don't claim search volume numbers from SEO Research; it returns intent, not volume.
+
 ---
 
-## CHAPTER 10 — KNOWLEDGE BASE (19:30–22:30)
+## CHAPTER 10 — KNOWLEDGE BASE (19:00–21:30)
 
-**[SCREEN: Navigate to /knowledge-base]**
-
-**NARRATOR:**
-The Knowledge Base is the brain behind every AI agent. This is where you store everything your AI needs to generate content that actually sounds like your brand.
-
-**[SCREEN: Show the upload dialog with different options]**
+**[SCREEN: Navigate to /knowledge-base → click "Add Knowledge"]**
 
 **NARRATOR:**
-You can add content four ways. **Upload a file** — PDF, text, markdown, or CSV up to 50 megabytes. **Paste text** directly — meeting notes, research, anything. **Import from a URL** — paste a webpage link and the content is automatically fetched and indexed. Or use **Structured Forms**.
+The Knowledge Base is the brain behind every AI tool. This is where you store what the AI needs to sound like your brand.
 
-**[SCREEN: Open a structured form — show Persona type]**
-
-**NARRATOR:**
-Structured forms are purpose-built templates for the types of documents agencies create most often. There are five types: Persona, Brand Strategy, Competitor, Campaign, and SOP. Each has specific fields — like goals, pain points, and preferred channels for a persona.
-
-What makes this special is that each field is individually embedded. So when an AI agent needs to know a persona's pain points specifically, it pulls just that field — not the entire document. Fine-grained context means more relevant outputs.
-
-**[SCREEN: Click the Auto-Fill sparkles button → show the popover]**
+**[SCREEN: Show the upload dialog tabs]**
 
 **NARRATOR:**
-Now here's the time saver. Click "Auto-fill from document" on any structured form. Upload a PDF, paste a URL, or type raw text — and AI extracts the relevant fields automatically. Fields filled by AI show an amber highlight so you know to review them. Edit any field and the highlight clears.
+Three ways to get raw material in. **Upload a file** — PDF, text, markdown or CSV, up to fifty megabytes; you can also just drop it onto the page. **Paste text** directly — meeting notes, research, anything. Or **import from a URL** — paste a link and the page is fetched and indexed for you.
 
-**[SCREEN: Show CSV import flow]**
-
-**NARRATOR:**
-For bulk data, there's CSV import. Upload a spreadsheet and the system auto-maps your columns to form fields. Adjust any mismatches, preview the first five rows, and confirm. Records are created in bulk with a progress bar.
-
-**[SCREEN: Show HubSpot import option]**
+**[SCREEN: Open the Customer Persona tab]**
 
 **NARRATOR:**
-If you're using HubSpot, connect via OAuth and import contacts directly as persona documents. The system pulls contacts with job titles and company information — ready to use as structured personas.
+And then there are structured documents — purpose-built templates for the things agencies write constantly. Five types: Customer Persona, Strategy, Competitor, Campaign, and SOP. Each has its own fields — goals, pain points, preferred channels for a persona, for instance.
 
-**[SCREEN: Show version history panel (Clock icon)]**
+What makes these special is that each field is embedded on its own. So when an AI tool needs a persona's pain points, it pulls that field, not the whole document. Finer-grained context, more relevant output.
 
-**NARRATOR:**
-Every time you save a document, a version snapshot is created automatically. Open the version history panel to see a timeline of all changes — with auto-generated summaries like "Updated: Goals, Pain Points." Preview any version with a side-by-side diff, and restore a previous version with one click. Restoring is non-destructive — it creates a new version, so nothing is ever lost.
-
-**[SCREEN: Show presence avatars and field locks]**
+**[SCREEN: Click "Auto-fill from document" → choose File → Extract with AI]**
 
 **NARRATOR:**
-Multiple team members can edit the same document at the same time. You'll see presence avatars showing who's viewing, and field-level indicators showing who's actively editing each field. If two people edit the same field, a conflict toast lets you choose which version to keep.
+Here's the time saver. On any structured form, click **Auto-fill from document**. Point it at a URL, paste raw text, or upload a file, and AI fills the fields for you. It tells you how many it filled so you know to read them over before saving.
+
+**[SCREEN: Show the document list with status badges]**
+
+**NARRATOR:**
+Every document gets indexed in the background, and the list tells you where each one stands: Ready, Processing, No Text, or Failed — with a retry on anything that failed.
+
+**[SCREEN: Open a document → show presence avatars in the header]**
+
+**NARRATOR:**
+Open a document and you'll see who else is looking at it, live, in the header.
 
 **[SCREEN: Show share dialog]**
 
 **NARRATOR:**
-Finally, any knowledge document can be shared externally via a public link. Optionally add a password and set an expiry date. View count tracking shows you how many times it's been accessed. And if you need to revoke access, one click disables the link.
+And any structured document can be shared outside the platform with a public link. Add a password, set an expiry, watch the view count, and revoke it in one click when the engagement ends.
+
+**[SCREEN: Brand filter on the document list]**
+
+**NARRATOR:**
+One thing worth saying out loud, because clients ask: retrieval is scoped by brand. When an AI tool works on one client, it can reach that client's documents and your agency-wide material — and nothing belonging to another client.
+
+**[NOTE]** Share links render structured documents only — a shared PDF or pasted-text document shows an empty page, so share a persona or an SOP on camera. Auto-fill does not colour the fields it filled; it shows a count. Don't demo CSV import, HubSpot import, or version history — none of those are reachable in the UI.
 
 ---
 
-## CHAPTER 11 — TEAM, NOTIFICATIONS & CLIENT PORTAL (22:30–24:30)
+## CHAPTER 11 — TEAM, NOTIFICATIONS & CLIENT PORTAL (21:30–23:30)
 
 **[SCREEN: Navigate to /team]**
 
 **NARRATOR:**
-Team management uses a six-role hierarchy. Admin, Manager, Creator, Developer, Viewer, and Client. Each role has specific permissions — Admins can manage settings and billing, Creators can produce content, Clients only see the portal.
+Team management runs on a six-role hierarchy: Admin, Manager, Creator, Developer, Viewer, and Client. Admins handle billing and org settings, managers run projects and invoicing, creators and developers do the work, viewers look but don't touch.
 
-Invite new members by email, assign their role, and optionally set a department.
-
-**[SCREEN: Navigate to /settings → show notification preferences grid]**
+**[SCREEN: Invite a member → show the role dropdown]**
 
 **NARRATOR:**
-Notifications are fully customizable. Agency Beats delivers across five channels — in-app, email, push notifications, Slack, and webhooks. You choose which events trigger notifications on which channels. There's a grid interface — seven event types across five channels, each with its own toggle.
+Invite someone by email, pick their role, optionally set a department. Note the dropdown offers five roles, not six — Client isn't granted here. Clients get access to one specific brand, from that brand's Client Access tab.
 
-Set quiet hours so your team isn't disturbed outside work hours. And choose between individual emails or daily or weekly digests.
-
-**[SCREEN: Brief view of client portal]**
+**[SCREEN: Show pending invitations list]**
 
 **NARRATOR:**
-For your clients, there's a branded portal where they can review content, leave feedback with inline comments, track project status in real time, join meetings, and access shared knowledge documents. All without needing a full Agency Beats account.
+Invitations that haven't been accepted sit in their own list. They expire after seven days, and you can cancel one at any point to kill the link immediately.
+
+**[SCREEN: Navigate to /settings?section=notifications]**
+
+**NARRATOR:**
+Notifications live in Settings. Five delivery channels — in-app, email, push, Slack and webhooks — as a grid: seven event types down the side, five channels across the top, every cell its own switch.
+
+**[SCREEN: Switch to the Quiet Hours panel]**
+
+**NARRATOR:**
+Set quiet hours so nobody gets pinged at midnight — start time, end time, your timezone. And instead of individual emails you can switch to a daily or weekly digest.
+
+**[SCREEN: Brief view of the client portal]**
+
+**NARRATOR:**
+For your clients, there's a separate portal, scoped to their brand only. They review the content that's waiting on them and either approve it or request changes with a comment — and on designs they can click straight onto the artwork to drop a pin exactly where the change goes. They can also follow project milestones and see their invoices. All without an Agency Beats seat.
 
 ---
 
-## CHAPTER 12 — SETTINGS & INTEGRATIONS (24:30–25:30)
+## CHAPTER 12 — ANALYTICS (23:30–24:45)
 
-**[SCREEN: Navigate to /settings → scroll through integrations]**
+**[SCREEN: Navigate to /analytics]**
 
 **NARRATOR:**
-In Settings, you'll find integrations for Figma — sync design files and add visual annotations. Slack — send notifications to your workspace channels. Webhooks — push events to any custom endpoint with signed payloads. HubSpot — connect your CRM for persona imports. Gmail and Outlook for email sync. And Google Calendar for event visibility.
+Analytics pulls the whole operation into four sections: Task Analytics, Projects and Status, Content Pipeline, and Intelligence. Filter by brand, and by period — last seven days through to all time.
 
-There's also an API key section for custom integrations, auto-assignment rules for automatic task routing, and a full audit log of every action taken in your organization.
+**[SCREEN: Click a slice of the Task Status chart → drill-down sheet opens]**
+
+**NARRATOR:**
+The charts aren't just pictures. Click a status, a team member, or a project bar and a panel slides out with the actual tasks behind that number.
+
+**[SCREEN: Scroll to the Intelligence section — AI Insights card]**
+
+**NARRATOR:**
+And at the bottom, **AI Insights** reads your current numbers — completion rate, what's blocked, what's overdue, how work is spread across the team — and writes back a handful of plain-English observations about what's actually going on.
+
+**[SCREEN: Compare Periods card]**
+
+**NARRATOR:**
+Next to it, **Compare Periods** puts two date ranges side by side — tasks created, tasks completed, overdue — with the change between them. That's your monthly client update, most of the way written.
+
+**[NOTE]** Three of the six charts drill down: Task Status Distribution, Team Workload and Project Progress. Clicking the other three does nothing — click the ones that work.
 
 ---
 
-## CHAPTER 13 — PRICING & CLOSE (25:30–26:30)
+## CHAPTER 13 — SETTINGS & INTEGRATIONS (24:45–25:30)
 
-**[SCREEN: Navigate to pricing section or /billing]**
+**[SCREEN: Navigate to /settings → move down the sidebar]**
+
+**NARRATOR:**
+Settings is organised as a sidebar of panels. Under Integrations: **Email**, for connecting a Gmail or Outlook mailbox. **Calendar**, for Google Calendar. **Apps**, which is where Figma and Slack live — Slack takes an incoming webhook URL and has a test button so you can prove it works before you rely on it. **Social Media**, for the publishing accounts behind each brand. And **Webhooks**, to push events to any endpoint you like, with signed payloads, a per-event subscription list, and a delivery log showing exactly what you sent and what came back.
+
+**[SCREEN: Show Auto-Assignment, API Keys, Audit Log]**
+
+**NARRATOR:**
+There's also auto-assignment, which routes new tasks to the right person based on project type, platform, task type or service — round-robin, a named person, or a whole department. Plus API keys for custom integrations, and a full audit log of everything that's happened in your organization.
+
+**[NOTE]** Each panel writes `?section=` to the URL, so you can deep-link a specific panel for the recording. Slack is a card inside Apps, not its own panel.
+
+---
+
+## CHAPTER 14 — PRICING & CLOSE (25:30–26:30)
+
+**[SCREEN: Navigate to the pricing section]**
 
 **NARRATOR:**
 Agency Beats has three tiers. **Starter** is free — up to three team members, three brands, and the core workflow. Great for solo operators or trying the platform out.
 
-**Pro** is forty-nine dollars a month — or thirty-nine on an annual plan. You get up to ten brands, the Gantt timeline, advanced analytics, and full AI agent access. Additional seats are ten dollars each.
+**Pro** is forty-nine dollars a month, or thirty-nine on the annual plan. Up to ten brands and ten team members, the Gantt timeline, advanced analytics, and full AI access. Extra seats are ten dollars each.
 
-**Agency** is one hundred forty-nine a month — or one-nineteen annually. Unlimited brands, unlimited team members, custom workflows, a white-label client portal, priority support, and API access. Additional seats are eight dollars each.
-
-Every plan includes a fourteen-day free trial. No credit card required.
+**Agency** is one hundred forty-nine a month, or one-nineteen annually. Unlimited brands, unlimited team members, custom workflows, a white-label client portal, priority support, and API access. Extra seats are eight dollars each.
 
 **[SCREEN: Homepage hero with CTA button]**
 
 **NARRATOR:**
-If you're ready to consolidate your agency's tools into one platform, head to agencybeats.com and start your free trial. And if this walkthrough was helpful, subscribe to the channel for more deep-dive tutorials on individual features.
+If you're ready to consolidate your agency's tools into one platform, head to agencybeats.com and start on the free tier. And if this walkthrough was helpful, subscribe for more deep-dive tutorials on individual features.
 
 Thanks for watching.
+
+**[NOTE]** The annual toggle on the pricing section is a twenty percent discount applied to the monthly price, which is where 39 and 119 come from. Don't promise a fourteen-day trial or "no credit card required" — Starter is simply free, and there is no trial period configured at checkout.
 
 ---
 
@@ -355,34 +487,37 @@ Thanks for watching.
 **TEXT ON SCREEN:**
 - Start free at agencybeats.com
 - Subscribe for feature deep-dives
-- Links: Knowledge Base Tutorial | AI Agents Demo | Meetings Walkthrough
+- Links: Knowledge Base Tutorial | AI Workspace Demo | Meetings Walkthrough
 
 ---
 
 ## PRODUCTION NOTES
 
 ### Screen Recording Tips
-- Use 1920x1080 resolution, clean browser (no bookmarks bar, no extensions visible)
-- Create a demo organization with realistic data pre-populated (multiple brands, tasks in various states, meeting transcripts)
-- Use a clean email for demo sign-up flow
-- Pre-populate the Knowledge Base with 3-4 documents and at least one structured form
-- Have at least one meeting with a transcript for the intake/brief demo
+- Use 1920x1080 resolution, clean browser (no bookmarks bar, no extensions visible). Keep the window wide — the calendar's Upcoming panel is hidden on narrower viewports.
+- Create a demo organization with realistic data pre-populated: several brands, tasks spread across all six board columns, content sitting in each queue column, and a few weeks of activity so the dashboard and analytics aren't empty.
+- Use a clean browser profile for the sign-up flow — the walkthrough's progress is stored per browser, so a fresh profile gives you the untouched tour.
+- Pre-populate the Knowledge Base with three or four documents plus at least one structured document (persona or SOP) for the share-link beat.
+- Have one meeting with status **completed** and a saved transcript, and one service brief marked **complete**, before recording Chapters 7 and 8.
+- Connect at least one social account to one brand so the Publish Now button appears in the Queue.
 
 ### Timing Guide (approximate)
 | Chapter | Duration | Cumulative |
 |---------|----------|------------|
 | Pre-roll + Intro | 1:30 | 1:30 |
-| Sign up & Dashboard | 2:30 | 4:00 |
-| Brands | 2:30 | 6:30 |
+| Sign up, first login & guided tour | 1:15 | 2:45 |
+| Dashboard | 1:30 | 4:15 |
+| Brands | 2:15 | 6:30 |
 | Projects & Kanban | 2:30 | 9:00 |
-| Calendar & Gantt | 2:00 | 11:00 |
+| Calendar & Timeline | 2:00 | 11:00 |
 | Publishing Queue | 1:00 | 12:00 |
-| Meetings | 3:00 | 15:00 |
-| Intake & Briefs | 2:30 | 17:30 |
-| AI Agents | 2:00 | 19:30 |
-| Knowledge Base | 3:00 | 22:30 |
-| Team & Notifications | 2:00 | 24:30 |
-| Settings | 1:00 | 25:30 |
+| Meetings | 2:15 | 14:15 |
+| Intake & Briefs | 2:45 | 17:00 |
+| AI Workspace | 2:00 | 19:00 |
+| Knowledge Base | 2:30 | 21:30 |
+| Team, Notifications & Portal | 2:00 | 23:30 |
+| Analytics | 1:15 | 24:45 |
+| Settings | 0:45 | 25:30 |
 | Pricing & Close | 1:00 | 26:30 |
 
 ### Recommended B-Roll / Cutaways
@@ -393,5 +528,5 @@ Thanks for watching.
 
 ### YouTube Metadata
 - **Title:** Agency Beats — Complete Platform Walkthrough (2026) | Manage Your Entire Agency From One Tool
-- **Description:** Full walkthrough of Agency Beats — the all-in-one platform for digital marketing and web development agencies. See how to manage brands, create content, run AI-powered meetings, generate reports, and collaborate with clients in a single tool. 0:00 Intro...
+- **Description:** Full walkthrough of Agency Beats — the all-in-one platform for digital marketing and web development agencies. See how to manage brands, create content, run meetings, turn transcripts into scoped task boards, generate reports, and collaborate with clients in a single tool. 0:00 Intro...
 - **Tags:** agency management, marketing agency tools, SaaS demo, project management, AI marketing, content management, client portal, video conferencing, knowledge base, CRM

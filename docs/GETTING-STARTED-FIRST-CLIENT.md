@@ -9,6 +9,11 @@ it, and how to confirm it took effect. Work top to bottom — later steps depend
 
 > Read [USER-WALKTHROUGH.md](USER-WALKTHROUGH.md) if you want a screen-by-screen reference of every
 > feature. This document is the opposite: the shortest path from empty to operating.
+>
+> There is also a walkthrough built into the app — **Walkthrough** at the bottom of the sidebar, or
+> `Run the walkthrough` in the command palette (Cmd/Ctrl+K). It opens a panel beside whatever page
+> you are on and explains that page. If a step below leaves you unsure what you are looking at, open
+> it there rather than hunting through this file.
 
 ---
 
@@ -76,7 +81,11 @@ nothing rather than showing an error.
 | Invoice + notification email | `RESEND_API_KEY` and `EMAIL_FROM` set to a sender on a Resend-verified domain | Emails are rejected; the app reports the failure |
 | Social publishing | `META_APP_ID`/`SECRET`, `TWITTER_CLIENT_ID`/`SECRET`, `LINKEDIN_CLIENT_ID`/`SECRET` | The connect buttons fail at the OAuth step |
 | Email in the project Emails tab | `GOOGLE_CLIENT_ID`/`SECRET` or `MICROSOFT_CLIENT_ID`/`SECRET`, plus `EMAIL_ENCRYPTION_KEY` | No mailbox can be connected |
-| Meeting recording → transcript | `DEEPGRAM_API_KEY`, `LIVEKIT_*` | Meetings work, transcripts never appear |
+| Video meeting rooms | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Join Meeting cannot get a token |
+
+> **The app does not transcribe your calls.** There is a `DEEPGRAM_API_KEY` in the environment and a
+> Deepgram client in the codebase, but nothing in the UI calls it. Transcripts get into the system
+> one way only: you paste them in, or upload the file your meeting tool exported. Step 5 covers it.
 
 > **On the scheduler.** Everything time-based runs from a GitHub Actions workflow
 > (`.github/workflows/cron.yml`) that calls the app's cron endpoints — publishing every 15 minutes,
@@ -100,9 +109,13 @@ Go to **Edit** and fill in:
 - **Name** and **description** — the description is fed to the AI tools as context.
 - **Website URL** — needed for competitor and SEO analysis, and it is where the website content
   work points.
-- **Platforms** — ✅ **this is the one people miss.** Tick every platform this client publishes on:
-  Instagram, Facebook, X (Twitter), LinkedIn. **A platform that is not ticked here cannot be
-  connected and cannot be published to.** The social connection cards are generated from this list.
+- **Platforms** — ✅ **this is the one people miss.** A grid of checkboxes: Instagram, Facebook,
+  X (Twitter), LinkedIn, TikTok, YouTube, Blog, Newsletter, Other. Tick every platform this client
+  publishes on. Only four of them — Instagram, Facebook, X and LinkedIn — can actually be connected
+  and published to; the rest are labels for planning and filtering.
+  **The Social tab builds one connect card per ticked platform, so an unticked platform gives you
+  nothing to connect.** (Publishing itself keys off the connection rather than this list, so a
+  platform you untick later does not stop an existing connection from posting.)
 
 ### 1b. Contacts
 
@@ -111,8 +124,13 @@ This is your record of who is who; it is separate from portal login access (Step
 
 ### 1c. Guidelines
 
-**Brand → Guidelines.** Add brand colors (name, hex, usage) and fonts (name, usage). This tab also
-collects notes you save out of the AI tools, so it becomes the accumulated brand knowledge over time.
+**Brand → Guidelines.** Add brand colors (name, hex, usage) and fonts (name, optional URL, usage).
+The **Save Guidelines** button only appears once you have changed something, so do not go looking for
+it on an untouched tab. This tab also grows a **Saved AI Notes** card as you use **Save to Brand** on
+AI output, so it becomes the accumulated brand knowledge over time.
+
+The first color you add becomes this brand's dot in the calendar's brand filter — put the primary
+color first.
 
 ### 1d. Assets
 
@@ -134,8 +152,10 @@ handshake: click Connect and authorize on the platform.
   personal-profile posting. If you administer several, you are returned to this tab with a picker;
   choose the organization for this brand.
 
-**Verify:** `/settings?section=social-media` lists every brand with a green dot against each
-connected platform. Anything grey is not connected and will not publish.
+**Verify:** back on **Brand → Social**, a connected card says so. For the whole roster at once,
+`/settings?section=social-media` lists every brand with a badge per platform — green with a dot for
+connected, plain grey for not. That panel is **admin-only**; if you are a manager, check brand by
+brand on the Social tab instead.
 
 ---
 
@@ -144,17 +164,21 @@ connected platform. Anything grey is not connected and will not publish.
 **Where:** `/ai` → **Brand Strategy**.
 
 This is the highest-leverage twenty minutes in the whole setup, and it is easy to skip because
-nothing forces you into it. Every AI tool reads this. Define:
+nothing forces you into it. Every AI tool reads this. Brand Strategy is the one card on `/ai` that
+**generates nothing** — it is a form you fill in, with a Save button. Define:
 
 - **Content pillars** — the 3–5 themes this client posts about, each with keywords.
 - **Audience personas** — demographics, pain points, goals, preferred platforms.
 - **Tone profile** — voice, tone, a do list, a don't list, and sample phrases. The sample phrases do
   most of the work in making generated copy sound like the client.
 - **Objectives and KPIs** — what this engagement is being measured on.
+- **Competitive notes** — who you are writing against.
 
-**Verify:** open any AI tool (Ad Copy Generator, CTA Suggestions) and select the brand. A blue
-**"Context loaded"** banner appears listing your pillars, personas, and tone. **No banner means the
-AI is writing with no knowledge of your client** — it is not an error, just generic output.
+**Verify:** open one of the generating tools (Ad Copy Generator, CTA Suggestions) and select the
+brand. A blue **"Context loaded:"** line appears under the brand select. Read what it lists, not just
+that it is there: it should name content pillars, personas and a tone. A line that says only
+`4 platforms` means the brand has no strategy saved and **the AI is writing with no knowledge of your
+client** — not an error, just generic output.
 
 ---
 
@@ -163,44 +187,58 @@ AI is writing with no knowledge of your client** — it is not an error, just ge
 **Where:** **Brand → Knowledge Base**, or the global `/knowledge-base`.
 
 Put in whatever you would otherwise have to re-explain every week: the client's existing brand book,
-past campaign results, product one-pagers, tone examples, FAQs. You can upload files, paste text, or
-import from a URL.
+past campaign results, product one-pagers, tone examples, FAQs.
+
+**Add Knowledge** opens a dialog with eight tabs. Three take raw material — **Upload File**, **Paste
+Text**, **Import URL**. The other five are structured forms — **Customer Persona**, **Strategy**,
+**Competitor**, **Campaign**, **SOP / Process** — which ask the right questions for that kind of
+knowledge and are the only documents that a share link can render properly later.
 
 Documents are embedded for retrieval, which powers semantic search and lets the AI answer from the
 client's own material rather than from general knowledge.
 
-### Which shelf a document goes on
+### The one field that decides who can read a document
 
-Every document is filed at one of three scopes, chosen when you add it:
+Every tab in that dialog has two controls side by side, and **only one of them matters for
+isolation**:
 
-| Scope | Holds | Who reads it |
-| --- | --- | --- |
-| **agency** | How *you* work — SOPs, pricing, templates, process | **Every** client's work |
-| **brand** | One client's material — voice, personas, competitors | Only that client |
-| **project** | One engagement's material | Only that engagement |
+| Control | What it actually does |
+| --- | --- |
+| **Assign to Brand** | **This is the boundary.** Retrieval for a brand reads that brand's documents plus anything left as *No brand (agency-wide)*, and never another client's. |
+| **Scope** (Agency / Brand / Project) | A label used for filtering and organising the list. It plays **no part** in retrieval. |
 
-This is enforced, not advisory. When an AI tool produces work for a brand, retrieval reads **that
-brand's documents plus your agency-wide documents, and never another client's**. So your own process
-knowledge improves every client's output while one client's material can never surface in another's.
+So: put client material on the client's brand. Leave your own SOPs, pricing and templates as **No
+brand (agency-wide)** — those are read into every client's work, which is exactly what you want for
+process knowledge and exactly what you do not want for anything a client handed you.
 
-The hub at `/knowledge-base` is the librarian's view over all three shelves; a brand's **Knowledge
-Base** tab shows only that brand's, and has its own **Add Knowledge** button.
+Setting Scope to *Brand* while leaving **Assign to Brand** empty does not isolate anything. That is
+the mistake to avoid.
 
-**Verify:** the document's status turns to processed and it comes back when you search for a phrase
-that appears inside it. If it uploads but never becomes searchable, `OPENAI_API_KEY` is missing.
+The hub at `/knowledge-base` is the librarian's view over everything; a brand's **Knowledge Base**
+tab shows only that brand's, and has its own **Add Knowledge** button that fills the brand in for you.
+
+**Verify:** the card's status badge goes from **Processing** to **Ready** with a segment count, and
+the document comes back when you ask the purple **Ask Knowledge Base** card about a phrase inside it.
+**No Text** means nothing could be extracted (a scanned image, typically); **Failed** gives you a
+retry button on hover. If everything sticks at Processing, `OPENAI_API_KEY` is missing.
 
 ---
 
 ## Step 4 — Set the project up correctly
 
-**Where:** `/projects/{project}` → **Settings**, or `/projects/new` for the next one.
+**Where:** `/projects/new`. Type is the first thing it asks for.
 
-**Project type decides which tabs exist, and it is the decision most worth getting right.**
+**Project type decides which tabs exist, it is chosen at creation, and it cannot be changed
+afterwards.** The Settings dialog covers name, description, status and dates — there is no type
+field, and no API to change it. Getting this right is the decision most worth slowing down for.
+
+(The creation form calls the first one **Content Ops**; everywhere else — badges, filters — it reads
+**Content Operations**. Same thing.)
 
 | Type | Gives you | Right when |
 | --- | --- | --- |
-| **Content Operations** | Kanban board, task **Content** tab, publishing queue | Social and content only |
-| **Web Build** | Phase tracker, task **Deliverable** tab | Website only |
+| **Content Operations** | Board tab, task **Content** tab, publishing queue | Social and content only |
+| **Web Build** | Phases tab, task **Files** tab (deliverables) | Website only |
 | **Full Service** | Both — board, phases, content, and deliverables | Social **and** website work in one project |
 
 Your client is social media **plus** website content. That means either:
@@ -209,14 +247,19 @@ Your client is social media **plus** website content. That means either:
 - **two projects** on the same brand — one Content Operations for social, one Web Build for the site.
 
 Two projects keeps reporting clean and lets the website work finish and close while social runs on.
-One Full Service project keeps everything in a single room. Either works; pick one deliberately,
-because switching later means re-homing tasks.
+One Full Service project keeps everything in a single room. Either works; pick deliberately.
 
-> If your project is currently Content Operations and the website work needs deliverables and
-> phases, change the type now — before you have tasks to move.
+> If you already created the project as **Content Ops** and now need phases and deliverables, you
+> cannot convert it. Create a new **Full Service** or **Web Build** project and move the work across
+> — which is much cheaper to do on day one than on day sixty. **Full Service is the safe default**
+> when you are unsure.
 
-Also set, in the same dialog: **description**, **status** (`Active` — not `Draft`, which is the state
-that makes a project look inert), and **start / end dates**, which is what the Timeline view draws.
+The creation form also takes **description** and **start / end dates**, which is what the Timeline
+view draws, plus **Service Templates** — tick Website, SEO, Content, Social Media, Paid Ads and so on
+to have the task-selection drawer open on those services straight after creation (Step 5).
+
+New projects are created **Active**. If you later set the status to `Draft` in Settings the project
+looks inert, and Timeline only draws `Active` projects — so leave it Active.
 
 ---
 
@@ -228,18 +271,25 @@ An empty project is why the Overview reads 0/0/0/0. Three ways to fill it, in or
 
 ### From the task library (start here)
 
-The system ships with a library of task templates across ten service types — social, content,
-website, SEO, paid ads, email, branding, CRO, analytics, and strategy. Open the task drawer from the
-Tasks tab, pick **Social** and **Content** (and **Website** if this project covers the site), and add
-the templates that fit. Each template carries a phase, a type, and an estimated hours figure, so your
-capacity numbers work from day one.
+The system ships with a library of task templates across ten service types — Website, SEO, Content,
+Social Media, Paid Ads, Email Marketing, Branding, CRO, Analytics, Strategy. Press **Add from
+Library** on the Tasks tab to open *Add Tasks from Library*, pick **Social Media** and **Content**
+(and **Website** if this project covers the site), tick the templates that fit and press **Add N
+Tasks**. The footer keeps a running `N tasks selected · Nh total`.
 
-This is the reliable path. Use it.
+Each template carries a phase, a task type and an estimated hours figure, and adding it creates the
+phase if the project does not have it yet — so your capacity numbers work from day one.
+
+This is the reliable path. Use it. (If you ticked services on the creation form, this drawer already
+opened for you and is already filtered to them.)
+
+You can also browse the whole catalogue at `/task-library` and use **Add to Project** there.
 
 ### Manual tasks
 
-**Create Custom Task** for anything the library does not cover — recurring monthly reporting, a
-one-off campaign, client-specific rituals.
+On an empty Tasks tab the second button is **Create Custom Task**; once there are tasks it reads
+**Create Task**. Same dialog. Use it for anything the library does not cover — recurring monthly
+reporting, a one-off campaign, client-specific rituals.
 
 ### From an AI-generated brief
 
@@ -249,13 +299,14 @@ into a task list.
 
 To use it, the kickoff meeting needs a transcript and must be marked completed:
 
-1. Open the meeting → **Transcript** tab → paste the transcript, or upload the text file your
-   meeting tool exported (`.txt`, `.vtt`, `.srt` — Zoom, Meet and Teams all export one of these).
-2. Leave **"Also mark this meeting completed"** ticked. Intake only reads transcripts from completed
-   meetings, so an un-completed one stays invisible to it.
+1. Open the meeting → **Transcript** tab → paste the transcript, or **Upload file** for the text your
+   meeting tool exported (`.txt`, `.vtt`, `.srt`, `.md` — Zoom, Meet and Teams all export one of
+   these). Nothing is captured automatically; this step is always manual.
+2. Leave **"Also mark this meeting completed"** ticked. The Intake tab only offers you completed
+   meetings that have a transcript, so an un-completed one stays invisible to it.
 3. Project → **Intake & Briefs** → pick the meeting → **Extract**.
-4. Review the extracted intake, approve it, generate a brief per service, then generate tasks from
-   each approved brief.
+4. Review the extracted intake and approve it, then **Generate All Briefs**, and on each brief
+   **Approve** followed by **Generate Tasks**.
 
 It is worth doing when a kickoff call covered a lot of ground. For a straightforward engagement the
 task library is faster.
@@ -267,18 +318,20 @@ task library is faster.
   reminder cron.
 - **Estimate hours** if you want the Team Workload panel to mean anything.
 
-**Verify:** the project Overview now shows a real task count, the Status Breakdown has bars, and Team
-Workload lists people rather than "No tasks assigned yet."
+**Verify:** the project Overview now shows a real **Total Tasks** figure, **Status Breakdown** has
+bars rather than "No tasks to display", and **Team Workload** lists people rather than "No tasks
+assigned yet".
 
 ---
 
 ## Step 6 — Bring your team in
 
-**Where:** `/team` → **Invite**.
+**Where:** `/team` → **Invite Member**.
 
-Invite by email with a role. The hierarchy is `admin > manager > creator > developer > viewer`.
-**Inviting, changing roles, and removing members are admin-only** — a manager can run projects but
-cannot grow the team.
+Enter an email and a role, optionally a department and job title, and press **Send Invitation**. The
+hierarchy is `admin > manager > creator > developer > viewer`. **Inviting, changing roles, removing
+members and managing departments are admin-only** — a manager can run projects but cannot grow the
+team, and will not see the button at all.
 
 | Role | Can |
 | --- | --- |
@@ -288,10 +341,23 @@ cannot grow the team.
 | **Developer** | Same working access, oriented to build work |
 | **Viewer** | Read only |
 
-Project settings, deletion, and client access grants are manager-and-above — a creator will not see
-the **Settings** button on a project at all.
+Project settings, deletion, invoices, and client access grants are manager-and-above — a creator will
+not see the **Settings** button on a project at all.
 
-Pending invitations are listed on the same page, and can be cancelled there.
+**There is no "client" option in that role list, and that is deliberate.** Client is a real role, but
+it is granted per brand from the brand's own page, not from Team. Step 7 is where that happens.
+
+Three more things about invitations:
+
+- The link **expires after seven days**. Sending a fresh invitation to the same address cancels the
+  previous one.
+- Once anything is outstanding, admins get a **Pending invitations** card above the member list
+  showing each address, its role and its expiry. **Cancel** kills the link immediately.
+- The invite is refused if it would take you past your plan's seat limit — three members on Starter,
+  ten on Pro, unlimited on Agency.
+
+> Analytics, the AI tools and the knowledge base are **not** role-gated. Everyone in the organization
+> can open them. The real gates are the ones above, plus invoices (manager) and billing (admin).
 
 ---
 
@@ -303,21 +369,30 @@ The portal is what makes approvals stop happening in email. Your client signs in
 brand, reviews what is waiting, and approves or asks for changes — and those actions move the task
 in your board automatically.
 
+Granting access is manager-and-above.
+
 **The client must already have an account before you can grant access.** There is no client
-invitation flow: `Grant Access` looks up an existing user by email address and fails with "No user
-found with that email" otherwise. So the sequence is:
+invitation flow: `Grant Access` looks up an existing user by email address and fails with **"No user
+found with that email. They must sign up first."** otherwise. So the sequence is:
 
 1. The client creates an account at `/signup`.
 2. You grant that email access under **Brand → Client Access**.
-3. They land on the portal at `/portal` and see the brand.
+3. They sign in and land on `/portal`.
 
-Note that `/signup` also creates an organization for whoever signs up. Portal access is granted per
-brand and works regardless, but it does mean your client's account is not a member of your agency
-organization — which is what you want, and also why they cannot be invited through `/team`.
+Note that `/signup` asks for an organization name and creates one for whoever signs up. Portal access
+is granted per brand and works regardless, but it does mean your client's account is not a member of
+your agency organization — which is what you want, and also why they cannot be invited through
+`/team`.
 
-**What the client sees:** content sitting in **Client Review** for their brand, with Approve and
-Request Changes on each item, plus project milestones for active projects. Nothing else. They cannot
-see other brands, your internal comments, or your board.
+**What the client sees:** `/portal` is a brand picker headed **My Brands**. Opening their brand gives
+three tabs:
+
+- **Content Review** — every task sitting in **Client Review** for that brand, with **Approve** and
+  **Request Changes**, and any deliverables attached to the task shown alongside.
+- **Project Milestones** — your phases per project, with "n of m phases complete".
+- **Invoices** — the invoices you have sent them, with a PDF download.
+
+Nothing else. They cannot see other brands, your internal comments, or your board.
 
 ---
 
@@ -326,23 +401,28 @@ see other brands, your internal comments, or your board.
 Do this once, end to end, before you onboard the client. It exercises every dependency above and
 tells you exactly where your setup is thin.
 
-1. **Create or pick a task** in the project. On a Content Operations or Full Service project the task
-   detail panel has a **Content** tab.
+1. **Create or pick a task** in the project. On a Content Ops or Full Service project the task detail
+   panel has a **Content** tab.
 2. **Open the Content tab and add a content item.** Choose the platform, write the body, add hashtags
-   and media. Edits are versioned, so you can add a change note and roll back.
+   and media. Every save is versioned: type into the **Change note (optional)** box next to **Save**,
+   and **Version History** lists the earlier versions with a **Restore** button on each.
 3. **Move the task to Internal Review.** Your team reviews on the board or in `/queue`.
 4. **Move it to Client Review.** It now appears in the client's portal.
 5. **Have the client approve.** The task flips to **Approved** and lands in the Approved column of
    `/queue`. If they request changes instead, it drops back to **In Progress** with their comment
    attached.
-6. **Schedule it.** In `/queue`, drag from Approved to Scheduled and pick a time — or set the
-   schedule on the content item directly. The task moves to **Scheduled** automatically.
-7. **Publish.** Either wait for `/api/cron/publish-scheduled` to fire, or use **Publish Now** to push
-   it immediately.
+6. **Schedule it.** In `/queue`, drag the card from Approved onto Scheduled — or use its **Schedule**
+   button — and pick a date and time. The task moves to **Scheduled** automatically.
+7. **Publish.** Either wait for the publish job (every fifteen minutes), or press the button on the
+   scheduled card. **Which button you get tells you whether your setup is real:** with a live
+   connection for that platform you get **Publish Now**, which actually posts. Without one you get a
+   plain **Publish**, which only stamps the item as published inside Agency Beats. If you are seeing
+   **Publish**, go back to Step 1e.
 
-**Verify:** the item reaches the Published column, and the publish log on the item shows a success
-with the platform's post ID. A failure is recorded there too, with a retry action — that log is the
-first place to look whenever a post does not appear.
+**Verify:** the item reaches the Published column, and the history icon on the card opens **Publish
+History** showing a **Success** badge with a **View post** link through to the live post. Failures
+are recorded there too with the error message and a **Retry** button — that log is the first place to
+look whenever a post does not appear.
 
 ---
 
@@ -367,19 +447,28 @@ the platforms' own dashboards.
 
 ### Billing the client
 
-**`/invoices`.** Create an invoice, add line items, set currency and tax, and send it — the client
-gets a PDF by email and sees it in their portal. Marking it **Paid** is you recording that they
-settled it; no money moves through the app.
+**`/invoices`** — manager or admin. **New invoice** takes the client, currency, issue and due dates,
+an optional tax percentage, line items and notes, and saves as a draft; nothing is visible to the
+client until you use **Send to client**, which renders the PDF on the server, stores it, and emails
+it to the brand's primary contact. Marking it **Paid** is you recording that they settled it; no
+money moves through the app.
 
-For a retainer, use the **Recurring** tab instead of raising the same invoice by hand every month.
-A schedule issues it every period automatically. Two things to know:
+The lifecycle is deliberately strict: drafts can be edited or deleted; a sent invoice can only be
+marked paid or voided; a paid invoice cannot be voided; voiding keeps the number so the sequence
+never has gaps.
+
+For a retainer, use the **Recurring** tab and **New retainer** instead of raising the same invoice by
+hand. It issues monthly, quarterly or yearly. Three things to know:
 
 - Invoices arrive as **drafts** unless you turn on **Send automatically**, so nothing reaches the
-  client without you looking at it first.
-- The billing day is capped at the 28th, so it exists in every month and never drifts.
+  client without you looking at it first. With it on, each one is rendered, stored and emailed
+  unattended — so make sure the brand has a contact with an email address, or the run reports it as
+  undelivered.
+- The billing **Day** is capped at 28, so it exists in every month and never drifts.
+- **Ends (optional)** closes the schedule out on a date.
 
-A schedule that is due shows a banner with **Generate due invoices**, so you can always issue on
-demand rather than waiting for the scheduler.
+The daily scheduled job issues due retainers on its own. A schedule that is due also shows an amber
+banner with **Generate due invoices**, so you can always issue on demand.
 
 ---
 
@@ -392,19 +481,21 @@ nothing if it is missing.
 
 - [ ] Brand has a description and website URL
 - [ ] **Platforms are ticked** for every network you will post to
-- [ ] Client contacts added
+- [ ] Client contacts added, **one of them marked Primary and holding an email address** (this is who
+      invoices are sent to)
 - [ ] Colors, fonts, and logo/assets uploaded
-- [ ] Social accounts connected — green dots at `/settings?section=social-media`
+- [ ] Social accounts connected — a connected card on Brand → Social for each platform
 
 **Voice and knowledge**
 
 - [ ] Brand Strategy has pillars, at least one persona, and a tone profile
-- [ ] "Context loaded" banner appears in the AI tools for this brand
-- [ ] Key client documents uploaded to the Knowledge Base and searchable
+- [ ] The "Context loaded" line in the AI tools names pillars and personas, not just platforms
+- [ ] Key client documents uploaded to the Knowledge Base, **Assign to Brand set to this client**,
+      and status **Ready**
 
 **Project**
 
-- [ ] Project type matches the work (Full Service, or two projects)
+- [ ] Project type matches the work (Full Service, or two projects) — it cannot be changed later
 - [ ] Status is **Active**, with start and end dates set
 - [ ] Tasks added from the library, not an empty board
 - [ ] Every task has an assignee and a due date
@@ -419,14 +510,21 @@ nothing if it is missing.
 **The loop**
 
 - [ ] One content item taken from draft to Published
-- [ ] Publish log shows a success with a platform post ID
+- [ ] The scheduled card offered **Publish Now**, not the plain **Publish**
+- [ ] Publish History shows a Success with a working **View post** link
 - [ ] A scheduled item published on its own — proving the cron is actually running
 
 ---
 ## Current limitations
 
-Verified against the codebase on 2026-07-25. Everything previously listed here as unwired has since
+Verified against the codebase on 2026-07-30. Everything previously listed here as unwired has since
 been built; what remains are genuine boundaries of what the product does, not missing plumbing.
+
+### Nothing records or transcribes your calls
+
+Meetings give you a video room and somewhere to keep the transcript. They do not produce one. Every
+transcript in the system was pasted or uploaded by a person, which matters because the Intake &
+Briefs chain in Step 5 cannot start without one.
 
 ### Analytics is your delivery data, not social performance
 
