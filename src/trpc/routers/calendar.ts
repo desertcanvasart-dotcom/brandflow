@@ -240,7 +240,7 @@ export const calendarRouter = createTRPCRouter({
 
       // Get organizer's email
       const { data: { user } } = await ctx.supabase.auth.getUser()
-      const organizerEmail = user?.email ?? 'noreply@agencybeats.app'
+      const organizerEmail = user?.email ?? 'noreply@agencybeats.com'
 
       // Generate ICS file
       const icsContent = generateICSFile({

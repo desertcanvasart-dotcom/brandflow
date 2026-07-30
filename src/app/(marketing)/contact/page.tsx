@@ -30,7 +30,7 @@ const contactInfo = [
   {
     icon: Mail,
     label: 'Email',
-    value: 'hello@agencybeats.app',
+    value: 'hello@agencybeats.com',
     detail: 'We reply within 24 hours',
   },
   {

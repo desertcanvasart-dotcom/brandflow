@@ -75,7 +75,7 @@ const sections = [
     icon: Globe,
     title: 'Base URL',
     description:
-      'All endpoints are served from https://api.agencybeats.app/v1 with TLS 1.3 encryption.',
+      'All endpoints are served from https://api.agencybeats.com/v1 with TLS 1.3 encryption.',
   },
   {
     icon: FileJson,
@@ -185,7 +185,7 @@ export default function ApiDocsPage() {
                 </div>
               </div>
               <pre className="p-5 text-sm text-slate-300 overflow-x-auto">
-                <code>{`curl -X GET https://api.agencybeats.app/v1/brands \\
+                <code>{`curl -X GET https://api.agencybeats.com/v1/brands \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -H "Content-Type: application/json"
 

@@ -392,7 +392,7 @@ export default function ClientPortalGuidePage() {
       intro="The Client Portal is one of the most powerful features in Agency Beats. It bridges the gap between your agency and your clients by providing a single, branded space for approvals, feedback, reporting, and collaboration. This guide covers everything from initial setup to advanced best practices."
       sections={sections}
       footerContact={{
-        email: 'support@agencybeats.app',
+        email: 'support@agencybeats.com',
         text: 'Need help setting up your client portal? Our support team is here to assist. Reach out at',
       }}
     />

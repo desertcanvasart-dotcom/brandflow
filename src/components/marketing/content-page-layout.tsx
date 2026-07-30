@@ -159,7 +159,7 @@ export function ContentPageLayout({
   footerContact,
 }: ContentPageLayoutProps) {
   const contact = footerContact ?? {
-    email: 'legal@agencybeats.app',
+    email: 'legal@agencybeats.com',
     text: 'If you have any questions about this policy, please contact us at',
   }
 

@@ -11,7 +11,7 @@ function ensureInitialized() {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     webPushModule = require('web-push')
     webPushModule!.setVapidDetails(
-      `mailto:${process.env.VAPID_CONTACT_EMAIL ?? 'support@agencybeats.app'}`,
+      `mailto:${process.env.VAPID_CONTACT_EMAIL ?? 'support@agencybeats.com'}`,
       process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
       process.env.VAPID_PRIVATE_KEY!,
     )
