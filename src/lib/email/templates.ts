@@ -29,6 +29,52 @@ function actionButton(url: string, label: string): string {
   return `<a href="${url}" style="display:inline-block;padding:10px 20px;background:#18181b;color:#ffffff;border-radius:6px;text-decoration:none;font-size:14px;font-weight:500;margin-top:16px;">${label}</a>`
 }
 
+/**
+ * Account emails. These are the ones Supabase Auth would otherwise send from
+ * its own mailer; we render and deliver them ourselves so every message the
+ * product sends looks the same and goes out through one provider.
+ */
+export function passwordResetEmail(params: {
+  resetUrl: string
+  expiresInMinutes: number
+}): { subject: string; html: string } {
+  return {
+    subject: 'Reset your Agency Beats password',
+    html: wrapEmailHtml('Reset your password', `
+      <p style="color:#3f3f46;font-size:14px;line-height:1.6;margin:0;">
+        Someone asked to reset the password for this account. Use the button
+        below to choose a new one. The link works once and expires in
+        ${params.expiresInMinutes} minutes.
+      </p>
+      ${actionButton(params.resetUrl, 'Choose a new password')}
+      <p style="color:#71717a;font-size:13px;line-height:1.6;margin:24px 0 0;">
+        If this was not you, nothing has changed and you can ignore this email.
+      </p>
+    `),
+  }
+}
+
+export function invitationEmail(params: {
+  inviteUrl: string
+  organizationName: string
+  invitedByName: string
+  expiresInDays: number
+}): { subject: string; html: string } {
+  return {
+    subject: `You've been invited to ${params.organizationName} on Agency Beats`,
+    html: wrapEmailHtml('You have been invited', `
+      <p style="color:#3f3f46;font-size:14px;line-height:1.6;margin:0;">
+        <strong>${params.invitedByName}</strong> invited you to join
+        <strong>${params.organizationName}</strong> on Agency Beats.
+      </p>
+      ${actionButton(params.inviteUrl, 'Accept invitation')}
+      <p style="color:#71717a;font-size:13px;line-height:1.6;margin:24px 0 0;">
+        This invitation expires in ${params.expiresInDays} days.
+      </p>
+    `),
+  }
+}
+
 export function taskAssignedEmail(params: {
   taskTitle: string
   projectName: string

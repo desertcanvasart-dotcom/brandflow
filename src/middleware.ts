@@ -1,7 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
 
-const publicPaths = ['/login', '/signup', '/auth/callback', '/invite', '/docs', '/contact', '/about', '/privacy', '/terms', '/cookies', '/guide', '/']
+// `/auth/confirm` and `/reset-password` have to be reachable signed out —
+// that is the entire point of a password reset.
+const publicPaths = ['/login', '/signup', '/auth/callback', '/auth/confirm', '/forgot-password', '/reset-password', '/invite', '/docs', '/contact', '/about', '/privacy', '/terms', '/cookies', '/guide', '/']
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl

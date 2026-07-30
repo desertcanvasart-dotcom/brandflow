@@ -3,6 +3,9 @@ import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, publicProcedure, orgProcedure } from '../init'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { slugify } from '@/lib/utils'
+import { sendEmail } from '@/lib/email/send'
+import { passwordResetEmail } from '@/lib/email/templates'
+import { rateLimit } from '@/lib/rate-limit'
 import type { Database } from '@/types/database'
 
 type OrgRow = Database['public']['Tables']['organizations']['Row']
@@ -110,6 +113,53 @@ export const authRouter = createTRPCRouter({
       })
 
       return { organizationId: org.id }
+    }),
+
+  /**
+   * Email a password reset link.
+   *
+   * Supabase owns the credential, so it has to mint the token — but it does
+   * not send the mail. generateLink gives us a one-time token_hash without
+   * dispatching anything, and delivery goes out through Resend like every
+   * other email the product sends.
+   *
+   * Always reports success. Saying "no account with that email" would turn
+   * this into a membership oracle for anyone who can type an address.
+   */
+  requestPasswordReset: publicProcedure
+    .input(z.object({ email: z.string().email() }))
+    .mutation(async ({ input }) => {
+      const email = input.email.trim().toLowerCase()
+
+      // Three per address per fifteen minutes. Someone who knows a colleague's
+      // address should not be able to fill their inbox with reset mail.
+      const { allowed } = rateLimit(`pwreset:${email}`, 3, 15 * 60 * 1000)
+      if (!allowed) return { ok: true }
+
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+
+      const { data, error } = await supabaseAdmin.auth.admin.generateLink({
+        type: 'recovery',
+        email,
+      })
+
+      // No such user is the expected case for a typo'd address, not a fault.
+      if (error || !data.properties?.hashed_token) return { ok: true }
+
+      const params = new URLSearchParams({
+        token_hash: data.properties.hashed_token,
+        type: 'recovery',
+        next: '/reset-password',
+      })
+
+      const { subject, html } = passwordResetEmail({
+        resetUrl: `${appUrl}/auth/confirm?${params.toString()}`,
+        expiresInMinutes: 60,
+      })
+
+      await sendEmail({ to: email, subject, html })
+
+      return { ok: true }
     }),
 
   me: orgProcedure.query(async ({ ctx }) => {
