@@ -1,7 +1,8 @@
 import { z } from 'zod/v4'
 import { resend } from '@/lib/email/client'
+import { FROM_EMAIL } from '@/lib/email/send'
 
-const CONTACT_INBOX = 'hello@agencybeats.app'
+const CONTACT_INBOX = 'hello@agencybeats.com'
 
 const schema = z.object({
   firstName: z.string().min(1).max(100),
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
 
   try {
     await resend.emails.send({
-      from: 'Agency Beats <noreply@agencybeats.app>',
+      from: FROM_EMAIL,
       to: CONTACT_INBOX,
       replyTo: email,
       subject: `[${subject}] Contact form — ${name}`,

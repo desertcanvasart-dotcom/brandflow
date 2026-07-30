@@ -3,13 +3,11 @@ import { resend } from '@/lib/email/client'
 import { putObject } from '@/lib/r2/put'
 import { renderInvoicePdf, type InvoicePdfData } from './pdf'
 import { formatMoney } from '@/lib/money'
+import { FROM_EMAIL } from '@/lib/email/send'
 import type { Database } from '@/types/database'
 
 type InvoiceRow = Database['public']['Tables']['invoices']['Row']
 type LineItemRow = Database['public']['Tables']['invoice_line_items']['Row']
-
-const FROM_EMAIL =
-  process.env.EMAIL_FROM ?? 'Agency Beats <noreply@agencybeats.app>'
 
 export interface DeliverResult {
   pdfUrl: string

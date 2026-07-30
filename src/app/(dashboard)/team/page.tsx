@@ -163,8 +163,17 @@ export default function TeamPage() {
 
   // Mutations
   const inviteMutation = trpc.member.invite.useMutation({
-    onSuccess: () => {
-      toast.success('Invitation sent')
+    onSuccess: (result) => {
+      // The invitation exists either way; only the email may have failed. Say
+      // which, so nobody waits on a message that was never delivered.
+      if (result.delivery.delivered) {
+        toast.success('Invitation sent')
+      } else {
+        toast.warning(
+          'Invitation created, but the email could not be sent. Share the invite link from the pending list instead.',
+          { description: result.delivery.error ?? undefined },
+        )
+      }
       utils.member.listInvitations.invalidate()
       setInviteOpen(false)
       setInviteEmail('')
