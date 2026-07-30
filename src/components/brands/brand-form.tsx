@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -162,9 +163,12 @@ export function BrandForm({ brand }: BrandFormProps) {
             <Label>Logo</Label>
             <div className="flex items-center gap-4">
               {logoUrl ? (
-                <img
+                <Image
                   src={logoUrl}
                   alt={`${name || 'Brand'} logo`}
+                  width={56}
+                  height={56}
+                  unoptimized
                   className="h-14 w-14 rounded-lg border object-cover"
                 />
               ) : (

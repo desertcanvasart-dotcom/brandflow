@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   LayoutDashboard,
   Building2,
@@ -7,6 +8,7 @@ import {
   Bot,
   Settings,
 } from "lucide-react";
+import logo from "../../../public/logo.png";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", active: true },
@@ -92,7 +94,7 @@ export function DashboardMockup() {
         {/* Sidebar */}
         <div className="hidden w-44 shrink-0 border-r border-white/5 bg-[#0D1117] sm:block">
           <div className="p-3">
-            <img src="/logo.png" alt="Agency Beats" className="h-6 w-auto rounded-sm" />
+            <Image src={logo} alt="Agency Beats" className="h-6 w-auto rounded-sm" />
           </div>
           <nav className="space-y-0.5 px-2">
             {navItems.map((item) => (

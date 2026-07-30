@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
+import logo from '../../../public/logo.png'
 import {
   LayoutDashboard,
   Building2,
@@ -37,7 +39,7 @@ export function SuperAdminSidebar() {
     <Sidebar>
       <SidebarHeader className="border-b px-4 py-3">
         <Link href="/super-admin" className="flex items-center gap-2">
-          <img src="/logo.png" alt="Agency Beats" className="h-10 w-auto rounded" />
+          <Image src={logo} alt="Agency Beats" className="h-10 w-auto rounded" />
           <div>
             <span className="font-semibold text-lg">Agency Beats</span>
             <span className="block text-xs text-muted-foreground">Super Admin</span>

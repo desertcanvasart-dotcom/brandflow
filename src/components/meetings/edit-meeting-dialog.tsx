@@ -79,7 +79,7 @@ export function EditMeetingDialog({ open, onOpenChange, meeting }: EditMeetingDi
       toast.success('Meeting updated')
       onOpenChange(false)
     },
-    onError: (err: any) => toast.error(err.message),
+    onError: (err) => toast.error(err.message),
   })
 
   function handleSubmit(e: React.FormEvent) {

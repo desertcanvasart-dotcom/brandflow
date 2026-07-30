@@ -153,8 +153,8 @@ export function ImportTranscriptModal({ roomId, trigger, onImported }: ImportTra
       toast.success('Transcript imported successfully')
       onImported?.()
       resetAndClose()
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to import transcript')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to import transcript')
     } finally {
       setImporting(false)
     }

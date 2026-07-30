@@ -1,7 +1,6 @@
 'use client'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { trpc } from '@/trpc/client'
 import { TASK_STATUS_LABELS, TASK_STATUS_COLORS } from '@/lib/constants'
 import { CheckCircle2, Clock, AlertCircle, Users, BarChart3 } from 'lucide-react'
@@ -36,7 +35,6 @@ export function ProjectOverview({ projectId }: { projectId: string }) {
     if (!t.due_date) return false
     return new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'published'
   }).length
-  const assignedMembers = new Set(allTasks.map((t) => t.assignee_id).filter(Boolean)).size
 
   // Status breakdown
   const statusCounts: Partial<Record<TaskStatus, number>> = {}

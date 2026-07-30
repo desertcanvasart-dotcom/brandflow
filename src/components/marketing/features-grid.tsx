@@ -12,11 +12,8 @@ import {
   BookOpen,
   Check,
   Mail,
-  CalendarDays,
   Library,
-  Pencil,
   KeyRound,
-  ScrollText,
 } from "lucide-react"
 
 interface FeatureCard {

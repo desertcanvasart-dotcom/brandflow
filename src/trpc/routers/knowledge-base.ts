@@ -8,7 +8,6 @@ import type { Database, Json } from '@/types/database'
 
 type KBDocumentRow = Database['public']['Tables']['knowledge_base_documents']['Row']
 type KBVersionRow = Database['public']['Tables']['knowledge_document_versions']['Row']
-type HubspotConnectionRow = Database['public']['Tables']['hubspot_connections']['Row']
 
 const categoryEnum = z.enum([
   'general',

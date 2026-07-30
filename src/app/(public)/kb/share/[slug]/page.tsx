@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useParams } from 'next/navigation'
+import NextLink from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,6 +10,9 @@ import { Badge } from '@/components/ui/badge'
 import { Loader2, Lock, Clock, Globe, Eye } from 'lucide-react'
 import { trpc } from '@/trpc/client'
 import { StructuredDisplay } from '@/components/knowledge-base/display/structured-display'
+import type { Database } from '@/types/database'
+
+type KBDocumentRow = Database['public']['Tables']['knowledge_base_documents']['Row']
 
 const CONTENT_TYPE_LABELS: Record<string, string> = {
   persona: 'Customer Persona',
@@ -126,7 +130,7 @@ export default function PublicSharePage() {
                 doc={{
                   content_type: data.contentType,
                   structured_data: data.structuredData,
-                } as any}
+                } as KBDocumentRow}
               />
             ) : (
               <p className="text-muted-foreground text-sm">
@@ -170,9 +174,9 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto max-w-3xl px-4 py-4 text-center">
           <p className="text-xs text-muted-foreground">
             Powered by{' '}
-            <a href="/" className="hover:underline font-medium">
+            <NextLink href="/" className="hover:underline font-medium">
               Agency Beats
-            </a>
+            </NextLink>
           </p>
           {/* STAGE_B: Google Analytics integration for public pages */}
         </div>

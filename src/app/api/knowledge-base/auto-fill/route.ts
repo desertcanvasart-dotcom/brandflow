@@ -84,10 +84,6 @@ const SCHEMA_DESCRIPTIONS: Record<KBContentType, string> = {
   sop: 'standard operating procedure (SOP)',
 }
 
-// ── Confidence schema (returned alongside extracted data) ─────────────
-
-const confidenceSchema = z.record(z.string(), z.enum(['high', 'medium', 'low']))
-
 // ── URL text extraction ───────────────────────────────────────────────
 
 async function extractTextFromUrl(url: string): Promise<string> {

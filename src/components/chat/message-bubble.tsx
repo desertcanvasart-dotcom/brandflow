@@ -74,7 +74,6 @@ export function MessageBubble({
   isOwn,
   projectId,
   channelId,
-  currentUserId,
   reactions,
   onOpenThread,
   onCreateTask,

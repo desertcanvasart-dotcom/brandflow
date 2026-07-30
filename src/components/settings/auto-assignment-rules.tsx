@@ -25,7 +25,6 @@ import {
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 
-import { Badge } from '@/components/ui/badge'
 import { SERVICE_TYPE_LABELS } from '@/types/enums'
 import { TASK_TYPE_LABELS } from '@/lib/constants'
 

@@ -54,7 +54,7 @@ export function ShareDocumentDialog({
   const utils = trpc.useUtils()
 
   const createShareMutation = trpc.knowledgeBase.createShareLink.useMutation({
-    onSuccess: (data) => {
+    onSuccess: () => {
       toast.success('Share link created')
       utils.knowledgeBase.list.invalidate()
       utils.knowledgeBase.getById.invalidate()

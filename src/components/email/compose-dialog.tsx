@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Send, Loader2, X, Plus } from 'lucide-react'
+import { Send, Loader2, X } from 'lucide-react'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import {

@@ -5,9 +5,9 @@ import {
   PieChart, Pie, Cell,
   AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  type PieSectorDataItem, type TooltipPayloadEntry,
 } from 'recharts'
 import { PieChartIcon, TrendingUp } from 'lucide-react'
-import { TASK_STATUS_LABELS } from '@/lib/constants'
 import type { TaskStatus } from '@/types/enums'
 
 interface StatusData {
@@ -23,12 +23,16 @@ interface TimeData {
   completed: number
 }
 
-function ChartTooltip({ active, payload, label }: any) {
+function ChartTooltip({ active, payload, label }: {
+  active?: boolean
+  payload?: ReadonlyArray<TooltipPayloadEntry<number, string>>
+  label?: string | number
+}) {
   if (!active || !payload) return null
   return (
     <div className="rounded-lg border bg-background p-2 shadow-sm">
       <p className="text-sm font-medium">{label}</p>
-      {payload.map((entry: any, i: number) => (
+      {payload.map((entry, i) => (
         <p key={i} className="text-xs text-muted-foreground">
           <span style={{ color: entry.color }}>{entry.name}</span>: {entry.value}
         </p>
@@ -66,10 +70,10 @@ export function TaskStatusChart({ data, onDrillDown }: TaskStatusChartProps) {
     )
   }
 
-  const handleClick = (entry: any) => {
-    if (entry?.status && onDrillDown) {
-      const label = TASK_STATUS_LABELS[entry.status as TaskStatus] ?? entry.status
-      onDrillDown({ status: entry.status as TaskStatus, label: ` Tasks` })
+  const handleClick = (entry: PieSectorDataItem) => {
+    const item: StatusData | undefined = entry.payload
+    if (item?.status && onDrillDown) {
+      onDrillDown({ status: item.status as TaskStatus, label: ` Tasks` })
     }
   }
 

@@ -6,7 +6,6 @@ import { TopBar } from '@/components/layout/top-bar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import {
   Select,
   SelectContent,
@@ -32,7 +31,6 @@ import { EditMeetingDialog } from '@/components/meetings/edit-meeting-dialog'
 import {
   MEETING_TYPE_LABELS,
   MEETING_STATUS_LABELS,
-  MEETING_STATUS_COLORS,
 } from '@/lib/constants'
 import { toast } from 'sonner'
 
@@ -233,7 +231,7 @@ export default function MeetingsPage() {
               <span className="ml-2 text-xs font-normal">({upcoming.length})</span>
             </h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {upcoming.map((meeting: any) => (
+              {upcoming.map((meeting) => (
                 <Link key={meeting.id} href={`/meetings/${meeting.id}`}>
                   <Card className="transition-all hover:shadow-md hover:-translate-y-0.5 border-blue-200 bg-blue-50/50">
                     <CardContent className="p-4">

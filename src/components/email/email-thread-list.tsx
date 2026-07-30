@@ -1,9 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Mail, Star, Archive, LinkIcon, Search, Loader2 } from 'lucide-react'
+import { Mail, Star, Search, Loader2 } from 'lucide-react'
 import { trpc } from '@/trpc/client'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -25,7 +24,6 @@ export function EmailThreadList({
   onSelectThread,
   selectedThreadId,
 }: EmailThreadListProps) {
-  const utils = trpc.useUtils()
   const [filter, setFilter] = useState<FilterType>('all')
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -47,19 +45,6 @@ export function EmailThreadList({
       { query: searchQuery, projectId, limit: 20 },
       { enabled: searchQuery.length >= 2 },
     )
-
-  const starMutation = trpc.email.toggleStar.useMutation({
-    onSuccess: () => utils.email.listThreads.invalidate(),
-    onError: (err) => toast.error(err.message),
-  })
-
-  const archiveMutation = trpc.email.archiveThread.useMutation({
-    onSuccess: () => {
-      toast.success('Thread archived')
-      utils.email.listThreads.invalidate()
-    },
-    onError: (err) => toast.error(err.message),
-  })
 
   const threads = searchQuery.length >= 2
     ? searchResults ?? []

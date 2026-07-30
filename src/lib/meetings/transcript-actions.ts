@@ -93,8 +93,9 @@ export async function addToBrief({
 
       return { success: true, intakeId: newIntake.id }
     }
-  } catch (err: any) {
-    console.error('[transcript-actions] Error:', err.message)
-    return { success: false, error: err.message }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unknown error'
+    console.error('[transcript-actions] Error:', message)
+    return { success: false, error: message }
   }
 }

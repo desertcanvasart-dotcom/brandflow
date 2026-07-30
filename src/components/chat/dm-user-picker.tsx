@@ -42,10 +42,10 @@ export function DmUserPicker({
   const getOrCreateDM = trpc.chat.getOrCreateDM.useMutation()
 
   const members = (membersData ?? [])
-    .filter((m: any) => m.user_id !== currentUserId)
-    .map((m: any) => ({
+    .filter((m) => m.user_id !== currentUserId)
+    .map((m) => ({
       userId: m.user_id,
-      displayName: m.display_name ?? m.email ?? 'Unknown',
+      displayName: m.display_name ?? 'Unknown',
       avatarUrl: m.avatar_url ?? null,
       role: m.role ?? '',
     }))

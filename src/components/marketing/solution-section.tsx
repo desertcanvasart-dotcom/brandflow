@@ -1,8 +1,6 @@
 import {
   CheckCircle2,
-  Users,
   MessageSquare,
-  BarChart3,
   Clock,
   Eye,
   TrendingUp,

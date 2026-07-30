@@ -16,7 +16,7 @@ interface ChatMessage {
   timestamp: Date
 }
 
-export function MeetingChat({ sessionId }: MeetingChatProps) {
+export function MeetingChat({ sessionId: _sessionId }: MeetingChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)

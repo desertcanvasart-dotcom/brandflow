@@ -32,7 +32,6 @@ import {
   Library,
   Mail,
   MousePointerClick,
-  MessageSquareText,
   KeyRound,
   ShieldCheck,
 } from 'lucide-react'

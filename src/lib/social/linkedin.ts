@@ -58,25 +58,6 @@ async function linkedinGet<T>(path: string, accessToken: string): Promise<T> {
   return res.json() as Promise<T>
 }
 
-async function linkedinPost<T>(path: string, body: unknown, accessToken: string, extraHeaders?: Record<string, string>): Promise<T> {
-  const res = await fetch(`${LINKEDIN_API_BASE}${path}`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${accessToken}`,
-      'Content-Type': 'application/json',
-      ...extraHeaders,
-    },
-    body: JSON.stringify(body),
-  })
-
-  if (!res.ok) {
-    const error = await res.json().catch(() => ({ message: res.statusText }))
-    throw new Error(error.message ?? `LinkedIn API error: ${res.status}`)
-  }
-
-  return res.json() as Promise<T>
-}
-
 async function linkedinRestPost<T>(path: string, body: unknown, accessToken: string): Promise<T> {
   const res = await fetch(`https://api.linkedin.com/rest${path}`, {
     method: 'POST',

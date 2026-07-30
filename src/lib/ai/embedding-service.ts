@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { generateEmbedding, generateEmbeddings, chunkText } from './embeddings'
 import type { EmbeddingSourceType } from '@/types/enums'
+import type { Json } from '@/types/database'
 
 interface UpsertEmbeddingsParams {
   orgId: string
@@ -36,11 +37,11 @@ export async function upsertEmbeddings({
     chunk_index: i,
     chunk_text: chunk,
     embedding: JSON.stringify(vectors[i]),
-    metadata,
+    metadata: metadata as Json,
   }))
 
   // Bulk insert — supabase accepts arrays
-  const { error } = await supabaseAdmin.from('embeddings').insert(rows as any)
+  const { error } = await supabaseAdmin.from('embeddings').insert(rows)
   if (error) console.error('[embeddings] Insert error:', error.message)
 
   // Update chunk_count on source document if applicable
@@ -90,23 +91,20 @@ export async function searchSimilar({
 }: SearchParams) {
   const queryEmbedding = await generateEmbedding(query)
 
-  const { data, error } = await supabaseAdmin.rpc('match_embeddings' as any, {
+  const { data, error } = await supabaseAdmin.rpc('match_embeddings', {
     query_embedding: JSON.stringify(queryEmbedding),
     match_org_id: orgId,
     match_threshold: threshold,
     match_count: limit,
-    filter_source_type: sourceType ?? null,
-    filter_brand_id: brandId ?? null,
-  } as any)
+    filter_source_type: sourceType,
+    filter_brand_id: brandId,
+  })
 
   if (error) {
     console.error('[embeddings] Search error:', error.message)
     return []
   }
 
-  // The rpc name is cast, so its return is untyped. Assert the shape
-  // match_embeddings actually returns (migration 032) once here, rather
-  // than at each call site.
   return (data ?? []) as SimilarMatch[]
 }
 

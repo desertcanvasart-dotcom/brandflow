@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import {
   Dialog,
   DialogContent,
@@ -93,9 +94,12 @@ export function MetaPageSelector({
               )}
             >
               {page.picture ? (
-                <img
+                <Image
                   src={page.picture}
                   alt={page.name}
+                  width={40}
+                  height={40}
+                  unoptimized
                   className="h-10 w-10 rounded-full object-cover"
                 />
               ) : (

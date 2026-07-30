@@ -37,8 +37,6 @@ interface OutlookNotification {
 
 export async function POST(request: NextRequest) {
   try {
-    const contentType = request.headers.get('content-type') ?? ''
-
     // Outlook validation token (subscription setup handshake)
     const validationToken = request.nextUrl.searchParams.get('validationToken')
     if (validationToken) {

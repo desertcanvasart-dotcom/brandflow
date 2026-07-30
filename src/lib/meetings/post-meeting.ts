@@ -139,7 +139,7 @@ export async function triggerPostMeetingAutomation(
       const actorId = authenticatedUserIds[0] ?? 'system'
 
       await createNotifications({
-        supabase: supabaseAdmin as any,
+        supabase: supabaseAdmin,
         orgId,
         recipientUserIds: authenticatedUserIds,
         actorId,
@@ -178,11 +178,14 @@ export async function triggerPostMeetingAutomation(
 
       // Format action items for email
       const formattedActions = Array.isArray(actionItems)
-        ? actionItems.map((item: any) => ({
-            task: item.task ?? item.description ?? 'Untitled',
-            assignee: item.assignee ?? 'Unassigned',
-            deadline: item.deadline ?? 'TBD',
-          }))
+        ? actionItems.map((item) => {
+            const record = item as { task?: string; description?: string; assignee?: string; deadline?: string }
+            return {
+              task: record.task ?? record.description ?? 'Untitled',
+              assignee: record.assignee ?? 'Unassigned',
+              deadline: record.deadline ?? 'TBD',
+            }
+          })
         : []
 
       const transcriptUrl = room.project_id

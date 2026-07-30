@@ -9,7 +9,6 @@ import {
   Video,
   Mic,
   CreditCard,
-  Webhook,
 } from "lucide-react"
 
 const integrations = [

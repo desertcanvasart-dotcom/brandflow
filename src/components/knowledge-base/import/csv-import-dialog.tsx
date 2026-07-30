@@ -363,13 +363,6 @@ export function CsvImportDialog({
   // Render helpers
   // -------------------------------------------------------------------------
 
-  const mappedPreviewRows = parsed
-    ? parsed.rows
-        .filter((_, i) => selectedRows.has(i))
-        .slice(0, 5)
-        .map(row => buildStructuredData(row))
-    : []
-
   const selectedCount = selectedRows.size
 
   return (

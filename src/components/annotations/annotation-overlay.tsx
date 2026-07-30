@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useCallback } from 'react'
+import Image from 'next/image'
 import { trpc } from '@/trpc/client'
 import { useAnnotationStore } from '@/stores/annotation-store'
 import { toast } from 'sonner'
@@ -56,7 +57,7 @@ export function AnnotationOverlay({
     [activeTool, deliverableId, version, createMutation]
   )
 
-  const filteredAnnotations = annotations.filter((a) => {
+  const filteredAnnotations = annotations.filter((_a) => {
     if (!showAnnotations) return false
     return true
   })
@@ -67,7 +68,14 @@ export function AnnotationOverlay({
       className={cn('relative inline-block', activeTool && 'cursor-crosshair', className)}
       onClick={handleClick}
     >
-      <img src={imageUrl} alt="Deliverable" className="w-full h-auto" />
+      <Image
+        src={imageUrl}
+        alt="Deliverable"
+        width={0}
+        height={0}
+        unoptimized
+        className="w-full h-auto"
+      />
 
       {filteredAnnotations.map((annotation) => (
         <div

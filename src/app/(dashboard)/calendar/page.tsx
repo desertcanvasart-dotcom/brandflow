@@ -3,7 +3,6 @@
 import { useMemo, useState, useCallback } from 'react'
 import { TopBar } from '@/components/layout/top-bar'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import {
   Select,
   SelectContent,

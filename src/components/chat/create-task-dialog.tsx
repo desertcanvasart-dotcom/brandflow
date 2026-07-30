@@ -151,9 +151,9 @@ export function CreateTaskDialog({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">Unassigned</SelectItem>
-                  {(membersData ?? []).map((m: any) => (
+                  {(membersData ?? []).map((m) => (
                     <SelectItem key={m.user_id} value={m.user_id}>
-                      {m.display_name ?? m.email ?? 'Unknown'}
+                      {m.display_name ?? 'Unknown'}
                     </SelectItem>
                   ))}
                 </SelectContent>

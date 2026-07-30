@@ -14,7 +14,7 @@ export function ParticipantList({ sessionId }: ParticipantListProps) {
     { refetchInterval: 5000 } // Poll every 5 seconds for live updates
   )
 
-  const participants = (session as any)?.session_participants ?? []
+  const participants = session?.session_participants ?? []
 
   if (participants.length === 0) {
     return (
@@ -28,9 +28,9 @@ export function ParticipantList({ sessionId }: ParticipantListProps) {
   return (
     <div className="space-y-1">
       <p className="text-xs font-medium text-muted-foreground mb-2">
-        {participants.filter((p: any) => p.is_present).length} present
+        {participants.filter((p) => p.is_present).length} present
       </p>
-      {participants.map((participant: any) => (
+      {participants.map((participant) => (
         <div
           key={participant.id}
           className="flex items-center gap-3 rounded-md px-2 py-2 text-sm"

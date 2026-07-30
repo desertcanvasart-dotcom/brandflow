@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -24,10 +23,9 @@ import {
   Link2,
   AlertTriangle,
   Trash2,
-  CalendarDays,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { PROJECT_TASK_STATUSES, SERVICE_TYPE_LABELS, type ServiceType } from '@/types/enums'
+import { PROJECT_TASK_STATUSES, SERVICE_TYPE_LABELS } from '@/types/enums'
 import type { Database } from '@/types/database'
 
 type TaskRow = Database['public']['Tables']['tasks']['Row']
@@ -93,8 +91,6 @@ export function TaskCard({
   onDelete,
   dragHandleProps,
 }: TaskCardProps) {
-  const [showNotes, setShowNotes] = useState(false)
-
   const initials = task.assignee?.display_name
     ?.split(' ')
     .map((n) => n[0])

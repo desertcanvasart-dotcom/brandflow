@@ -3,13 +3,12 @@
 import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import {
-  MapPin, Square, ArrowUpRight, CheckCircle, Trash2, Eye, EyeOff, Send,
+  MapPin, Square, ArrowUpRight, CheckCircle, Trash2, Send,
 } from 'lucide-react'
 import { trpc } from '@/trpc/client'
 import { useAnnotationStore } from '@/stores/annotation-store'
@@ -214,7 +213,7 @@ export function AnnotationSidebar({
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mt-4">
                   Resolved ({resolved.length})
                 </p>
-                {resolved.map((annotation, i) => (
+                {resolved.map((annotation) => (
                   <div
                     key={annotation.id}
                     className="rounded-lg border p-3 opacity-60"

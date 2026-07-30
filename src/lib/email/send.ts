@@ -14,7 +14,7 @@ export async function sendEmail(params: {
       to: params.to,
       subject: params.subject,
       html: params.html,
-      attachments: params.attachments as any,
+      attachments: params.attachments,
     })
   } catch (error) {
     console.error('[email] Failed to send:', error)

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Pencil, Plus } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { trpc } from '@/trpc/client'
 import { BrandOverview } from '@/components/brands/brand-overview'
 import { BrandGuidelines } from '@/components/brands/brand-guidelines'
@@ -58,9 +59,12 @@ function BrandDetailContent({ params }: { params: Promise<{ id: string }> }) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             {brand.logo_url ? (
-              <img
+              <Image
                 src={brand.logo_url}
                 alt={brand.name}
+                width={56}
+                height={56}
+                unoptimized
                 className="h-14 w-14 rounded-lg object-cover"
               />
             ) : (

@@ -21,8 +21,8 @@ export async function transcribeAudio(audioUrl: string): Promise<TranscriptResul
   const transcript = result.results?.channels?.[0]?.alternatives?.[0]?.transcript ?? ''
   const paragraphData = result.results?.channels?.[0]?.alternatives?.[0]?.paragraphs?.paragraphs ?? []
 
-  const paragraphs = paragraphData.map((p: any) => ({
-    text: p.sentences?.map((s: any) => s.text).join(' ') ?? '',
+  const paragraphs = paragraphData.map((p) => ({
+    text: p.sentences?.map((s) => s.text).join(' ') ?? '',
     start: p.start ?? 0,
     end: p.end ?? 0,
   }))

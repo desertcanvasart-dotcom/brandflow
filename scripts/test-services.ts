@@ -3,8 +3,7 @@
  * Run with: npx tsx scripts/test-services.ts
  */
 
-import { S3Client, HeadBucketCommand } from '@aws-sdk/client-s3'
-import { createClient as createDeepgramClient } from '@deepgram/sdk'
+import { S3Client, HeadBucketCommand, S3ServiceException } from '@aws-sdk/client-s3'
 
 const results: { service: string; status: string; detail: string }[] = []
 
@@ -25,8 +24,8 @@ async function testSupabase() {
     })
     if (res.ok) log('Supabase', 'PASS', `Connected to ${url}`)
     else log('Supabase', 'FAIL', `HTTP ${res.status}: ${res.statusText}`)
-  } catch (err: any) {
-    log('Supabase', 'FAIL', err.message)
+  } catch (err) {
+    log('Supabase', 'FAIL', err instanceof Error ? err.message : String(err))
   }
 }
 
@@ -72,13 +71,13 @@ async function testR2() {
 
     await r2.send(new HeadBucketCommand({ Bucket: bucket }))
     log('Cloudflare R2', 'PASS', `Bucket "${bucket}" accessible`)
-  } catch (err: any) {
-    if (err.name === 'NotFound' || err.$metadata?.httpStatusCode === 404) {
+  } catch (err) {
+    if (err instanceof S3ServiceException && (err.name === 'NotFound' || err.$metadata?.httpStatusCode === 404)) {
       log('Cloudflare R2', 'FAIL', `Bucket "${bucket}" not found — create it in Cloudflare dashboard`)
-    } else if (err.$metadata?.httpStatusCode === 403) {
+    } else if (err instanceof S3ServiceException && err.$metadata?.httpStatusCode === 403) {
       log('Cloudflare R2', 'FAIL', 'Access denied — check R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY')
     } else {
-      log('Cloudflare R2', 'FAIL', err.message)
+      log('Cloudflare R2', 'FAIL', err instanceof Error ? err.message : String(err))
     }
   }
 }
@@ -97,8 +96,8 @@ async function testLiveKit() {
     const httpUrl = url.replace('wss://', 'https://').replace('ws://', 'http://')
     const res = await fetch(httpUrl, { method: 'HEAD', signal: AbortSignal.timeout(5000) })
     log('LiveKit', 'PASS', `Server reachable at ${url} (HTTP ${res.status})`)
-  } catch (err: any) {
-    if (err.name === 'TimeoutError') {
+  } catch (err) {
+    if (err instanceof Error && err.name === 'TimeoutError') {
       log('LiveKit', 'FAIL', `Timeout connecting to ${url}`)
     } else {
       // Some LiveKit servers don't respond to HEAD but still work for WebSocket
@@ -118,8 +117,8 @@ async function testDeepgram() {
     if (res.ok) log('Deepgram', 'PASS', 'API key valid')
     else if (res.status === 401) log('Deepgram', 'FAIL', 'Invalid API key')
     else log('Deepgram', 'FAIL', `HTTP ${res.status}: ${res.statusText}`)
-  } catch (err: any) {
-    log('Deepgram', 'FAIL', err.message)
+  } catch (err) {
+    log('Deepgram', 'FAIL', err instanceof Error ? err.message : String(err))
   }
 }
 
@@ -147,11 +146,11 @@ async function testAnthropic() {
     else if (res.status === 401) log('Anthropic', 'FAIL', 'Invalid API key')
     else if (res.status === 429) log('Anthropic', 'PASS', 'API key valid (rate limited, but working)')
     else {
-      const body = await res.json().catch(() => ({}))
-      log('Anthropic', 'FAIL', `HTTP ${res.status}: ${(body as any)?.error?.message || res.statusText}`)
+      const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } }
+      log('Anthropic', 'FAIL', `HTTP ${res.status}: ${body?.error?.message || res.statusText}`)
     }
-  } catch (err: any) {
-    log('Anthropic', 'FAIL', err.message)
+  } catch (err) {
+    log('Anthropic', 'FAIL', err instanceof Error ? err.message : String(err))
   }
 }
 
@@ -168,8 +167,8 @@ async function testOpenAI() {
     else if (res.status === 401) log('OpenAI', 'FAIL', 'Invalid API key')
     else if (res.status === 404) log('OpenAI', 'PASS', 'API key valid (model check returned 404, but key works)')
     else log('OpenAI', 'FAIL', `HTTP ${res.status}: ${res.statusText}`)
-  } catch (err: any) {
-    log('OpenAI', 'FAIL', err.message)
+  } catch (err) {
+    log('OpenAI', 'FAIL', err instanceof Error ? err.message : String(err))
   }
 }
 

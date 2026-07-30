@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  type BarRectangleItem, type TooltipPayloadEntry,
 } from 'recharts'
 import { FolderKanban } from 'lucide-react'
 
@@ -21,7 +22,10 @@ interface ProjectProgressChartProps {
   onDrillDown?: (filter: { projectId: string; label: string }) => void
 }
 
-function ProjectTooltip({ active, payload }: any) {
+function ProjectTooltip({ active, payload }: {
+  active?: boolean
+  payload?: ReadonlyArray<TooltipPayloadEntry<number, string>>
+}) {
   if (!active || !payload?.[0]) return null
   const data = payload[0].payload as ProjectData
   return (
@@ -66,9 +70,10 @@ export function ProjectProgressChart({ data, onDrillDown }: ProjectProgressChart
 
   const chartHeight = Math.max(300, data.length * 50)
 
-  const handleClick = (entry: any) => {
-    if (entry?.projectId && onDrillDown) {
-      onDrillDown({ projectId: entry.projectId, label: `${entry.projectName} Tasks` })
+  const handleClick = (entry: BarRectangleItem) => {
+    const project: ProjectData | undefined = entry.payload
+    if (project?.projectId && onDrillDown) {
+      onDrillDown({ projectId: project.projectId, label: `${project.projectName} Tasks` })
     }
   }
 

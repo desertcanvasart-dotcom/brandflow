@@ -1,4 +1,3 @@
-import { type ReactNode } from 'react'
 import { type LucideIcon, Info, Lightbulb, AlertTriangle } from 'lucide-react'
 import { MarketingHeader } from '@/components/marketing/marketing-header'
 import { MarketingFooter } from '@/components/marketing/marketing-footer'

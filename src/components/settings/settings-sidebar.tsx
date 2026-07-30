@@ -14,7 +14,6 @@ import {
   Webhook,
   Share2,
   Zap,
-  Shield,
   ScrollText,
   Key,
   Users,

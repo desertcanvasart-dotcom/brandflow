@@ -164,7 +164,7 @@ export function WalkthroughLayout({
     index: number
     onClick?: () => void
   }) {
-    const Icon = iconMap[section.icon]
+    const _Icon = iconMap[section.icon]
     return (
       <li>
         <a

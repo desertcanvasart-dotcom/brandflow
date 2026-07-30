@@ -7,6 +7,8 @@ import { publishTweet } from '@/lib/social/twitter'
 import { publishToLinkedIn } from '@/lib/social/linkedin'
 import { isTokenExpired, refreshConnectionToken } from '@/lib/social/oauth'
 import type { SocialPublishRequest, SocialPublishResult } from '@/lib/social/types'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database, Json } from '@/types/database'
 
 // ---------------------------------------------------------------------------
 // Helper: strip sensitive token fields from a social connection row
@@ -36,7 +38,7 @@ function stripHtml(html: string): string {
 
 async function executePublish(
   contentItemId: string,
-  supabase: any,
+  supabase: SupabaseClient<Database>,
   orgId: string,
 ): Promise<SocialPublishResult & { contentItemId: string }> {
   // a. Fetch the content item (RLS-scoped)
@@ -106,12 +108,12 @@ async function executePublish(
   }
 
   // f. Check token expiry
-  let activeToken = connection.access_token as string
-  let activePageToken = (connection.page_access_token as string) ?? null
+  let activeToken = connection.access_token
+  let activePageToken = connection.page_access_token ?? null
 
-  if (isTokenExpired(connection.token_expires_at as string | null)) {
+  if (isTokenExpired(connection.token_expires_at)) {
     // g. Try to refresh
-    const refreshed = await refreshConnectionToken(connection as any)
+    const refreshed = await refreshConnectionToken(connection)
 
     // h. Refresh failed
     if (!refreshed) {
@@ -141,7 +143,7 @@ async function executePublish(
 
   try {
     const platform = contentItem.platform as string
-    const metadata = (connection.metadata ?? {}) as Record<string, any>
+    const metadata = (connection.metadata ?? {}) as Record<string, Json | undefined>
 
     switch (platform) {
       case 'facebook':
@@ -214,7 +216,7 @@ async function executePublish(
   }
 
   // k. On success: update content_item
-  const existingMetadata = (contentItem.metadata ?? {}) as Record<string, any>
+  const existingMetadata = (contentItem.metadata ?? {}) as Record<string, Json | undefined>
   await supabase
     .from('content_items')
     .update({
@@ -234,7 +236,7 @@ async function executePublish(
     .eq('task_id', contentItem.task_id)
 
   const allPublished = siblings?.every(
-    (item: any) => item.published_at !== null || item.id === contentItemId,
+    (item) => item.published_at !== null || item.id === contentItemId,
   )
 
   if (allPublished) {
@@ -288,7 +290,7 @@ export const socialRouter = createTRPCRouter({
         })
       }
 
-      return (data ?? []).map((conn: any) => stripTokens(conn))
+      return (data ?? []).map((conn) => stripTokens(conn))
     }),
 
   // -------------------------------------------------------------------------
@@ -307,7 +309,7 @@ export const socialRouter = createTRPCRouter({
       })
     }
 
-    const connections = (data ?? []) as any[]
+    const connections = data ?? []
 
     // Fetch brand names for each unique brand_id
     const brandIds = [...new Set(connections.map((c) => c.brand_id).filter(Boolean))]
@@ -320,7 +322,7 @@ export const socialRouter = createTRPCRouter({
         .in('id', brandIds)
 
       if (brands) {
-        brandMap = Object.fromEntries(brands.map((b: any) => [b.id, b.name]))
+        brandMap = Object.fromEntries(brands.map((b): [string, string] => [b.id, b.name]))
       }
     }
 
@@ -405,13 +407,13 @@ export const socialRouter = createTRPCRouter({
 
       // Re-execute the publish logic
       const result = await executePublish(
-        (logEntry as any).content_item_id,
+        logEntry.content_item_id,
         ctx.supabase,
         ctx.orgId,
       )
 
       // Update the retry count on the original log entry
-      const currentRetryCount = ((logEntry as any).retry_count as number) ?? 0
+      const currentRetryCount = logEntry.retry_count ?? 0
       await supabaseAdmin
         .from('publish_log')
         .update({ retry_count: currentRetryCount + 1 })
@@ -440,12 +442,12 @@ export const socialRouter = createTRPCRouter({
         })
       }
 
-      const tokenExpiresAt = (connection as any).token_expires_at as string | null
+      const tokenExpiresAt = connection.token_expires_at
       const expired = isTokenExpired(tokenExpiresAt)
 
       if (expired) {
         // Try to refresh the token
-        const refreshed = await refreshConnectionToken(connection as any)
+        const refreshed = await refreshConnectionToken(connection)
 
         if (!refreshed) {
           return {

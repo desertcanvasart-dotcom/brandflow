@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Settings, Video, ClipboardList, LayoutList, Mail, DoorOpen, MessageCircle } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { trpc } from '@/trpc/client'
 import { PROJECT_TYPE_LABELS, MEETING_TYPE_LABELS, MEETING_STATUS_LABELS } from '@/lib/constants'
 import { KanbanBoard } from '@/components/kanban/kanban-board'
@@ -89,9 +90,12 @@ function ProjectDetailContent({ params }: { params: Promise<{ id: string }> }) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             {project.brands?.logo_url ? (
-              <img
+              <Image
                 src={project.brands.logo_url}
                 alt={project.brands.name}
+                width={40}
+                height={40}
+                unoptimized
                 className="h-10 w-10 rounded object-cover"
               />
             ) : (
@@ -194,7 +198,7 @@ function ProjectDetailContent({ params }: { params: Promise<{ id: string }> }) {
           <TabsContent value="meetings" className="mt-6">
             {projectMeetings && projectMeetings.length > 0 ? (
               <div className="space-y-3">
-                {projectMeetings.map((meeting: any) => (
+                {projectMeetings.map((meeting) => (
                   <Link key={meeting.id} href={`/meetings/${meeting.id}`} className="block">
                     <div className="flex items-center gap-4 rounded-lg border p-4 transition-colors hover:bg-accent/50">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50">

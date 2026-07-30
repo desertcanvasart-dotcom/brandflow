@@ -58,7 +58,7 @@ export async function refreshConnectionToken(
   connection: SocialConnection,
 ): Promise<TokenRefreshResult | null> {
   try {
-    const { platform, id: connectionId } = connection
+    const { platform } = connection
 
     if (platform === 'twitter') {
       return await refreshTwitterConnection(connection)
@@ -78,7 +78,7 @@ export async function refreshConnectionToken(
 
     // Mark connection as inactive on refresh failure
     await supabaseAdmin
-      .from('social_connections' as any)
+      .from('social_connections')
       .update({ is_active: false, updated_at: new Date().toISOString() })
       .eq('id', connection.id)
 
@@ -102,7 +102,7 @@ async function refreshTwitterConnection(
 
   // Update DB with new tokens
   await supabaseAdmin
-    .from('social_connections' as any)
+    .from('social_connections')
     .update({
       access_token: result.access_token,
       refresh_token: result.refresh_token ?? connection.refresh_token,
@@ -130,7 +130,7 @@ async function refreshLinkedInConnection(
   const result = await refreshLinkedInToken(connection.refresh_token)
 
   await supabaseAdmin
-    .from('social_connections' as any)
+    .from('social_connections')
     .update({
       access_token: result.access_token,
       refresh_token: result.refresh_token ?? connection.refresh_token,
@@ -165,7 +165,7 @@ async function refreshMetaConnection(
 
     // Mark as inactive — UI will prompt user to reconnect
     await supabaseAdmin
-      .from('social_connections' as any)
+      .from('social_connections')
       .update({ is_active: false, updated_at: new Date().toISOString() })
       .eq('id', connection.id)
 
@@ -191,7 +191,7 @@ async function refreshMetaConnection(
 
   // Update DB
   await supabaseAdmin
-    .from('social_connections' as any)
+    .from('social_connections')
     .update({
       access_token: result.access_token,
       token_expires_at: new Date(Date.now() + result.expires_in * 1000).toISOString(),

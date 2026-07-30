@@ -75,7 +75,7 @@ export function ThreadViewer({ threadId, onLinkToProject }: ThreadViewerProps) {
   }
 
   const { thread, messages } = data
-  const connection = (thread as any).email_connections
+  const connection = thread.email_connections
 
   function toggleMessage(messageId: string) {
     setExpandedMessages((prev) => {
@@ -160,7 +160,7 @@ export function ThreadViewer({ threadId, onLinkToProject }: ThreadViewerProps) {
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-        {messages.map((msg: any, index: number) => {
+        {messages.map((msg, index) => {
           const expanded = isExpanded(msg.id, index)
           const attachments = msg.email_attachments ?? []
 
@@ -227,7 +227,7 @@ export function ThreadViewer({ threadId, onLinkToProject }: ThreadViewerProps) {
                     <p>
                       <span className="font-medium">To:</span> {(msg.to_addresses as string[])?.join(', ')}
                     </p>
-                    {msg.cc_addresses?.length > 0 && (
+                    {(msg.cc_addresses?.length ?? 0) > 0 && (
                       <p>
                         <span className="font-medium">CC:</span> {(msg.cc_addresses as string[])?.join(', ')}
                       </p>
@@ -255,7 +255,7 @@ export function ThreadViewer({ threadId, onLinkToProject }: ThreadViewerProps) {
                         Attachments ({attachments.length})
                       </p>
                       <div className="flex flex-wrap gap-2">
-                        {attachments.map((att: any) => (
+                        {attachments.map((att) => (
                           <a
                             key={att.id}
                             href={att.storage_url ?? '#'}

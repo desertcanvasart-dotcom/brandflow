@@ -61,8 +61,8 @@ export const meetingRoomRouter = createTRPCRouter({
         slug: data.slug,
         name: data.name,
         isActive: data.is_active,
-        projectName: (data as any).projects?.name ?? null,
-        organizationName: (data as any).organizations?.name ?? null,
+        projectName: data.projects?.name ?? null,
+        organizationName: data.organizations?.name ?? null,
       }
     }),
 
@@ -148,7 +148,7 @@ export const meetingRoomRouter = createTRPCRouter({
           .single()
 
         if (cursorSession) {
-          query = query.lt('started_at', (cursorSession as any).started_at)
+          query = query.lt('started_at', cursorSession.started_at)
         }
       }
 

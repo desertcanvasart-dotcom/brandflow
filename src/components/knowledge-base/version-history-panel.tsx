@@ -245,7 +245,7 @@ export function VersionHistoryPanel({
                 <div className="absolute left-[7px] top-3 bottom-3 w-px bg-border" />
 
                 <div className="space-y-0">
-                  {allVersions.map((version, index) => {
+                  {allVersions.map((version) => {
                     const isCurrent = version.version_number === maxVersion
                     const isInitial = version.version_number === 1
 

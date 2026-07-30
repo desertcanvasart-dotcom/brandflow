@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { trpc } from '@/trpc/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -78,7 +79,7 @@ export function AuditLogSettings() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {logs.map((log: any) => {
+                    {logs.map((log) => {
                       const actorMember = log.organization_members
                       const actorName = actorMember?.display_name ?? 'Unknown'
                       const actionLabel =
@@ -99,9 +100,12 @@ export function AuditLogSettings() {
                           <TableCell>
                             <div className="flex items-center gap-2">
                               {actorMember?.avatar_url ? (
-                                <img
+                                <Image
                                   src={actorMember.avatar_url}
                                   alt={actorName}
+                                  width={24}
+                                  height={24}
+                                  unoptimized
                                   className="h-6 w-6 rounded-full object-cover"
                                 />
                               ) : (

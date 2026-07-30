@@ -50,6 +50,18 @@ import { PresenceAvatars } from './presence-avatars'
 
 type KBDocumentRow = Database['public']['Tables']['knowledge_base_documents']['Row']
 
+type KBCategory =
+  | 'general'
+  | 'brand_guidelines'
+  | 'marketing_strategy'
+  | 'campaign_history'
+  | 'seo_research'
+  | 'competitor_analysis'
+  | 'customer_personas'
+  | 'sop'
+
+type KBKnowledgeScope = 'agency' | 'brand' | 'project'
+
 // ── Helpers ──────────────────────────────────────────────────
 
 function getSourceIcon(sourceType: string, mimeType: string | null) {
@@ -162,8 +174,8 @@ export function KBDocumentList({ brandId, category, knowledgeScope, search }: KB
   const { data: documents, isLoading } = trpc.knowledgeBase.list.useQuery({
     brandId,
     search: search || undefined,
-    category: category && category !== 'all' ? (category as any) : undefined,
-    knowledgeScope: knowledgeScope && knowledgeScope !== 'all' ? (knowledgeScope as any) : undefined,
+    category: category && category !== 'all' ? (category as KBCategory) : undefined,
+    knowledgeScope: knowledgeScope && knowledgeScope !== 'all' ? (knowledgeScope as KBKnowledgeScope) : undefined,
   })
 
   const deleteMutation = trpc.knowledgeBase.delete.useMutation({
@@ -276,16 +288,16 @@ export function KBDocumentList({ brandId, category, knowledgeScope, search }: KB
               </div>
 
               {/* Public sharing badge */}
-              {(doc as any).is_public && (
+              {doc.is_public && (
                 <div className="mt-1.5 flex items-center gap-1.5">
                   <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-green-300 text-green-700 dark:border-green-700 dark:text-green-400">
                     <Globe className="mr-0.5 h-2.5 w-2.5" />
                     Public
                   </Badge>
-                  {(doc as any).public_view_count > 0 && (
+                  {(doc.public_view_count ?? 0) > 0 && (
                     <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
                       <Eye className="h-2.5 w-2.5" />
-                      {(doc as any).public_view_count}
+                      {doc.public_view_count}
                     </span>
                   )}
                 </div>
@@ -441,16 +453,16 @@ export function KBDocumentList({ brandId, category, knowledgeScope, search }: KB
                 )}
 
                 {/* Public sharing info */}
-                {(viewingDoc as any).is_public && (
+                {viewingDoc.is_public && (
                   <div className="flex items-center gap-2">
                     <Badge variant="outline" className="border-green-300 text-green-700 dark:border-green-700 dark:text-green-400">
                       <Globe className="mr-1 h-3 w-3" />
                       Public
                     </Badge>
-                    {(viewingDoc as any).public_view_count > 0 && (
+                    {(viewingDoc.public_view_count ?? 0) > 0 && (
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Eye className="h-3 w-3" />
-                        {(viewingDoc as any).public_view_count} views
+                        {viewingDoc.public_view_count} views
                       </span>
                     )}
                   </div>
@@ -580,10 +592,10 @@ export function KBDocumentList({ brandId, category, knowledgeScope, search }: KB
         <ShareDocumentDialog
           documentId={shareDoc.id}
           documentTitle={shareDoc.title}
-          isPublic={(shareDoc as any).is_public ?? false}
-          publicSlug={(shareDoc as any).public_slug ?? null}
-          publicExpiresAt={(shareDoc as any).public_expires_at ?? null}
-          publicViewCount={(shareDoc as any).public_view_count ?? 0}
+          isPublic={shareDoc.is_public ?? false}
+          publicSlug={shareDoc.public_slug}
+          publicExpiresAt={shareDoc.public_expires_at}
+          publicViewCount={shareDoc.public_view_count ?? 0}
           open={!!shareDoc}
           onOpenChange={(open) => {
             if (!open) {

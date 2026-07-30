@@ -25,7 +25,6 @@ import { toast } from 'sonner'
 import {
   SERVICE_TYPES,
   SERVICE_TYPE_LABELS,
-  type ServiceType,
 } from '@/types/enums'
 import { Loader2 } from 'lucide-react'
 

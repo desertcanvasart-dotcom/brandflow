@@ -89,7 +89,7 @@ export function SemanticSearch({ className }: SemanticSearchProps) {
 
         {results && results.length > 0 ? (
           <div className="space-y-2">
-            {results.map((result: any, i: number) => (
+            {results.map((result, i) => (
               <div key={i} className="rounded-lg border p-3">
                 <div className="flex items-center gap-2 mb-1">
                   {SOURCE_ICONS[result.source_type] || <FileText className="h-4 w-4" />}
@@ -100,7 +100,7 @@ export function SemanticSearch({ className }: SemanticSearchProps) {
                     {Math.round((result.similarity || 0) * 100)}% match
                   </span>
                 </div>
-                <p className="text-sm line-clamp-3">{result.content}</p>
+                <p className="text-sm line-clamp-3">{result.chunk_text}</p>
               </div>
             ))}
           </div>

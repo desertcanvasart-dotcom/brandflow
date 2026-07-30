@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  type BarRectangleItem, type TooltipPayloadEntry,
 } from 'recharts'
 import { Users } from 'lucide-react'
 
@@ -21,12 +22,16 @@ interface TeamWorkloadChartProps {
   onDrillDown?: (filter: { assigneeId: string; label: string }) => void
 }
 
-function TeamTooltip({ active, payload, label }: any) {
+function TeamTooltip({ active, payload, label }: {
+  active?: boolean
+  payload?: ReadonlyArray<TooltipPayloadEntry<number, string>>
+  label?: string | number
+}) {
   if (!active || !payload) return null
   return (
     <div className="rounded-lg border bg-background p-2 shadow-sm">
       <p className="text-sm font-medium">{label}</p>
-      {payload.map((entry: any, i: number) => (
+      {payload.map((entry, i) => (
         <p key={i} className="text-xs text-muted-foreground">
           <span style={{ color: entry.color }}>{entry.name}</span>: {entry.value}
         </p>
@@ -62,9 +67,10 @@ export function TeamWorkloadChart({ data, onDrillDown }: TeamWorkloadChartProps)
     name: d.displayName.length > 12 ? d.displayName.slice(0, 12) + '...' : d.displayName,
   }))
 
-  const handleClick = (entry: any) => {
-    if (entry?.userId && onDrillDown) {
-      onDrillDown({ assigneeId: entry.userId, label: `${entry.displayName}'s Tasks` })
+  const handleClick = (entry: BarRectangleItem) => {
+    const member: TeamData | undefined = entry.payload
+    if (member?.userId && onDrillDown) {
+      onDrillDown({ assigneeId: member.userId, label: `${member.displayName}'s Tasks` })
     }
   }
 

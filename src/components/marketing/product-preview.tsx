@@ -5,11 +5,7 @@ import {
   LayoutDashboard,
   FileText,
   BarChart3,
-  Instagram,
-  Linkedin,
-  BookOpen,
   Clock,
-  CheckCircle2,
   ArrowRight,
 } from 'lucide-react'
 

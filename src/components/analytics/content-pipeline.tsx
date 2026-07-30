@@ -5,6 +5,7 @@ import {
   BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
   FunnelChart, Funnel, LabelList,
+  type TooltipPayloadEntry,
 } from 'recharts'
 import { Share2, GitBranch } from 'lucide-react'
 
@@ -33,7 +34,10 @@ const PLATFORM_COLORS: Record<string, string> = {
   other: '#6B7280',
 }
 
-function PlatformTooltip({ active, payload }: any) {
+function PlatformTooltip({ active, payload }: {
+  active?: boolean
+  payload?: ReadonlyArray<TooltipPayloadEntry<number, string>>
+}) {
   if (!active || !payload?.[0]) return null
   const data = payload[0].payload as PlatformData
   return (
@@ -44,7 +48,10 @@ function PlatformTooltip({ active, payload }: any) {
   )
 }
 
-function FunnelTooltip({ active, payload }: any) {
+function FunnelTooltip({ active, payload }: {
+  active?: boolean
+  payload?: ReadonlyArray<TooltipPayloadEntry<number, string>>
+}) {
   if (!active || !payload?.[0]) return null
   const data = payload[0].payload as StatusData
   return (

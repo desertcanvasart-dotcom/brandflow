@@ -215,7 +215,7 @@ export async function POST(req: Request) {
     }
 
     return Response.json({ received: true })
-  } catch (err: any) {
+  } catch (err) {
     console.error('LiveKit webhook error:', err)
     return Response.json({ error: 'Invalid webhook' }, { status: 400 })
   }

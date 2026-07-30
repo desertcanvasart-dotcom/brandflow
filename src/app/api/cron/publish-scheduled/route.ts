@@ -5,6 +5,7 @@ import { publishTweet } from '@/lib/social/twitter'
 import { publishToLinkedIn } from '@/lib/social/linkedin'
 import { isTokenExpired, refreshConnectionToken } from '@/lib/social/oauth'
 import type { SocialPublishRequest } from '@/lib/social/types'
+import type { Json } from '@/types/database'
 
 const MAX_BATCH_SIZE = 50
 const MAX_RETRIES = 3
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
     // Step 1: Find content items that are ready to publish
     // -----------------------------------------------------------------------
     const { data: readyItems } = await supabaseAdmin
-      .from('content_items' as any)
+      .from('content_items')
       .select('task_id')
       .lte('scheduled_at', new Date().toISOString())
       .is('published_at', null)
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(stats)
     }
 
-    const readyTaskIds = [...new Set((readyItems as any[]).map((item: any) => item.task_id))]
+    const readyTaskIds = [...new Set(readyItems.map((item) => item.task_id))]
 
     // -----------------------------------------------------------------------
     // Step 2: Atomically claim tasks by setting status to 'publishing'
@@ -42,22 +43,22 @@ export async function GET(req: NextRequest) {
     // -----------------------------------------------------------------------
     const { data: claimedTasks } = await supabaseAdmin
       .from('tasks')
-      .update({ status: 'publishing' } as any)
+      .update({ status: 'publishing' })
       .in('id', readyTaskIds)
-      .eq('status', 'scheduled' as any)
+      .eq('status', 'scheduled')
       .select('id')
 
     if (!claimedTasks?.length) {
       return NextResponse.json(stats)
     }
 
-    const claimedTaskIds = claimedTasks.map((t: any) => t.id)
+    const claimedTaskIds = claimedTasks.map((t) => t.id)
 
     // -----------------------------------------------------------------------
     // Step 3: Fetch content items for claimed tasks
     // -----------------------------------------------------------------------
     const { data: contentItems } = await supabaseAdmin
-      .from('content_items' as any)
+      .from('content_items')
       .select('*')
       .in('task_id', claimedTaskIds)
       .lte('scheduled_at', new Date().toISOString())
@@ -67,7 +68,7 @@ export async function GET(req: NextRequest) {
       // Revert claimed tasks back to scheduled since there's nothing to publish
       await supabaseAdmin
         .from('tasks')
-        .update({ status: 'scheduled' } as any)
+        .update({ status: 'scheduled' })
         .in('id', claimedTaskIds)
 
       return NextResponse.json(stats)
@@ -76,19 +77,11 @@ export async function GET(req: NextRequest) {
     // -----------------------------------------------------------------------
     // Step 4: Process each content item
     // -----------------------------------------------------------------------
-    for (const item of contentItems as any[]) {
+    for (const item of contentItems) {
       stats.processed++
 
       try {
-        const contentItem = item as {
-          id: string
-          task_id: string
-          platform: string
-          body: string | null
-          media_urls: string[] | null
-          hashtags: string[] | null
-          metadata: Record<string, any> | null
-        }
+        const contentItem = item
 
         // Fetch the task's project to get brand_id
         const { data: task } = await supabaseAdmin
@@ -106,7 +99,7 @@ export async function GET(req: NextRequest) {
         const { data: project } = await supabaseAdmin
           .from('projects')
           .select('id, brand_id, organization_id')
-          .eq('id', (task as any).project_id)
+          .eq('id', task.project_id)
           .single()
 
         if (!project) {
@@ -118,28 +111,28 @@ export async function GET(req: NextRequest) {
 
         // Look up social connection for brand + platform
         const { data: connection } = await supabaseAdmin
-          .from('social_connections' as any)
+          .from('social_connections')
           .select('*')
-          .eq('brand_id', (project as any).brand_id)
+          .eq('brand_id', project.brand_id)
           .eq('platform', contentItem.platform)
           .eq('is_active', true)
           .single()
 
         if (!connection) {
           console.warn(
-            `[publish-scheduled] No active ${contentItem.platform} connection for brand ${(project as any).brand_id}`,
+            `[publish-scheduled] No active ${contentItem.platform} connection for brand ${project.brand_id}`,
           )
           await revertTaskStatus(contentItem.task_id)
 
           // Create notification for missing connection
-          if ((task as any).assignee_id) {
+          if (task.assignee_id) {
             await createNotification({
-              userId: (task as any).assignee_id,
-              organizationId: (project as any).organization_id,
+              userId: task.assignee_id,
+              organizationId: project.organization_id,
               title: 'Publishing skipped — no social connection',
               body: `No active ${contentItem.platform} connection found. Please reconnect the account.`,
               type: 'task_updated',
-              link: `/brands/${(project as any).brand_id}`,
+              link: `/brands/${project.brand_id}`,
             })
           }
 
@@ -147,7 +140,7 @@ export async function GET(req: NextRequest) {
           continue
         }
 
-        const conn = connection as any
+        const conn = connection
 
         // Check token expiry and refresh if needed
         if (isTokenExpired(conn.token_expires_at)) {
@@ -168,14 +161,14 @@ export async function GET(req: NextRequest) {
             )
             await revertTaskStatus(contentItem.task_id)
 
-            if ((task as any).assignee_id) {
+            if (task.assignee_id) {
               await createNotification({
-                userId: (task as any).assignee_id,
-                organizationId: (project as any).organization_id,
+                userId: task.assignee_id,
+                organizationId: project.organization_id,
                 title: 'Publishing failed — token expired',
                 body: `The ${contentItem.platform} token has expired and could not be refreshed. Please reconnect.`,
                 type: 'task_updated',
-                link: `/brands/${(project as any).brand_id}`,
+                link: `/brands/${project.brand_id}`,
               })
             }
 
@@ -200,7 +193,7 @@ export async function GET(req: NextRequest) {
           text: plainText,
           mediaUrls: contentItem.media_urls ?? undefined,
           hashtags: contentItem.hashtags ?? undefined,
-          platform: contentItem.platform as any,
+          platform: contentItem.platform,
         }
 
         // Dispatch to the appropriate platform publisher
@@ -208,16 +201,17 @@ export async function GET(req: NextRequest) {
         switch (contentItem.platform) {
           case 'facebook':
             result = await publishToFacebook(
-              conn.platform_page_id,
-              conn.page_access_token,
+              conn.platform_page_id ?? '',
+              conn.page_access_token ?? '',
               publishRequest,
             )
             break
 
           case 'instagram':
             result = await publishToInstagram(
-              conn.metadata?.instagram_business_account_id,
-              conn.page_access_token,
+              ((conn.metadata ?? {}) as { instagram_business_account_id?: string })
+                .instagram_business_account_id ?? '',
+              conn.page_access_token ?? '',
               publishRequest,
             )
             break
@@ -228,7 +222,7 @@ export async function GET(req: NextRequest) {
 
           case 'linkedin':
             result = await publishToLinkedIn(
-              conn.platform_page_id,
+              conn.platform_page_id ?? '',
               conn.access_token,
               publishRequest,
             )
@@ -245,13 +239,13 @@ export async function GET(req: NextRequest) {
         if (result.success) {
           // Update content item with published info
           await supabaseAdmin
-            .from('content_items' as any)
+            .from('content_items')
             .update({
               published_at: new Date().toISOString(),
               published_url: result.platformPostUrl ?? null,
               metadata: {
-                ...(contentItem.metadata ?? {}),
-                platform_post_id: result.platformPostId,
+                ...((contentItem.metadata ?? {}) as { [key: string]: Json | undefined }),
+                platform_post_id: result.platformPostId ?? null,
               },
             })
             .eq('id', contentItem.id)
@@ -259,29 +253,30 @@ export async function GET(req: NextRequest) {
           // Update task status to published
           await supabaseAdmin
             .from('tasks')
-            .update({ status: 'published' } as any)
+            .update({ status: 'published' })
             .eq('id', contentItem.task_id)
 
           // Insert success log
-          await supabaseAdmin.from('publish_log' as any).insert({
+          await supabaseAdmin.from('publish_log').insert({
             content_item_id: contentItem.id,
-            task_id: contentItem.task_id,
+            organization_id: project.organization_id,
+            social_connection_id: conn.id,
             platform: contentItem.platform,
             status: 'success',
             platform_post_id: result.platformPostId ?? null,
             platform_post_url: result.platformPostUrl ?? null,
-            published_at: new Date().toISOString(),
+            completed_at: new Date().toISOString(),
           })
 
           // Notify assignee of successful publish
-          if ((task as any).assignee_id) {
+          if (task.assignee_id) {
             await createNotification({
-              userId: (task as any).assignee_id,
-              organizationId: (project as any).organization_id,
+              userId: task.assignee_id,
+              organizationId: project.organization_id,
               title: 'Content published successfully',
               body: `Your ${contentItem.platform} post has been published.`,
               type: 'task_updated',
-              link: result.platformPostUrl ?? `/projects/${(project as any).id}`,
+              link: result.platformPostUrl ?? `/projects/${project.id}`,
             })
           }
 
@@ -289,62 +284,64 @@ export async function GET(req: NextRequest) {
         } else {
           // Publish failed — check retry count
           const { data: previousLogs } = await supabaseAdmin
-            .from('publish_log' as any)
+            .from('publish_log')
             .select('retry_count')
             .eq('content_item_id', contentItem.id)
             .eq('status', 'failed')
-            .order('created_at', { ascending: false })
+            .order('attempted_at', { ascending: false })
             .limit(1)
 
-          const lastRetryCount = (previousLogs as any)?.[0]?.retry_count ?? 0
+          const lastRetryCount = previousLogs?.[0]?.retry_count ?? 0
           const newRetryCount = lastRetryCount + 1
 
           if (newRetryCount >= MAX_RETRIES) {
             // Permanent failure — max retries exceeded
             await revertTaskStatus(contentItem.task_id)
 
-            await supabaseAdmin.from('publish_log' as any).insert({
+            await supabaseAdmin.from('publish_log').insert({
               content_item_id: contentItem.id,
-              task_id: contentItem.task_id,
+              organization_id: project.organization_id,
+              social_connection_id: conn.id,
               platform: contentItem.platform,
               status: 'failed',
               error_message: result.error ?? 'Unknown error',
               retry_count: newRetryCount,
-              is_permanent_failure: true,
+              metadata: { is_permanent_failure: true },
             })
 
-            if ((task as any).assignee_id) {
+            if (task.assignee_id) {
               await createNotification({
-                userId: (task as any).assignee_id,
-                organizationId: (project as any).organization_id,
+                userId: task.assignee_id,
+                organizationId: project.organization_id,
                 title: 'Publishing permanently failed',
                 body: `Failed to publish to ${contentItem.platform} after ${MAX_RETRIES} attempts: ${result.error ?? 'Unknown error'}`,
                 type: 'task_updated',
-                link: `/projects/${(project as any).id}`,
+                link: `/projects/${project.id}`,
               })
             }
           } else {
             // Recoverable failure — revert for retry
             await revertTaskStatus(contentItem.task_id)
 
-            await supabaseAdmin.from('publish_log' as any).insert({
+            await supabaseAdmin.from('publish_log').insert({
               content_item_id: contentItem.id,
-              task_id: contentItem.task_id,
+              organization_id: project.organization_id,
+              social_connection_id: conn.id,
               platform: contentItem.platform,
               status: 'failed',
               error_message: result.error ?? 'Unknown error',
               retry_count: newRetryCount,
-              is_permanent_failure: false,
+              metadata: { is_permanent_failure: false },
             })
 
-            if ((task as any).assignee_id) {
+            if (task.assignee_id) {
               await createNotification({
-                userId: (task as any).assignee_id,
-                organizationId: (project as any).organization_id,
+                userId: task.assignee_id,
+                organizationId: project.organization_id,
                 title: 'Publishing failed — will retry',
                 body: `Failed to publish to ${contentItem.platform} (attempt ${newRetryCount}/${MAX_RETRIES}): ${result.error ?? 'Unknown error'}`,
                 type: 'task_updated',
-                link: `/projects/${(project as any).id}`,
+                link: `/projects/${project.id}`,
               })
             }
           }
@@ -354,7 +351,7 @@ export async function GET(req: NextRequest) {
       } catch (error) {
         console.error('[publish-scheduled] Error processing content item:', item.id, error)
         // Revert task status on unexpected errors
-        await revertTaskStatus((item as any).task_id).catch(() => {})
+        await revertTaskStatus(item.task_id).catch(() => {})
         stats.failed++
       }
     }
@@ -374,9 +371,9 @@ export async function GET(req: NextRequest) {
 async function revertTaskStatus(taskId: string) {
   await supabaseAdmin
     .from('tasks')
-    .update({ status: 'scheduled' } as any)
+    .update({ status: 'scheduled' })
     .eq('id', taskId)
-    .eq('status', 'publishing' as any)
+    .eq('status', 'publishing')
 }
 
 /** Create an in-app notification via direct insert */
@@ -396,5 +393,5 @@ async function createNotification(params: {
     type: params.type,
     link: params.link ?? null,
     is_read: false,
-  } as any)
+  })
 }
