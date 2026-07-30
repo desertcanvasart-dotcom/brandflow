@@ -56,9 +56,9 @@ export function WalkthroughPanel() {
     <aside
       role="complementary"
       aria-label="Product walkthrough"
-      className="fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l bg-background text-foreground shadow-2xl sm:w-[400px]"
+      className="fixed inset-y-0 right-0 z-40 flex w-full flex-col overflow-hidden border-l bg-background text-foreground shadow-2xl sm:w-[400px]"
     >
-      <header className="border-b px-4 py-3">
+      <header className="shrink-0 border-b px-4 py-3">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
             <SectionIcon className="h-4 w-4 text-primary" />
@@ -92,8 +92,11 @@ export function WalkthroughPanel() {
         <Progress value={progress} className="mt-3 h-1" />
       </header>
 
+      {/* min-h-0 on these scroll areas is load-bearing: a flex-1 child keeps
+          its auto min-height otherwise, growing to fit its content and pushing
+          the footer off screen instead of scrolling. */}
       {indexOpen ? (
-        <ScrollArea className="flex-1">
+        <ScrollArea className="min-h-0 flex-1">
           <nav className="p-2">
             {sections.map((s, i) => {
               const Icon = walkthroughIcon(s.icon)
@@ -137,7 +140,7 @@ export function WalkthroughPanel() {
           </nav>
         </ScrollArea>
       ) : (
-        <ScrollArea className="flex-1">
+        <ScrollArea className="min-h-0 flex-1">
           <div className="space-y-3 p-4">
             {visibleMessages.map((message, i) => (
               <article
@@ -191,7 +194,7 @@ export function WalkthroughPanel() {
         </ScrollArea>
       )}
 
-      <footer className="flex items-center gap-2 border-t px-4 py-3">
+      <footer className="flex shrink-0 items-center gap-2 border-t px-4 py-3">
         <Button
           variant="ghost"
           size="sm"
