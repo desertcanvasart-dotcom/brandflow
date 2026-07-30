@@ -153,10 +153,10 @@ export const memberRouter = createTRPCRouter({
         expiresInDays: 7,
       })
 
-      // sendEmail swallows provider failures, so the invite still exists and
-      // the token can be resent — but say so, because in development there is
-      // often no key configured at all.
-      await sendEmail({ to: input.email, subject, html })
+      // A failed send must not roll the invitation back — the token is valid
+      // and can be resent. But the admin has to be told, or an invite that
+      // never arrived looks identical to one that did.
+      const delivery = await sendEmail({ to: input.email, subject, html })
 
       // Audit log
       await logActivity({
@@ -169,7 +169,7 @@ export const memberRouter = createTRPCRouter({
         metadata: { email: invitation.email, role: invitation.role },
       })
 
-      return invitation
+      return { ...invitation, delivery }
     }),
 
   invitePreview: publicProcedure
