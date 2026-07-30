@@ -10,12 +10,14 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command'
-import { Palette, FolderKanban, Calendar, GanttChart, Users, Settings } from 'lucide-react'
+import { Palette, FolderKanban, Calendar, GanttChart, Users, Settings, Compass } from 'lucide-react'
 import { trpc } from '@/trpc/client'
+import { useWalkthrough } from '@/hooks/use-walkthrough'
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false)
   const router = useRouter()
+  const { start: startWalkthrough } = useWalkthrough()
 
   const { data: brands } = trpc.brand.list.useQuery(undefined, { enabled: open })
   const { data: projects } = trpc.project.list.useQuery(undefined, { enabled: open })
@@ -66,6 +68,18 @@ export function CommandPalette() {
           <CommandItem onSelect={() => navigate('/settings')}>
             <Settings className="mr-2 h-4 w-4" />
             Settings
+          </CommandItem>
+        </CommandGroup>
+
+        <CommandGroup heading="Help">
+          <CommandItem
+            onSelect={() => {
+              setOpen(false)
+              startWalkthrough()
+            }}
+          >
+            <Compass className="mr-2 h-4 w-4" />
+            Run the walkthrough
           </CommandItem>
         </CommandGroup>
 

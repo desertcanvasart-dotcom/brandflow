@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/sidebar'
 import { UserNav } from './user-nav'
 import { useCurrentUser } from '@/hooks/use-current-user'
+import { WalkthroughLauncher } from '@/components/walkthrough/walkthrough-launcher'
 import { SidebarUnreadBadge } from '@/components/chat/sidebar-unread-badge'
 import { MessagesUnreadBadge } from '@/components/chat/messages-unread-badge'
 
@@ -127,6 +128,7 @@ export function AppSidebar() {
         )}
       </SidebarContent>
       <SidebarFooter className="border-t p-4">
+        <WalkthroughLauncher />
         <UserNav />
       </SidebarFooter>
     </Sidebar>

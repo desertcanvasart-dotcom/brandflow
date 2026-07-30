@@ -1,0 +1,35 @@
+import type { UserRole } from '@/types/enums'
+
+/**
+ * One message in a section's walkthrough thread. Messages are revealed one at
+ * a time, so each should stand on its own and stay short enough to read in the
+ * side panel without scrolling.
+ */
+export interface WalkthroughMessage {
+  /** Short heading, sentence case, no trailing punctuation. */
+  heading: string
+  /** One to three plain-language sentences describing what this part does. */
+  body: string
+  /** Concrete things the user can actually see or click on the page. */
+  points?: string[]
+  /** A non-obvious way to get more out of this area. */
+  tip?: string
+}
+
+export interface WalkthroughSection {
+  id: string
+  title: string
+  /** Route opened when the walkthrough reaches this section. */
+  href: string
+  /** Key into ICON_MAP in `@/lib/walkthrough/icons`. */
+  icon: string
+  /** One line shown in the section index. */
+  summary: string
+  /**
+   * Minimum role needed to reach this part of the app. Sections the current
+   * user outranks are skipped so the walkthrough never describes a page they
+   * cannot open.
+   */
+  minRole?: UserRole
+  messages: WalkthroughMessage[]
+}
