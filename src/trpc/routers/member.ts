@@ -2,7 +2,8 @@ import { z } from 'zod/v4'
 import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, orgProcedure, adminProcedure, authedProcedure, publicProcedure } from '../init'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { resend } from '@/lib/email/client'
+import { sendEmail } from '@/lib/email/send'
+import { invitationEmail } from '@/lib/email/templates'
 import { canAddSeat } from '@/lib/stripe/helpers'
 import { logActivity } from '@/lib/activity/log'
 import type { Database } from '@/types/database'
@@ -127,26 +128,35 @@ export const memberRouter = createTRPCRouter({
         })
       }
 
-      // Send invite email
+      // Send invite email through the shared sender, so it honours EMAIL_FROM
+      // and looks like every other message the product sends.
       const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-      const inviteUrl = `${appUrl}/invite/${invitation.token}`
 
-      try {
-        await resend.emails.send({
-          from: 'Agency Beats <noreply@agencybeats.app>',
-          to: input.email,
-          subject: 'You\'ve been invited to Agency Beats',
-          html: `
-            <h2>You've been invited to join an organization on Agency Beats</h2>
-            <p>Click the link below to accept the invitation:</p>
-            <a href="${inviteUrl}">${inviteUrl}</a>
-            <p>This invitation expires in 7 days.</p>
-          `,
-        })
-      } catch {
-        // Email sending is non-critical in development
-        console.warn('Failed to send invite email. Invite token:', invitation.token)
-      }
+      const [{ data: org }, { data: inviter }] = await Promise.all([
+        supabaseAdmin
+          .from('organizations')
+          .select('name')
+          .eq('id', ctx.orgId)
+          .single<{ name: string }>(),
+        supabaseAdmin
+          .from('organization_members')
+          .select('display_name')
+          .eq('user_id', ctx.user.id)
+          .eq('organization_id', ctx.orgId)
+          .maybeSingle<{ display_name: string | null }>(),
+      ])
+
+      const { subject, html } = invitationEmail({
+        inviteUrl: `${appUrl}/invite/${invitation.token}`,
+        organizationName: org?.name ?? 'Agency Beats',
+        invitedByName: inviter?.display_name ?? 'An administrator',
+        expiresInDays: 7,
+      })
+
+      // sendEmail swallows provider failures, so the invite still exists and
+      // the token can be resent — but say so, because in development there is
+      // often no key configured at all.
+      await sendEmail({ to: input.email, subject, html })
 
       // Audit log
       await logActivity({
