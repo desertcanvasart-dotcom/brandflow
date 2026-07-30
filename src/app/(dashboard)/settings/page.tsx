@@ -12,6 +12,7 @@ import { GeneralSettings } from '@/components/settings/general-settings'
 import { OrganizationSettings } from '@/components/settings/organization-settings'
 import { AccountSettings } from '@/components/settings/account-settings'
 import { NotificationPreferences } from '@/components/settings/notification-preferences'
+import { PushNotifications } from '@/components/settings/push-notifications'
 import { QuietHours } from '@/components/settings/quiet-hours'
 import { AppsIntegrations } from '@/components/settings/apps-integrations'
 import { WebhookIntegration } from '@/components/settings/webhook-integration'
@@ -83,7 +84,12 @@ function SettingsContent() {
           {activeSection === 'general' && <GeneralSettings />}
           {activeSection === 'organization' && isAdmin && <OrganizationSettings />}
           {activeSection === 'account' && <AccountSettings />}
-          {activeSection === 'notifications' && <NotificationPreferences />}
+          {activeSection === 'notifications' && (
+            <div className="space-y-4">
+              <NotificationPreferences />
+              <PushNotifications />
+            </div>
+          )}
           {activeSection === 'quiet-hours' && <QuietHours />}
           {activeSection === 'email' && <EmailConnectionSettings />}
           {activeSection === 'calendar' && <CalendarSettings />}

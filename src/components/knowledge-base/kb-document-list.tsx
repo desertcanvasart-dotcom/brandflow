@@ -147,6 +147,32 @@ function formatFileSize(bytes: number | null): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+/**
+ * What the AI can retrieve a document for is decided by its brand_id alone —
+ * match_embeddings (migration 032) returns rows whose brand_id matches the
+ * asking brand or is NULL. knowledge_scope is only a filing label, so a
+ * document can carry a label that disagrees with its actual reach. Uploads
+ * can no longer create that state, but documents saved before can be in it,
+ * and the label must not be left to speak for the boundary.
+ */
+function getScopeMismatch(
+  doc: Pick<KBDocumentRow, 'knowledge_scope' | 'brand_id'>
+): { short: string; long: string } | null {
+  if (doc.knowledge_scope !== 'agency' && !doc.brand_id) {
+    return {
+      short: 'agency-wide in AI',
+      long: 'No brand assigned — every brand’s AI context can retrieve this document',
+    }
+  }
+  if (doc.knowledge_scope === 'agency' && doc.brand_id) {
+    return {
+      short: 'brand-limited in AI',
+      long: 'Assigned to a brand — only that brand’s AI context can retrieve this document',
+    }
+  }
+  return null
+}
+
 function formatDate(dateString: string): string {
   return new Date(dateString).toLocaleDateString('en-US', {
     month: 'short',
@@ -267,6 +293,17 @@ export function KBDocumentList({ brandId, category, knowledgeScope, search }: KB
                 <span className="text-[10px] text-muted-foreground">
                   {SCOPE_LABELS[doc.knowledge_scope] ?? doc.knowledge_scope}
                 </span>
+                {(() => {
+                  const mismatch = getScopeMismatch(doc)
+                  return mismatch ? (
+                    <span
+                      className="text-[10px] text-amber-600 dark:text-amber-500"
+                      title={mismatch.long}
+                    >
+                      ({mismatch.short})
+                    </span>
+                  ) : null
+                })()}
               </div>
 
               {/* Status + chunk count */}
@@ -405,6 +442,17 @@ export function KBDocumentList({ brandId, category, knowledgeScope, search }: KB
                   <Badge variant="outline" className="text-xs">
                     {SCOPE_LABELS[viewingDoc.knowledge_scope] ?? viewingDoc.knowledge_scope}
                   </Badge>
+                  {(() => {
+                    const mismatch = getScopeMismatch(viewingDoc)
+                    return mismatch ? (
+                      <Badge
+                        variant="outline"
+                        className="text-xs border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-400"
+                      >
+                        {mismatch.long}
+                      </Badge>
+                    ) : null
+                  })()}
                   {viewingDoc.chunk_count > 0 && (
                     <Badge variant="outline" className="text-xs">
                       <Puzzle className="mr-1 h-3 w-3" />

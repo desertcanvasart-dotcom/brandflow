@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { sendEmail } from '@/lib/email/send'
-import { taskDueSoonEmail } from '@/lib/email/templates'
+import { createNotification } from '@/lib/notifications/create'
+
+/**
+ * These reminders originate from the cron, not a person. `createNotification`
+ * only uses `actorId` to avoid notifying someone about their own action, and no
+ * real user id can equal this sentinel, so the assignee is always notified.
+ */
+const SYSTEM_ACTOR_ID = 'system'
 
 export async function GET(request: NextRequest) {
   try {
@@ -59,17 +65,6 @@ export async function GET(request: NextRequest) {
 
       const assigneeId = task.assignee_id as string
 
-      // --- Check notification preferences ---
-      const { data: prefs } = await supabaseAdmin
-        .from('notification_preferences')
-        .select('in_app, email')
-        .eq('user_id', assigneeId)
-        .eq('event_type', 'due_date_approaching')
-        .maybeSingle()
-
-      const inAppEnabled = prefs?.in_app ?? true
-      const emailEnabled = prefs?.email ?? true
-
       const taskUrl = `/projects/${task.project_id}?task=${task.id}`
       const dueDateFormatted = new Date(task.due_date as string).toLocaleDateString('en-US', {
         weekday: 'short',
@@ -78,52 +73,26 @@ export async function GET(request: NextRequest) {
         year: 'numeric',
       })
 
-      // --- In-app notification ---
-      if (inAppEnabled) {
-        const { error: notifError } = await supabaseAdmin
-          .from('notifications')
-          .insert({
-            user_id: assigneeId,
-            organization_id: project.organization_id,
-            type: 'due_date_approaching',
-            title: `Task "${task.title}" is due tomorrow`,
-            body: `Your task in ${project.name} is due on ${dueDateFormatted}.`,
-            link: taskUrl,
-          })
-
-        if (notifError) {
-          console.error(
-            `[cron/due-reminders] Failed to insert notification for task ${task.id}:`,
-            notifError
-          )
-        }
-      }
-
-      // --- Email notification ---
-      if (emailEnabled) {
-        const { data: userData, error: userError } =
-          await supabaseAdmin.auth.admin.getUserById(assigneeId)
-
-        if (userError || !userData?.user?.email) {
-          console.error(
-            `[cron/due-reminders] Failed to get user email for ${assigneeId}:`,
-            userError
-          )
-        } else {
-          const { subject, html } = taskDueSoonEmail({
-            taskTitle: task.title,
-            projectName: project.name,
-            dueDate: dueDateFormatted,
-            taskUrl,
-          })
-
-          await sendEmail({
-            to: userData.user.email,
-            subject,
-            html,
-          })
-        }
-      }
+      // Routed through the shared helper so the reminder respects channel
+      // preferences, quiet hours and digest batching, and reaches push, Slack
+      // and webhooks — not just in-app and email.
+      await createNotification({
+        supabase: supabaseAdmin,
+        orgId: project.organization_id,
+        recipientUserId: assigneeId,
+        actorId: SYSTEM_ACTOR_ID,
+        type: 'due_date_approaching',
+        title: `Task "${task.title}" is due tomorrow`,
+        body: `Your task in ${project.name} is due on ${dueDateFormatted}.`,
+        link: taskUrl,
+        metadata: {
+          taskTitle: task.title,
+          projectName: project.name,
+          dueDate: dueDateFormatted,
+          task_id: task.id,
+          project_id: project.id,
+        },
+      })
 
       processed++
     }

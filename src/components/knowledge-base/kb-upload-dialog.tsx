@@ -140,15 +140,62 @@ export function KBUploadDialog({
 
   const [tab, setTab] = useState<TabValue>(defaultTab ?? 'file')
   const [category, setCategory] = useState(defaultCategory ?? 'general')
-  const [scope, setScope] = useState<KnowledgeScope>('brand')
+  const [scope, setScope] = useState<KnowledgeScope>(brandId ? 'brand' : 'agency')
   const [selectedBrandId, setSelectedBrandId] = useState<string | undefined>(brandId)
+  const [selectedProjectId, setSelectedProjectId] = useState<string | undefined>(undefined)
 
   const { data: brands } = trpc.brand.list.useQuery()
+  const { data: projects } = trpc.project.list.useQuery(
+    { brandId: selectedBrandId },
+    { enabled: scope === 'project' && !!selectedBrandId },
+  )
 
-  // Sync brandId prop when dialog opens
+  // Sync the brand prop when the dialog opens, and open on the scope that
+  // matches it — a dialog that opens on "Brand" with no brand available is
+  // opening on a state it will not let you submit.
   useEffect(() => {
-    if (open && brandId) setSelectedBrandId(brandId)
+    if (!open) return
+    setSelectedBrandId(brandId)
+    setScope(brandId ? 'brand' : 'agency')
   }, [open, brandId])
+
+  // Agency scope means brand_id stays NULL — that NULL is precisely what makes
+  // a document readable for every brand. Holding on to a brand here would
+  // quietly narrow retrieval to it while the label said "agency".
+  useEffect(() => {
+    if (scope === 'agency' && selectedBrandId) setSelectedBrandId(undefined)
+  }, [scope, selectedBrandId])
+
+  useEffect(() => {
+    if (scope !== 'project' && selectedProjectId) setSelectedProjectId(undefined)
+  }, [scope, selectedProjectId])
+
+  // ── What actually keeps a document out of another client's AI ──────────
+  // The brand assignment, and only that. Retrieval reads the document's
+  // brand_id: a NULL one is agency knowledge and every brand can retrieve it.
+  // Scope is a filing label, so Brand or Project scope is only true if a brand
+  // is assigned — until it is, submitting is blocked.
+  const selectedBrand = brands?.find((b) => b.id === selectedBrandId)
+  const selectedProject = projects?.find((p) => p.id === selectedProjectId)
+
+  const scopeIssue: { field: 'brand' | 'project'; message: string } | null =
+    scope !== 'agency' && !selectedBrandId
+      ? {
+          field: 'brand',
+          message:
+            scope === 'brand'
+              ? 'Choose a brand. With no brand assigned this document is agency-wide — every brand’s AI context can retrieve it.'
+              : 'Choose the brand this project belongs to. With no brand assigned this document is agency-wide — every brand’s AI context can retrieve it.',
+        }
+      : scope === 'project' && !selectedProjectId
+        ? {
+            field: 'project',
+            message:
+              projects && projects.length === 0
+                ? 'This brand has no projects yet. Choose Brand scope instead, or create a project first.'
+                : 'Choose the project this document belongs to.',
+          }
+        : null
 
   // File upload state
   const [fileTitle, setFileTitle] = useState(defaultTitle ?? '')
@@ -272,8 +319,9 @@ export function KBUploadDialog({
     setAutoFillSource(null)
     setAutoFillSourceUrl(null)
     setCategory('general')
-    setScope('brand')
+    setScope(brandId ? 'brand' : 'agency')
     setSelectedBrandId(brandId)
+    setSelectedProjectId(undefined)
     setOpen(false)
   }
 
@@ -290,11 +338,12 @@ export function KBUploadDialog({
 
   async function handleFileUpload(e: React.FormEvent) {
     e.preventDefault()
-    if (!selectedFile || !fileTitle) return
+    if (!selectedFile || !fileTitle || scopeIssue) return
     try {
       const fileUrl = await upload(selectedFile, { folder: 'knowledge-base' })
       uploadMutation.mutate({
         brandId: selectedBrandId,
+        projectId: selectedProjectId,
         title: fileTitle,
         description: fileDescription || undefined,
         fileUrl,
@@ -311,9 +360,10 @@ export function KBUploadDialog({
 
   function handleTextSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!textTitle || !pastedText.trim()) return
+    if (!textTitle || !pastedText.trim() || scopeIssue) return
     createFromTextMutation.mutate({
       brandId: selectedBrandId,
+      projectId: selectedProjectId,
       title: textTitle,
       description: textDescription || undefined,
       text: pastedText,
@@ -325,9 +375,10 @@ export function KBUploadDialog({
 
   function handleUrlImport(e: React.FormEvent) {
     e.preventDefault()
-    if (!url.trim()) return
+    if (!url.trim() || scopeIssue) return
     importFromUrlMutation.mutate({
       brandId: selectedBrandId,
+      projectId: selectedProjectId,
       title: urlTitle || 'Imported URL',
       description: urlDescription || undefined,
       url,
@@ -337,6 +388,8 @@ export function KBUploadDialog({
   }
 
   function handleStructuredSubmit(contentType: KBContentType, data: Record<string, unknown>) {
+    if (scopeIssue) return
+
     const autoTitle = getAutoTitle(contentType, data)
     const title = structuredTitle || autoTitle
     if (!title) {
@@ -346,6 +399,7 @@ export function KBUploadDialog({
 
     createStructuredMutation.mutate({
       brandId: selectedBrandId,
+      projectId: selectedProjectId,
       title,
       description: structuredDescription || undefined,
       contentType,
@@ -577,43 +631,7 @@ export function KBUploadDialog({
 
   // Shared category + scope + brand controls
   const SharedFields = ({ hideCategory }: { hideCategory?: boolean }) => (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3">
-        {!hideCategory && (
-          <div className="space-y-1.5">
-            <Label className="text-xs">Category</Label>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="h-8 text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORY_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-        <div className={hideCategory ? 'col-span-2 space-y-1.5' : 'space-y-1.5'}>
-          <Label className="text-xs">Assign to Brand</Label>
-          <Select
-            value={selectedBrandId ?? '_none'}
-            onValueChange={(v) => setSelectedBrandId(v === '_none' ? undefined : v)}
-          >
-            <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder="No brand (agency-wide)" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="_none">No brand (agency-wide)</SelectItem>
-              {brands?.map((b) => (
-                <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+    <div className="space-y-3 rounded-md border p-3">
       <div className="space-y-1.5">
         <Label className="text-xs">Scope</Label>
         <RadioGroup
@@ -640,7 +658,107 @@ export function KBUploadDialog({
             </Label>
           </div>
         </RadioGroup>
+        <p className="text-[11px] text-muted-foreground">
+          How the document is filed in your library. What the AI can retrieve it
+          for is set by the brand below.
+        </p>
       </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        {!hideCategory && (
+          <div className="space-y-1.5">
+            <Label className="text-xs">Category</Label>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger className="h-8 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORY_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+        <div className={hideCategory ? 'col-span-2 space-y-1.5' : 'space-y-1.5'}>
+          <Label className="text-xs">
+            Assign to Brand
+            <span className="ml-1 font-normal text-muted-foreground">
+              — sets AI access
+            </span>
+          </Label>
+          <Select
+            value={selectedBrandId ?? '_none'}
+            onValueChange={(v) => {
+              setSelectedBrandId(v === '_none' ? undefined : v)
+              setSelectedProjectId(undefined)
+            }}
+            disabled={scope === 'agency'}
+          >
+            <SelectTrigger className="h-8 text-xs">
+              <SelectValue placeholder="No brand (agency-wide)" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_none">No brand (agency-wide)</SelectItem>
+              {brands?.map((b) => (
+                <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* The one sentence that has to be true: who can retrieve this. */}
+      {scopeIssue?.field === 'brand' ? (
+        <p className="flex items-start gap-1.5 text-[11px] text-amber-600 dark:text-amber-500">
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
+          <span>{scopeIssue.message}</span>
+        </p>
+      ) : scope === 'agency' ? (
+        <p className="text-[11px] text-muted-foreground">
+          Agency knowledge is not assigned to a brand, so every brand&apos;s AI
+          context can retrieve it.
+        </p>
+      ) : selectedBrand ? (
+        <p className="text-[11px] text-muted-foreground">
+          Only work for <strong className="font-medium">{selectedBrand.name}</strong>{' '}
+          can retrieve this document.
+        </p>
+      ) : null}
+
+      {scope === 'project' && selectedBrandId && (
+        <div className="space-y-1.5">
+          <Label className="text-xs">Project</Label>
+          <Select
+            value={selectedProjectId ?? ''}
+            onValueChange={(v) => setSelectedProjectId(v)}
+            disabled={!projects || projects.length === 0}
+          >
+            <SelectTrigger className="h-8 text-xs">
+              <SelectValue placeholder="Select a project" />
+            </SelectTrigger>
+            <SelectContent>
+              {projects?.map((p) => (
+                <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {scopeIssue?.field === 'project' ? (
+            <p className="flex items-start gap-1.5 text-[11px] text-amber-600 dark:text-amber-500">
+              <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
+              <span>{scopeIssue.message}</span>
+            </p>
+          ) : selectedProject && selectedBrand ? (
+            <p className="text-[11px] text-muted-foreground">
+              Filed under {selectedProject.name}. AI access still follows the
+              brand — any work for {selectedBrand.name} can retrieve it, not
+              only this project.
+            </p>
+          ) : null}
+        </div>
+      )}
     </div>
   )
 
@@ -763,7 +881,7 @@ export function KBUploadDialog({
                 )}
               </div>
               <SharedFields />
-              <Button type="submit" disabled={isProcessing || !selectedFile} className="w-full">
+              <Button type="submit" disabled={isProcessing || !selectedFile || !!scopeIssue} className="w-full">
                 {uploading ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Uploading...</>
                 ) : uploadMutation.isPending ? (
@@ -814,7 +932,7 @@ export function KBUploadDialog({
               <SharedFields />
               <Button
                 type="submit"
-                disabled={isProcessing || !pastedText.trim()}
+                disabled={isProcessing || !pastedText.trim() || !!scopeIssue}
                 className="w-full"
               >
                 {createFromTextMutation.isPending ? (
@@ -859,7 +977,7 @@ export function KBUploadDialog({
               <SharedFields />
               <Button
                 type="submit"
-                disabled={isProcessing || !url.trim()}
+                disabled={isProcessing || !url.trim() || !!scopeIssue}
                 className="w-full"
               >
                 {importFromUrlMutation.isPending ? (
@@ -883,7 +1001,7 @@ export function KBUploadDialog({
               <SharedFields hideCategory />
               <Button
                 type="button"
-                disabled={isProcessing || !personaData.personaName.trim()}
+                disabled={isProcessing || !personaData.personaName.trim() || !!scopeIssue}
                 className="w-full"
                 onClick={() => handleStructuredSubmit('persona', personaData as unknown as Record<string, unknown>)}
               >
@@ -908,7 +1026,7 @@ export function KBUploadDialog({
               <SharedFields hideCategory />
               <Button
                 type="button"
-                disabled={isProcessing || !strategyData.targetAudience.trim()}
+                disabled={isProcessing || !strategyData.targetAudience.trim() || !!scopeIssue}
                 className="w-full"
                 onClick={() => handleStructuredSubmit('strategy', strategyData as unknown as Record<string, unknown>)}
               >
@@ -933,7 +1051,7 @@ export function KBUploadDialog({
               <SharedFields hideCategory />
               <Button
                 type="button"
-                disabled={isProcessing || !competitorData.companyName.trim()}
+                disabled={isProcessing || !competitorData.companyName.trim() || !!scopeIssue}
                 className="w-full"
                 onClick={() => handleStructuredSubmit('competitor', competitorData as unknown as Record<string, unknown>)}
               >
@@ -958,7 +1076,7 @@ export function KBUploadDialog({
               <SharedFields hideCategory />
               <Button
                 type="button"
-                disabled={isProcessing || !campaignData.campaignName.trim()}
+                disabled={isProcessing || !campaignData.campaignName.trim() || !!scopeIssue}
                 className="w-full"
                 onClick={() => handleStructuredSubmit('campaign', campaignData as unknown as Record<string, unknown>)}
               >
@@ -983,7 +1101,7 @@ export function KBUploadDialog({
               <SharedFields hideCategory />
               <Button
                 type="button"
-                disabled={isProcessing || !sopData.processName.trim()}
+                disabled={isProcessing || !sopData.processName.trim() || !!scopeIssue}
                 className="w-full"
                 onClick={() => handleStructuredSubmit('sop', sopData as unknown as Record<string, unknown>)}
               >

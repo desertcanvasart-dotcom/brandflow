@@ -190,7 +190,9 @@ export function HubSpotImportDialog({
             | 'competitor_analysis'
             | 'customer_personas'
             | 'sop',
-          knowledgeScope: 'brand',
+          // brand_id is what limits AI retrieval; without one this is agency-wide,
+          // so label it agency rather than claiming a brand boundary it lacks.
+          knowledgeScope: brandId ? 'brand' : 'agency',
           autoFillSource: 'hubspot',
         })
         successCount++
