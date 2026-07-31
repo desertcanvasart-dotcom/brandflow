@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { transcribeAudio } from '@/lib/deepgram/transcribe'
+import { transcribeAudio, type TranscriptionLanguage } from '@/lib/deepgram/transcribe'
 import { recordingUrl } from '@/lib/livekit/egress'
 
 /**
@@ -18,7 +18,19 @@ export async function transcribeSession(sessionId: string): Promise<void> {
   const url = recordingUrl(sessionId)
 
   try {
-    const { transcript, paragraphs } = await transcribeAudio(url)
+    // The room says what language its meetings are held in; Deepgram has to
+    // be told, and when it is not it assumes English and drops the rest.
+    const { data: sessionRow } = await supabaseAdmin
+      .from('meeting_sessions')
+      .select('room_id, meeting_rooms!inner(settings)')
+      .eq('id', sessionId)
+      .maybeSingle<{ room_id: string; meeting_rooms: { settings: { language?: string } | null } }>()
+
+    const configured = sessionRow?.meeting_rooms?.settings?.language
+    const language: TranscriptionLanguage =
+      configured === 'ar' || configured === 'multi' ? configured : 'en'
+
+    const { transcript, paragraphs } = await transcribeAudio(url, language)
 
     if (!transcript.trim()) {
       // A silent or empty recording is not a failure worth alarming anyone

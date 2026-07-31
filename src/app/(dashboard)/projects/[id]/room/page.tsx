@@ -5,9 +5,16 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import { TopBar } from '@/components/layout/top-bar'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
-import { Video, Copy, Users, Clock, FileText, ExternalLink, ArrowLeft } from 'lucide-react'
+import { Video, Copy, Users, Clock, FileText, ExternalLink, ArrowLeft, RefreshCw, Languages } from 'lucide-react'
 import { VideoRoom } from '@/components/meetings/video-room'
 import { MeetingSidebar } from '@/components/meetings/meeting-sidebar'
 import { SessionTranscriptChat, type TranscriptSegment } from '@/components/meetings/session-transcript-chat'
@@ -73,6 +80,26 @@ function ProjectRoomContent({ params }: { params: Promise<{ id: string }> }) {
     navigator.clipboard.writeText(url)
     toast.success('Guest link copied to clipboard')
   }
+
+  const utils = trpc.useUtils()
+  const setLanguage = trpc.meetingRoom.setRoomLanguage.useMutation({
+    onSuccess: () => {
+      toast.success('Transcription language saved')
+      utils.meetingRoom.getByProjectId.invalidate({ projectId })
+    },
+    onError: (err) => toast.error(err.message),
+  })
+
+  const reTranscribe = trpc.meetingRoom.reTranscribeSession.useMutation({
+    onSuccess: () => {
+      toast.success('Re-transcription queued — refresh in a minute or two')
+      utils.meetingRoom.getSession.invalidate()
+    },
+    onError: (err) => toast.error(err.message),
+  })
+
+  const roomLanguage =
+    ((room?.settings as { language?: string } | null)?.language as 'en' | 'ar' | 'multi') ?? 'en'
 
   const handleLeave = () => {
     setToken(null)
@@ -169,12 +196,27 @@ function ProjectRoomContent({ params }: { params: Promise<{ id: string }> }) {
                 </p>
               </div>
             </div>
-            {selectedSession.transcript_status === 'processing' && (
-              <Badge variant="secondary">Transcribing…</Badge>
-            )}
-            {selectedSession.transcript_status === 'failed' && (
-              <Badge variant="destructive">Transcription failed</Badge>
-            )}
+            <div className="flex items-center gap-2">
+              {selectedSession.transcript_status === 'processing' && (
+                <Badge variant="secondary">Transcribing…</Badge>
+              )}
+              {selectedSession.transcript_status === 'failed' && (
+                <Badge variant="destructive">Transcription failed</Badge>
+              )}
+              {selectedSession.recording_url &&
+                selectedSession.transcript_status !== 'processing' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => reTranscribe.mutate({ sessionId: selectedSession.id })}
+                    disabled={reTranscribe.isPending}
+                    title="Runs transcription again using the room's current language setting"
+                  >
+                    <RefreshCw className="mr-2 h-4 w-4" />
+                    Re-transcribe
+                  </Button>
+                )}
+            </div>
           </div>
 
           {selectedSession.transcript_text ? (
@@ -233,7 +275,7 @@ function ProjectRoomContent({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         {/* Guest Link Info */}
-        <div className="rounded-lg border bg-muted/30 p-4">
+        <div className="rounded-lg border bg-muted/30 p-4 space-y-3">
           <div className="flex items-center gap-2 text-sm">
             <ExternalLink className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">Guest link:</span>
@@ -242,6 +284,29 @@ function ProjectRoomContent({ params }: { params: Promise<{ id: string }> }) {
             </code>
             <span className="text-xs text-muted-foreground">
               — Share this with anyone to join without an account
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <Languages className="h-4 w-4 text-muted-foreground" />
+            <span className="text-muted-foreground">Meetings are held in:</span>
+            <Select
+              value={roomLanguage}
+              onValueChange={(v) =>
+                setLanguage.mutate({ roomId: room.id, language: v as 'en' | 'ar' | 'multi' })
+              }
+            >
+              <SelectTrigger className="h-7 w-56 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="ar">Arabic (العربية)</SelectItem>
+                <SelectItem value="multi">Mixed — 10 languages, no Arabic</SelectItem>
+              </SelectContent>
+            </Select>
+            <span className="text-xs text-muted-foreground">
+              — Transcription drops speech in other languages. For Arabic/English meetings,
+              pick the language most of the meeting is held in.
             </span>
           </div>
         </div>

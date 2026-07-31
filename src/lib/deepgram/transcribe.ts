@@ -5,11 +5,33 @@ interface TranscriptResult {
   paragraphs: Array<{ text: string; start: number; end: number; speaker?: string }>
 }
 
-export async function transcribeAudio(audioUrl: string): Promise<TranscriptResult> {
+/**
+ * What language the recording is in — a per-room choice, because Deepgram
+ * has to be told and guesses badly when it is not.
+ *
+ * Left unset, transcription assumed English and silently DROPPED whatever
+ * was not: a real 13-minute meeting held mostly in Arabic came back as 648
+ * characters of its English fragments, with no error anywhere.
+ *
+ * 'multi' is nova-3's true code-switching mode, but its set is ten languages
+ * (en/es/fr/de/hi/ru/pt/ja/it/nl) and Arabic is not among them — Arabic is a
+ * monolingual model (checked against Deepgram's changelog 2026-01-27, which
+ * announces exactly that). An Arabic/English meeting therefore has no
+ * perfect setting today: 'ar' keeps the Arabic and mangles the English
+ * islands, the reverse of the default. Whisper-class models mix the two but
+ * cannot diarize, and losing speakers costs more than it buys.
+ */
+export type TranscriptionLanguage = 'en' | 'ar' | 'multi'
+
+export async function transcribeAudio(
+  audioUrl: string,
+  language: TranscriptionLanguage = 'en',
+): Promise<TranscriptResult> {
   const { result, error } = await getDeepgramClient().listen.prerecorded.transcribeUrl(
     { url: audioUrl },
     {
-      model: 'nova-2',
+      model: 'nova-3',
+      language,
       smart_format: true,
       paragraphs: true,
       diarize: true,

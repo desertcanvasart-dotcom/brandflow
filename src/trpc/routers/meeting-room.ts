@@ -387,6 +387,81 @@ export const meetingRoomRouter = createTRPCRouter({
     }),
 
   /**
+   * What language this room's meetings are held in.
+   *
+   * Deepgram must be told; untold, it assumes English and silently drops
+   * the rest — a mostly-Arabic meeting came back as its English fragments.
+   * Stored in the room's settings JSONB and read at transcription time, so
+   * changing it affects future transcriptions and any re-transcription.
+   */
+  setRoomLanguage: managerProcedure
+    .input(z.object({
+      roomId: z.string().uuid(),
+      language: z.enum(['en', 'ar', 'multi']),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const { data: room } = await ctx.supabase
+        .from('meeting_rooms')
+        .select('settings')
+        .eq('id', input.roomId)
+        .eq('organization_id', ctx.orgId)
+        .single<{ settings: Record<string, unknown> | null }>()
+
+      if (!room) throw new TRPCError({ code: 'NOT_FOUND', message: 'Room not found' })
+
+      const { data, error } = await ctx.supabase
+        .from('meeting_rooms')
+        .update({ settings: { ...(room.settings ?? {}), language: input.language } })
+        .eq('id', input.roomId)
+        .select('id, settings')
+        .single<{ id: string; settings: Record<string, unknown> }>()
+
+      if (error || !data) {
+        throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Failed to update language' })
+      }
+      return data
+    }),
+
+  /**
+   * Queue a session to be transcribed again.
+   *
+   * Exists for exactly one situation: the transcription ran under the wrong
+   * language and captured a fraction of what was said. Set the room's
+   * language first, then re-queue; the sweeper picks it up within its cycle.
+   *
+   * The existing summary and its tasks are left alone — the automation is
+   * idempotent on the summary, so a re-run replaces the transcript and
+   * segments without regenerating or duplicating anything downstream.
+   * Speaker names are kept too; diarization order usually survives, and a
+   * wrong mapping is two clicks to fix, while silently discarding names a
+   * person typed is not.
+   */
+  reTranscribeSession: managerProcedure
+    .input(z.object({ sessionId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const { data, error } = await ctx.supabase
+        .from('meeting_sessions')
+        .update({ transcript_status: 'processing', transcript_error: null })
+        .eq('id', input.sessionId)
+        .not('recording_url', 'is', null)
+        .select('id')
+        .maybeSingle<{ id: string }>()
+
+      if (error || !data) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'No recording to re-transcribe for this session.',
+        })
+      }
+
+      // Don't make the person wait on the cron cycle when they are looking
+      // right at the page.
+      scheduleTranscription(input.sessionId, 2_000)
+
+      return { ok: true }
+    }),
+
+  /**
    * Put names to diarized voices.
    *
    * Deepgram can separate speakers but not identify them; only someone who
