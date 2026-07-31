@@ -125,8 +125,9 @@ function BrandDetailContent({ params }: { params: Promise<{ id: string }> }) {
                     What we know about {brand.name}
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    Only this brand&apos;s knowledge. Your agency-wide knowledge
-                    applies here too — see the{' '}
+                    Only this brand&apos;s knowledge. Anything marked{' '}
+                    <span className="font-medium">All brands</span> applies here
+                    too — see the{' '}
                     <Link
                       href="/knowledge-base"
                       className="underline underline-offset-2 hover:text-foreground"

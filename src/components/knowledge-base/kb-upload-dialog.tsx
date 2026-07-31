@@ -119,6 +119,12 @@ interface KBUploadDialogProps {
   defaultCategory?: string
   defaultSourceType?: string
   defaultTitle?: string
+  /**
+   * Forces the opening scope regardless of any brand filter in play. Set when
+   * the user picked a suggestion that is explicitly agency-wide, so an active
+   * brand filter cannot narrow a document meant for every brand.
+   */
+  defaultScope?: KnowledgeScope
   preDroppedFile?: File | null
   onOpenChange?: (open: boolean) => void
   open?: boolean
@@ -130,6 +136,7 @@ export function KBUploadDialog({
   defaultTab,
   defaultCategory,
   defaultTitle,
+  defaultScope,
   preDroppedFile,
   onOpenChange,
   open: controlledOpen,
@@ -140,7 +147,9 @@ export function KBUploadDialog({
 
   const [tab, setTab] = useState<TabValue>(defaultTab ?? 'file')
   const [category, setCategory] = useState(defaultCategory ?? 'general')
-  const [scope, setScope] = useState<KnowledgeScope>(brandId ? 'brand' : 'agency')
+  const [scope, setScope] = useState<KnowledgeScope>(
+    defaultScope ?? (brandId ? 'brand' : 'agency')
+  )
   const [selectedBrandId, setSelectedBrandId] = useState<string | undefined>(brandId)
   const [selectedProjectId, setSelectedProjectId] = useState<string | undefined>(undefined)
 
@@ -155,9 +164,17 @@ export function KBUploadDialog({
   // opening on a state it will not let you submit.
   useEffect(() => {
     if (!open) return
+    // An explicit scope wins over the brand filter. Picking "Delivery
+    // Standards" while filtered to one client must still open agency-wide,
+    // or the suggestion silently produces the opposite of what it offered.
+    if (defaultScope) {
+      setScope(defaultScope)
+      setSelectedBrandId(defaultScope === 'agency' ? undefined : brandId)
+      return
+    }
     setSelectedBrandId(brandId)
     setScope(brandId ? 'brand' : 'agency')
-  }, [open, brandId])
+  }, [open, brandId, defaultScope])
 
   // Agency scope means brand_id stays NULL — that NULL is precisely what makes
   // a document readable for every brand. Holding on to a brand here would
@@ -184,8 +201,8 @@ export function KBUploadDialog({
           field: 'brand',
           message:
             scope === 'brand'
-              ? 'Choose a brand. With no brand assigned this document is agency-wide — every brand’s AI context can retrieve it.'
-              : 'Choose the brand this project belongs to. With no brand assigned this document is agency-wide — every brand’s AI context can retrieve it.',
+              ? 'Choose a brand. With no brand assigned this document is readable by every brand’s AI.'
+              : 'Choose the brand this project belongs to. With no brand assigned this document is readable by every brand’s AI.',
         }
       : scope === 'project' && !selectedProjectId
         ? {
@@ -642,7 +659,7 @@ export function KBUploadDialog({
           <div className="flex items-center gap-1">
             <RadioGroupItem value="agency" id="scope-agency" className="h-3.5 w-3.5" />
             <Label htmlFor="scope-agency" className="text-xs font-normal cursor-pointer">
-              Agency
+              All brands
             </Label>
           </div>
           <div className="flex items-center gap-1">
@@ -698,10 +715,10 @@ export function KBUploadDialog({
             disabled={scope === 'agency'}
           >
             <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder="No brand (agency-wide)" />
+              <SelectValue placeholder="No brand — every brand can use it" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="_none">No brand (agency-wide)</SelectItem>
+              <SelectItem value="_none">No brand — every brand can use it</SelectItem>
               {brands?.map((b) => (
                 <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
               ))}

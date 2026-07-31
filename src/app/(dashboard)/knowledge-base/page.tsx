@@ -34,7 +34,7 @@ const CATEGORY_OPTIONS = [
 
 const SCOPE_OPTIONS = [
   { value: 'all', label: 'All Scopes' },
-  { value: 'agency', label: 'Agency-wide' },
+  { value: 'agency', label: 'All brands' },
   { value: 'brand', label: 'Brand-specific' },
   { value: 'project', label: 'Project-specific' },
 ]
@@ -51,6 +51,7 @@ export default function KnowledgeBasePage() {
     category?: string
     sourceType?: string
     title?: string
+    scope?: 'agency' | 'brand'
   }>({})
 
   const { data: brands } = trpc.brand.list.useQuery()
@@ -65,7 +66,12 @@ export default function KnowledgeBasePage() {
   }, [])
 
   const handleSuggestionClick = useCallback(
-    (suggestion: { title: string; category: string; sourceType: string }) => {
+    (suggestion: {
+      title: string
+      category: string
+      sourceType: string
+      scope: 'agency' | 'brand'
+    }) => {
       const tabMap: Record<string, 'text' | 'persona' | 'strategy' | 'competitor' | 'campaign' | 'sop'> = {
         brand_guidelines: 'text',
         sop: 'sop',
@@ -79,6 +85,10 @@ export default function KnowledgeBasePage() {
         category: suggestion.category,
         sourceType: suggestion.sourceType,
         title: suggestion.title,
+        // Carried through so an agency suggestion opens as agency even when a
+        // brand filter is active — otherwise the dialog would default to that
+        // brand and quietly narrow a document meant for every brand.
+        scope: suggestion.scope,
       })
       setDroppedFile(null)
       setUploadDialogOpen(true)
@@ -107,8 +117,9 @@ export default function KnowledgeBasePage() {
                 Agency Intelligence Hub
               </h2>
               <p className="text-muted-foreground">
-                Everything your AI agents read. Agency-wide knowledge applies to
-                every client; brand and project knowledge stays with its own.
+                Everything your AI agents read. Knowledge marked{' '}
+                <span className="font-medium">All brands</span> is read for every
+                client; brand and project knowledge stays with its own.
               </p>
             </div>
           </div>
@@ -210,6 +221,7 @@ export default function KnowledgeBasePage() {
         defaultCategory={uploadDefaults.category}
         defaultSourceType={uploadDefaults.sourceType}
         defaultTitle={uploadDefaults.title}
+        defaultScope={uploadDefaults.scope}
         trigger={<span />}
       />
     </>

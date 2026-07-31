@@ -107,7 +107,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 const SCOPE_LABELS: Record<string, string> = {
-  agency: 'Agency-wide',
+  agency: 'All brands',
   brand: 'Brand',
   project: 'Project',
 }
@@ -160,7 +160,7 @@ function getScopeMismatch(
 ): { short: string; long: string } | null {
   if (doc.knowledge_scope !== 'agency' && !doc.brand_id) {
     return {
-      short: 'agency-wide in AI',
+      short: 'all brands in AI',
       long: 'No brand assigned — every brand’s AI context can retrieve this document',
     }
   }

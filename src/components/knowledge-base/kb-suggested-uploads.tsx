@@ -7,6 +7,9 @@ import {
   TrendingUp,
   Target,
   Megaphone,
+  PenLine,
+  ClipboardCheck,
+  Package,
 } from 'lucide-react'
 
 interface KBSuggestedUploadsProps {
@@ -15,11 +18,23 @@ interface KBSuggestedUploadsProps {
     category: string
     sourceType: string
     description: string
+    scope: 'agency' | 'brand'
   }) => void
   documentCount: number
 }
 
-const SUGGESTIONS = [
+/**
+ * Two shelves, suggested separately because they answer different questions.
+ *
+ * Brand knowledge answers "who is this client?" — identity, audience, history.
+ * Agency knowledge answers "what does good work look like here?" — the craft
+ * rules that apply whoever the client is.
+ *
+ * The agency suggestions are deliberately not "how we work" process documents.
+ * That already lives in the app's structure (phases, task library), and a
+ * document restating it becomes a second answer that drifts from the first.
+ */
+const BRAND_SUGGESTIONS = [
   {
     icon: BookOpen,
     title: 'Brand Guidelines',
@@ -62,6 +77,33 @@ const SUGGESTIONS = [
   },
 ]
 
+const AGENCY_SUGGESTIONS = [
+  {
+    icon: PenLine,
+    title: 'House Style Guide',
+    description: 'How your work reads, whoever the client is — not their voice, yours',
+    category: 'general',
+    sourceType: 'text_note',
+    color: 'text-slate-500 bg-slate-50 dark:bg-slate-900',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Delivery Standards',
+    description: 'What must be true before work goes out: QA checks, review gates',
+    category: 'sop',
+    sourceType: 'sop',
+    color: 'text-teal-500 bg-teal-50 dark:bg-teal-950',
+  },
+  {
+    icon: Package,
+    title: 'Service & Scope Definitions',
+    description: 'What each service includes and excludes, by tier',
+    category: 'general',
+    sourceType: 'text_note',
+    color: 'text-amber-500 bg-amber-50 dark:bg-amber-950',
+  },
+]
+
 export function KBSuggestedUploads({
   onSuggestionClick,
   documentCount,
@@ -69,15 +111,46 @@ export function KBSuggestedUploads({
   if (documentCount >= 3) return null
 
   return (
+    <div className="space-y-5">
+      <SuggestionGroup
+        heading="About a client"
+        blurb="Read only when the AI is working for that brand."
+        suggestions={BRAND_SUGGESTIONS}
+        scope="brand"
+        onSuggestionClick={onSuggestionClick}
+      />
+      <SuggestionGroup
+        heading="About how you work"
+        blurb="Read for every brand. Your standards, not any one client's identity."
+        suggestions={AGENCY_SUGGESTIONS}
+        scope="agency"
+        onSuggestionClick={onSuggestionClick}
+      />
+    </div>
+  )
+}
+
+function SuggestionGroup({
+  heading,
+  blurb,
+  suggestions,
+  scope,
+  onSuggestionClick,
+}: {
+  heading: string
+  blurb: string
+  suggestions: typeof BRAND_SUGGESTIONS
+  scope: 'agency' | 'brand'
+  onSuggestionClick: KBSuggestedUploadsProps['onSuggestionClick']
+}) {
+  return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-sm font-medium">Suggested Knowledge to Add</h3>
-        <p className="text-xs text-muted-foreground">
-          Help your AI agents produce better results by adding these knowledge types
-        </p>
+        <h3 className="text-sm font-medium">{heading}</h3>
+        <p className="text-xs text-muted-foreground">{blurb}</p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-        {SUGGESTIONS.map((s) => (
+        {suggestions.map((s) => (
           <Card
             key={s.title}
             className="cursor-pointer transition-shadow hover:shadow-md"
@@ -87,6 +160,7 @@ export function KBSuggestedUploads({
                 category: s.category,
                 sourceType: s.sourceType,
                 description: s.description,
+                scope,
               })
             }
           >
