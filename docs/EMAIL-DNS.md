@@ -74,14 +74,26 @@ auditing this.
 
 The *intent* it recorded is worth acting on, in this order:
 
-1. Create `dmarc@agencybeats.com` as a group, so reports have somewhere to land.
-2. Point `_dmarc`'s `rua` at it. Keep `p=none`.
-3. Watch reports for a couple of weeks — long enough to see both senders.
-4. Only then move to `p=quarantine`.
+1. ~~Create `dmarc@agencybeats.com` as a group.~~ **Done 2026-07-31.** Verified
+   by sending it a probe and watching for `delivered` — the first probe bounced
+   `550 5.1.1`, so the record was withheld until the address actually existed.
+2. ~~Point `_dmarc`'s `rua` at it. Keep `p=none`.~~ **Done 2026-07-31.** Now
+   `v=DMARC1; p=none; rua=mailto:dmarc@agencybeats.com; fo=1`.
+3. **In progress — reports observed from 2026-07-31.** Watch for a couple of
+   weeks, long enough to see both senders pass on legitimate mail.
+4. Only then move to `p=quarantine`. Not before ~2026-08-14.
 
 Skipping to step 4 enforces against a configuration nobody has observed
 working, and both senders here are recent: Google Workspace was added and the
 apex SPF was repaired the same evening this was written.
+
+**A DMARC record must be the only one at `_dmarc`.** Step 2 was first done by
+*adding* a record beside the existing `p=none` one, leaving two. Per RFC 7489
+§6.6.3 a receiver that finds more than one record at `_dmarc` treats the domain
+as having no DMARC policy at all — it does not pick one or merge them. For a
+few minutes the domain had less coverage than before the change, and no reports
+would ever have arrived. Count the records after editing, do not just confirm
+the right one is present.
 
 ---
 
