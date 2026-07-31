@@ -3,6 +3,7 @@
 import { Suspense, use } from 'react'
 import { notFound, useSearchParams } from 'next/navigation'
 import { TopBar } from '@/components/layout/top-bar'
+import { BrandCredentials } from '@/components/brands/brand-credentials'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Pencil, Plus } from 'lucide-react'
@@ -97,6 +98,7 @@ function BrandDetailContent({ params }: { params: Promise<{ id: string }> }) {
             <TabsTrigger value="assets">Assets</TabsTrigger>
             <TabsTrigger value="social">Social</TabsTrigger>
             <TabsTrigger value="knowledge-base">Knowledge Base</TabsTrigger>
+            <TabsTrigger value="credentials">Credentials</TabsTrigger>
             <TabsTrigger value="clients">Client Access</TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="mt-6">
@@ -149,6 +151,9 @@ function BrandDetailContent({ params }: { params: Promise<{ id: string }> }) {
               </div>
               <KBDocumentList brandId={brand.id} />
             </div>
+          </TabsContent>
+          <TabsContent value="credentials" className="mt-6">
+            <BrandCredentials brandId={brand.id} />
           </TabsContent>
           <TabsContent value="clients" className="mt-6">
             <BrandClientAccess brandId={brand.id} />

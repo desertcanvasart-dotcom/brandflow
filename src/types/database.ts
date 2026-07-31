@@ -401,6 +401,72 @@ export type Database = {
           },
         ]
       }
+      brand_credentials: {
+        Row: {
+          brand_id: string
+          category: string
+          created_at: string
+          created_by: string
+          id: string
+          label: string
+          last_viewed_at: string | null
+          last_viewed_by: string | null
+          notes: string | null
+          organization_id: string
+          secret_encrypted: string
+          updated_at: string
+          url: string | null
+          username: string | null
+        }
+        Insert: {
+          brand_id: string
+          category?: string
+          created_at?: string
+          created_by: string
+          id?: string
+          label: string
+          last_viewed_at?: string | null
+          last_viewed_by?: string | null
+          notes?: string | null
+          organization_id: string
+          secret_encrypted: string
+          updated_at?: string
+          url?: string | null
+          username?: string | null
+        }
+        Update: {
+          brand_id?: string
+          category?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          label?: string
+          last_viewed_at?: string | null
+          last_viewed_by?: string | null
+          notes?: string | null
+          organization_id?: string
+          secret_encrypted?: string
+          updated_at?: string
+          url?: string | null
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_credentials_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_credentials_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brand_strategies: {
         Row: {
           audience_personas: Json

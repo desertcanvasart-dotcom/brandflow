@@ -101,11 +101,15 @@ export type ActivityAction =
   | 'message_sent'
   | 'invoice_sent'
   | 'social_connected'
+  | 'credential_created'
+  | 'credential_viewed'
+  | 'credential_updated'
+  | 'credential_deleted'
   | 'social_disconnected'
   | 'social_published'
   | 'social_publish_failed'
 
-export type ActivityEntityType = 'task' | 'comment' | 'content_item' | 'deliverable' | 'project' | 'meeting' | 'member' | 'organization' | 'integration' | 'email' | 'meeting_room' | 'meeting_session' | 'calendar' | 'channel' | 'invoice'
+export type ActivityEntityType = 'task' | 'comment' | 'content_item' | 'deliverable' | 'project' | 'meeting' | 'member' | 'organization' | 'integration' | 'email' | 'meeting_room' | 'meeting_session' | 'calendar' | 'channel' | 'invoice' | 'credential'
 
 // Email Integration enums
 export type EmailProvider = 'gmail' | 'outlook'

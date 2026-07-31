@@ -3,6 +3,7 @@ import { authRouter } from './auth'
 import { organizationRouter } from './organization'
 import { memberRouter } from './member'
 import { departmentRouter } from './department'
+import { credentialRouter } from './credential'
 import { brandRouter } from './brand'
 import { assetRouter } from './asset'
 import { projectRouter } from './project'
@@ -59,6 +60,7 @@ export const appRouter = createTRPCRouter({
   member: memberRouter,
   department: departmentRouter,
   brand: brandRouter,
+  credential: credentialRouter,
   asset: assetRouter,
   project: projectRouter,
   phase: phaseRouter,
