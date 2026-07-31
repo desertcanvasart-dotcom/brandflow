@@ -1,6 +1,7 @@
 import { type EmailOtpType } from '@supabase/supabase-js'
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { siteOrigin } from '@/lib/site-url'
 
 /**
  * Verifies a one-time token from an email we sent ourselves.
@@ -12,7 +13,8 @@ import { createClient } from '@/lib/supabase/server'
  * fail the PKCE check.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url)
+  const { searchParams } = new URL(request.url)
+  const origin = siteOrigin(request)
   const tokenHash = searchParams.get('token_hash')
   const type = searchParams.get('type') as EmailOtpType | null
   const next = searchParams.get('next') ?? '/projects'
