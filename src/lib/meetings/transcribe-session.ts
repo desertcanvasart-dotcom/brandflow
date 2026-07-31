@@ -35,7 +35,7 @@ export async function transcribeSession(sessionId: string): Promise<void> {
       return
     }
 
-    await supabaseAdmin
+    const { data: updated } = await supabaseAdmin
       .from('meeting_sessions')
       .update({
         transcript_text: transcript,
@@ -46,6 +46,31 @@ export async function transcribeSession(sessionId: string): Promise<void> {
         transcript_error: null,
       })
       .eq('id', sessionId)
+      .select('room_id')
+      .maybeSingle<{ room_id: string }>()
+
+    // The transcript is the automation's input, so transcript-ready is the
+    // moment to run it — not room-end, where it was originally hung. The
+    // LiveKit webhook fired the automation the instant the room emptied,
+    // ~15 minutes before the transcript existed, so the summary check found
+    // nothing and every downstream step silently skipped. (That webhook is
+    // not arriving at all in production, which is the other reason nothing
+    // ran; this path depends on neither.)
+    //
+    // Summary, action-item tasks, KB embedding, notifications and the
+    // participant summary email all hang off this call. It is idempotent on
+    // the summary: re-transcribing a session will not regenerate it or
+    // duplicate its tasks.
+    if (updated?.room_id) {
+      try {
+        const { triggerPostMeetingAutomation } = await import('./post-meeting')
+        await triggerPostMeetingAutomation(updated.room_id, sessionId)
+      } catch (err) {
+        // The transcript is already saved and shown; automation failing must
+        // not mark the transcription failed.
+        console.error(`[transcribe-session] Post-meeting automation failed:`, err)
+      }
+    }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Transcription failed'
     console.error(`[transcribe-session] ${sessionId}:`, message)

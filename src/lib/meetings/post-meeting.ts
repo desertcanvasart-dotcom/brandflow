@@ -17,6 +17,88 @@ type ParticipantRow = Database['public']['Tables']['session_participants']['Row'
  * Triggered after a meeting session ends (from LiveKit room_finished webhook).
  * Orchestrates: AI summary → embedding → notifications → email.
  */
+interface ActionItem {
+  task?: string
+  assignee?: string
+  deadline?: string
+}
+
+/**
+ * Files a meeting's action items as tasks in the project's current phase.
+ *
+ * Action items were extracted and then stored as JSON nothing read — a
+ * commitment made in a meeting had to be re-typed by hand to become work.
+ * This creates them as real tasks where the project is right now: the
+ * earliest in-progress phase, falling back to the earliest not-started one,
+ * or no phase at all rather than a wrong one.
+ *
+ * The AI's assignee/deadline strings are carried in the description, not
+ * mapped onto assignment columns: "unknown" and "TBD" are common outputs,
+ * and a guessed assignee on a real task is worse than a note a human
+ * resolves in one glance.
+ */
+async function createTasksFromActionItems(params: {
+  projectId: string | null
+  sessionId: string
+  sessionTitle: string | null
+  actionItems: unknown
+  createdBy: string | null
+}): Promise<void> {
+  const { projectId, sessionId, sessionTitle, actionItems, createdBy } = params
+
+  if (!projectId) return
+  // tasks.created_by is NOT NULL; a guests-only session has nobody to file as.
+  if (!createdBy) return
+  if (!Array.isArray(actionItems) || actionItems.length === 0) return
+
+  const items = (actionItems as ActionItem[])
+    .filter((i) => typeof i.task === 'string' && i.task.trim().length > 0)
+    .slice(0, 20) // a runaway LLM list should not flood the board
+
+  if (!items.length) return
+
+  try {
+    const { data: phases } = await supabaseAdmin
+      .from('phases')
+      .select('id, status, sort_order')
+      .eq('project_id', projectId)
+      .in('status', ['in_progress', 'not_started'])
+      .order('sort_order', { ascending: true })
+
+    const currentPhase =
+      phases?.find((p) => p.status === 'in_progress') ?? phases?.[0] ?? null
+
+    const rows = items.map((item, i) => {
+      const notes = [
+        item.assignee && item.assignee !== 'unknown' ? `Assignee (from meeting): ${item.assignee}` : null,
+        item.deadline && item.deadline !== 'TBD' ? `Deadline (from meeting): ${item.deadline}` : null,
+        `From meeting: ${sessionTitle ?? 'session'}`,
+      ].filter(Boolean)
+
+      return {
+        project_id: projectId,
+        phase_id: currentPhase?.id ?? null,
+        title: item.task!.trim().slice(0, 200),
+        description: notes.join('\n'),
+        status: 'todo' as const,
+        sort_order: i,
+        created_by: createdBy,
+      }
+    })
+
+    const { error } = await supabaseAdmin.from('tasks').insert(rows)
+    if (error) throw error
+
+    console.log(
+      `[post-meeting] Created ${rows.length} task(s) from action items for session ${sessionId}` +
+        (currentPhase ? ` in phase ${currentPhase.id}` : ' (no active phase)')
+    )
+  } catch (err) {
+    // Task creation is an enhancement to the summary, not a condition of it.
+    console.error(`[post-meeting] Failed to create tasks from action items:`, err)
+  }
+}
+
 export async function triggerPostMeetingAutomation(
   roomId: string,
   sessionId: string
@@ -108,6 +190,18 @@ export async function triggerPostMeetingAutomation(
           .eq('id', sessionId)
 
         console.log(`[post-meeting] Summary saved for session ${sessionId}`)
+
+        // Turn action items into tasks in the project's current phase.
+        // Inside the !summary guard on purpose: this runs once per session,
+        // when the summary is first generated, so a re-run of the automation
+        // cannot duplicate the tasks.
+        await createTasksFromActionItems({
+          projectId: room.project_id,
+          sessionId,
+          sessionTitle: session.title,
+          actionItems,
+          createdBy: authenticatedUserIds[0] ?? null,
+        })
       } catch (err) {
         console.error(`[post-meeting] Failed to generate summary:`, err)
       }
