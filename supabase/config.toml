@@ -42,13 +42,17 @@ enabled = false
 
 # Supabase Storage is not used by this app — every upload goes to Cloudflare R2
 # (src/lib/r2/*), and there is not a single supabase.storage call in the
-# codebase. Disabled so a cold start does not wait on, or fail over, a service
-# nothing calls.
-#
-# Note this is hygiene, not a fix for local startup: with storage off, the
-# analytics, vector, realtime, pg_meta and studio containers still fail their
-# health checks on this machine, and `supabase start` stops the whole stack
-# when any one of them does. The database itself comes up healthy and applies
-# all migrations correctly — the schema rebuild was verified against it.
+# codebase. Disabled so a cold start does not wait on a service nothing calls.
 [storage]
+enabled = false
+
+# Logflare, and the vector agent that feeds it. Disabled after analytics
+# crashed on start with an Erlang logger backend error and vector produced no
+# output at all. Nothing in this app reads local analytics — it is a log sink
+# for the CLI's own tooling.
+#
+# Not retested since the CLI moved 2.98.2 -> 2.111.0, which fixed the health
+# checks this was first blamed for. It may well work again; re-enable and see
+# before assuming it is still broken.
+[analytics]
 enabled = false
