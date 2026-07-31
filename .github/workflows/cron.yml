@@ -117,3 +117,11 @@ jobs:
           curl -fsS --max-time 300 \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             "$APP_URL/api/cron/email-watch"
+      # Paced against Resend's 10 req/s limit, so this is slow by design and
+      # needs a longer ceiling than its siblings.
+      - name: Re-verify tenant sending domains
+        if: always()
+        run: |
+          curl -fsS --max-time 600 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/verify-domains"

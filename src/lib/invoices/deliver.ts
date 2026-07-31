@@ -3,6 +3,7 @@ import { putObject } from '@/lib/r2/put'
 import { renderInvoicePdf, type InvoicePdfData } from './pdf'
 import { formatMoney } from '@/lib/money'
 import { sendEmail } from '@/lib/email/send'
+import { fromAddressForOrg } from '@/lib/email/from-address'
 import type { Database } from '@/types/database'
 
 type InvoiceRow = Database['public']['Tables']['invoices']['Row']
@@ -51,6 +52,7 @@ function emailHtml(d: InvoicePdfData, portalUrl: string) {
  */
 export async function deliverInvoice(
   invoiceId: string,
+  orgId: string,
   data: InvoicePdfData,
   recipient: string | null,
 ): Promise<DeliverResult> {
@@ -71,6 +73,7 @@ export async function deliverInvoice(
 
   const { delivered, error } = await sendEmail({
     to: recipient,
+    from: await fromAddressForOrg(orgId),
     subject: `Invoice ${data.reference} from ${data.agencyName}`,
     html: emailHtml(data, portalUrl),
     attachments: [{ filename: `${data.reference}.pdf`, content: pdf }],
@@ -141,6 +144,7 @@ export async function deliverInvoiceById(
 
   const result = await deliverInvoice(
     invoice.id,
+    invoice.organization_id,
     {
       reference: invoice.reference,
       status: invoice.status,

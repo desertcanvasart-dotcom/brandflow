@@ -1,6 +1,14 @@
 import { z } from 'zod/v4'
+import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, orgProcedure, adminProcedure } from '../init'
-import type { Database } from '@/types/database'
+import type { Database, Json } from '@/types/database'
+import {
+  createSendingDomain,
+  formatFromAddress,
+  getSendingDomain as getSendingDomainFromProvider,
+  removeSendingDomain as removeDomainFromProvider,
+  verifySendingDomain as verifyDomainWithProvider,
+} from '@/lib/email/domains'
 import crypto from 'crypto'
 
 type MemberRow = Database['public']['Tables']['organization_members']['Row']
@@ -10,6 +18,17 @@ type ActivityLogRow = Database['public']['Tables']['activity_logs']['Row']
 type AuditLogEntry = ActivityLogRow & {
   organization_members: { display_name: string; avatar_url: string | null } | null
 }
+type SendingDomainRow = Database['public']['Tables']['organization_sending_domains']['Row']
+
+// These mirror the CHECK constraints in 037. Duplicated deliberately: the
+// database is the guarantee, this is the error message. A tenant should be
+// told "enter a valid domain", not handed a constraint violation.
+const DOMAIN_RE = /^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$/
+const LOCAL_PART_RE = /^[A-Za-z0-9._%+-]+$/
+const DISPLAY_NAME_RE = /^[^<>"\r\n]*$/
+
+/** Tenants may not send as the platform, or as anything beneath it. */
+const PLATFORM_DOMAIN = 'agencybeats.com'
 
 export const settingsRouter = createTRPCRouter({
   // ── Profile (self-editing) ──────────────────────────────────
@@ -312,5 +331,189 @@ export const settingsRouter = createTRPCRouter({
         .eq('organization_id', ctx.orgId)
 
       return data ?? []
+    }),
+
+  // ── Sending Domain (white-label outbound) ───────────────────
+  // See docs/SPEC-tenant-sending-domains.md. Reads are org-wide because
+  // every member benefits from seeing which address their mail leaves
+  // from; writes are admin-only because this changes who the agency
+  // appears to be.
+  getSendingDomain: orgProcedure
+    .query(async ({ ctx }) => {
+      const { data } = await ctx.supabase
+        .from('organization_sending_domains')
+        .select('*')
+        .eq('organization_id', ctx.orgId)
+        .maybeSingle<SendingDomainRow>()
+
+      if (!data) return null
+
+      return {
+        ...data,
+        /** What the From header will actually read once verified. */
+        fromAddress: formatFromAddress({
+          localPart: data.from_local_part,
+          domain: data.domain,
+          displayName: data.from_display_name,
+        }),
+      }
+    }),
+
+  addSendingDomain: adminProcedure
+    .input(z.object({ domain: z.string().min(3).max(253).regex(DOMAIN_RE, 'Enter a valid domain, e.g. acme.com') }))
+    .mutation(async ({ ctx, input }) => {
+      const domain = input.domain.trim().toLowerCase()
+
+      // The platform's own domain is not available to tenants: a tenant
+      // sending as agencybeats.com would be indistinguishable from us.
+      if (domain === PLATFORM_DOMAIN || domain.endsWith(`.${PLATFORM_DOMAIN}`)) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'That domain is not available.' })
+      }
+
+      // Register with Resend first. Writing the row first would leave a
+      // record claiming a domain that Resend never accepted, and the
+      // unique index would then block the retry.
+      const created = await createSendingDomain(domain)
+      if (!created.ok || !created.resendDomainId) {
+        // Resend's rejection text is not written for end users — a domain
+        // already registered to the account comes back as "Unable to fetch
+        // data. The request could not be resolved.", which reads like a
+        // network fault and suggests no action. The provider's wording is
+        // already logged in domains.ts; give the admin something they can
+        // act on instead of passing it through.
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message:
+            `Could not register ${domain}. It may already be set up for sending, ` +
+            `or the domain may not be one we can send from. Check the address and try again.`,
+        })
+      }
+
+      const { data, error } = await ctx.supabase
+        .from('organization_sending_domains')
+        .insert({
+          organization_id: ctx.orgId,
+          domain,
+          resend_domain_id: created.resendDomainId,
+          status: created.status ?? 'not_started',
+          dns_records: created.records as unknown as Json,
+          last_checked_at: new Date().toISOString(),
+        })
+        .select()
+        .single<SendingDomainRow>()
+
+      if (error) {
+        // Do not strand the domain in the Resend account: an orphan still
+        // counts against the plan's quota, invisibly.
+        await removeDomainFromProvider(created.resendDomainId)
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'That domain is already in use.',
+        })
+      }
+
+      return data
+    }),
+
+  verifySendingDomain: adminProcedure
+    .mutation(async ({ ctx }) => {
+      const { data: row } = await ctx.supabase
+        .from('organization_sending_domains')
+        .select('id, resend_domain_id')
+        .eq('organization_id', ctx.orgId)
+        .maybeSingle<Pick<SendingDomainRow, 'id' | 'resend_domain_id'>>()
+
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'No sending domain configured.' })
+
+      // Read before nudging. `POST /verify` restarts verification, so a
+      // domain that is already verified reports `pending` for a moment
+      // afterwards — asking first and reading second meant a genuinely
+      // verified domain could never be recorded as verified, because every
+      // check reset the very state it was trying to observe.
+      let current = await getSendingDomainFromProvider(row.resend_domain_id)
+
+      if (current.ok && current.status !== 'verified') {
+        await verifyDomainWithProvider(row.resend_domain_id)
+        current = await getSendingDomainFromProvider(row.resend_domain_id)
+      }
+
+      if (!current.ok) {
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message: current.error ?? 'Could not check the domain.',
+        })
+      }
+
+      const status = current.status ?? 'pending'
+      const now = new Date().toISOString()
+
+      const { data } = await ctx.supabase
+        .from('organization_sending_domains')
+        .update({
+          status,
+          dns_records: current.records as unknown as Json,
+          last_checked_at: now,
+          verified_at: status === 'verified' ? now : null,
+        })
+        .eq('id', row.id)
+        .select()
+        .single<SendingDomainRow>()
+
+      return data
+    }),
+
+  /**
+   * Changes the mailbox and display name only.
+   *
+   * Neither affects which domain is authorised, so this deliberately does
+   * not reset verification — forcing a tenant back through DNS to rename
+   * `noreply` to `hello` would be punitive and pointless.
+   */
+  updateSendingIdentity: adminProcedure
+    .input(
+      z.object({
+        localPart: z.string().min(1).max(64).regex(LOCAL_PART_RE, 'Use letters, numbers and . _ % + - only'),
+        displayName: z.string().max(100).regex(DISPLAY_NAME_RE, 'Cannot contain < > " or line breaks').nullable(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { data, error } = await ctx.supabase
+        .from('organization_sending_domains')
+        .update({
+          from_local_part: input.localPart,
+          from_display_name: input.displayName?.trim() || null,
+        })
+        .eq('organization_id', ctx.orgId)
+        .select()
+        .single<SendingDomainRow>()
+
+      if (error) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Could not update the sender identity.' })
+      return data
+    }),
+
+  removeSendingDomain: adminProcedure
+    .mutation(async ({ ctx }) => {
+      const { data: row } = await ctx.supabase
+        .from('organization_sending_domains')
+        .select('id, resend_domain_id')
+        .eq('organization_id', ctx.orgId)
+        .maybeSingle<Pick<SendingDomainRow, 'id' | 'resend_domain_id'>>()
+
+      if (!row) return { success: true }
+
+      // Delete our row regardless of what Resend says. A failed provider
+      // call must not trap the tenant with a domain they cannot remove;
+      // the orphan is recoverable, a stuck row is not.
+      const removal = await removeDomainFromProvider(row.resend_domain_id)
+      if (!removal.ok) {
+        console.error('[settings] Resend domain not removed, continuing:', removal.error)
+      }
+
+      await ctx.supabase
+        .from('organization_sending_domains')
+        .delete()
+        .eq('id', row.id)
+
+      return { success: true }
     }),
 })

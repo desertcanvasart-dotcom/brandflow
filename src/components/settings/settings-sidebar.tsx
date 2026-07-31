@@ -20,6 +20,7 @@ import {
   FolderTree,
   ExternalLink,
   Mail,
+  AtSign,
   CalendarDays,
   type LucideIcon,
 } from 'lucide-react'
@@ -37,6 +38,7 @@ type SettingsSection =
   | 'social-media'
   | 'auto-assignment'
   | 'email'
+  | 'sending-domain'
   | 'calendar'
   | 'api-keys'
   | 'audit-log'
@@ -85,6 +87,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: 'Integrations',
     items: [
       { key: 'email', label: 'Email', icon: Mail },
+      { key: 'sending-domain', label: 'Sending Domain', icon: AtSign, minRole: 'admin' },
       { key: 'calendar', label: 'Calendar', icon: CalendarDays },
       { key: 'apps', label: 'Apps', icon: Plug, minRole: 'admin' },
       { key: 'social-media', label: 'Social Media', icon: Share2, minRole: 'admin' },
