@@ -39,3 +39,16 @@ enable_confirmations = false
 
 [auth.external.google]
 enabled = false
+
+# Supabase Storage is not used by this app — every upload goes to Cloudflare R2
+# (src/lib/r2/*), and there is not a single supabase.storage call in the
+# codebase. Disabled so a cold start does not wait on, or fail over, a service
+# nothing calls.
+#
+# Note this is hygiene, not a fix for local startup: with storage off, the
+# analytics, vector, realtime, pg_meta and studio containers still fail their
+# health checks on this machine, and `supabase start` stops the whole stack
+# when any one of them does. The database itself comes up healthy and applies
+# all migrations correctly — the schema rebuild was verified against it.
+[storage]
+enabled = false
