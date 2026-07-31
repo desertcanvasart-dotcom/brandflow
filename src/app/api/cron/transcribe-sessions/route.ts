@@ -1,28 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { transcribeSession } from '@/lib/meetings/transcribe-session'
-import { stopSessionRecording } from '@/lib/livekit/egress'
+import { isEgressActive } from '@/lib/livekit/egress'
 import type { Database } from '@/types/database'
 
 type SessionRow = Database['public']['Tables']['meeting_sessions']['Row']
 
 /**
- * Catches sessions whose transcription never completed.
+ * Finds finished recordings and transcribes them.
  *
- * endSession schedules transcription with an in-process timer, which does not
- * survive a deploy or a crash — and this app redeploys on every push to main.
- * Without a sweeper, a meeting that ended during a deploy would sit at
- * 'processing' forever with nothing looking at it, which reads to the user as
- * a feature that silently does not work.
+ * This is the authority on when a session's recording is done, not the app.
+ * Nothing in the UI calls endSession — both dashboard leave handlers only
+ * clear local state — so sessions sit with ended_at NULL forever, and an
+ * earlier version of this sweeper that required ended_at would never have
+ * looked at them.
  *
- * Also stops egresses left running by a session that ended badly. Those keep
- * recording, and keep billing, until something stops them.
+ * Making "leave" end the session would not fix it either: one participant
+ * leaving must not stop the recording for everyone still talking.
+ *
+ * LiveKit already knows. It stops a room-composite egress by itself when the
+ * room empties, and finalises the file at that point. So the signal is the
+ * egress no longer being active, which is what this checks.
  */
 
-/** Long enough that a transcription genuinely in flight is not restarted under itself. */
-const STALE_AFTER_MINUTES = 15
+/** Leaves a just-started meeting alone; nothing finishes this fast. */
+const MIN_AGE_MINUTES = 2
 
-/** Bounds one run against Deepgram and the request timeout alike. */
+/** Bounds one run against LiveKit, Deepgram and the request timeout alike. */
 const MAX_PER_RUN = 10
 
 export async function GET(req: NextRequest) {
@@ -31,47 +35,76 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const staleBefore = new Date(Date.now() - STALE_AFTER_MINUTES * 60_000).toISOString()
+  const startedBefore = new Date(Date.now() - MIN_AGE_MINUTES * 60_000).toISOString()
 
   try {
     const { data: rows } = await supabaseAdmin
       .from('meeting_sessions')
-      .select('id, transcript_status, recording_egress_id, ended_at')
+      .select('id, transcript_status, recording_egress_id, started_at, ended_at')
       .in('transcript_status', ['recording', 'processing'])
-      .not('ended_at', 'is', null)
-      .lt('ended_at', staleBefore)
-      .order('ended_at', { ascending: true })
+      .lt('started_at', startedBefore)
+      .order('started_at', { ascending: true })
       .limit(MAX_PER_RUN)
-      .returns<Pick<SessionRow, 'id' | 'transcript_status' | 'recording_egress_id' | 'ended_at'>[]>()
+      .returns<Pick<SessionRow, 'id' | 'transcript_status' | 'recording_egress_id' | 'started_at' | 'ended_at'>[]>()
 
     if (!rows?.length) {
-      return NextResponse.json({ swept: 0, message: 'No stale sessions' })
+      return NextResponse.json({ examined: 0, message: 'Nothing awaiting transcription' })
     }
 
     let transcribed = 0
-    let egressStopped = 0
+    let stillRecording = 0
+    let skipped = 0
 
     for (const row of rows) {
-      // A row still marked 'recording' after ending means the stop never ran.
-      // Stop it before transcribing, or the file is still being written.
-      if (row.transcript_status === 'recording' && row.recording_egress_id) {
-        const stop = await stopSessionRecording(row.recording_egress_id)
-        if (stop.ok) egressStopped++
+      if (row.transcript_status === 'recording') {
+        if (!row.recording_egress_id) {
+          // Marked recording with no egress to check — nothing will ever
+          // finish it, so stop claiming it is in progress.
+          await supabaseAdmin
+            .from('meeting_sessions')
+            .update({ transcript_status: 'none' })
+            .eq('id', row.id)
+          skipped++
+          continue
+        }
+
+        const active = await isEgressActive(row.recording_egress_id)
+
+        if (active === null) {
+          // Could not reach LiveKit. Leave the row alone rather than
+          // transcribe a file that may still be being written.
+          skipped++
+          continue
+        }
+
+        if (active) {
+          stillRecording++
+          continue
+        }
+
+        // Egress has finished, so the file is final. Close the session out
+        // if nothing else did — this is where ended_at and duration come
+        // from in practice, since no UI path sets them.
+        const endedAt = row.ended_at ?? new Date().toISOString()
+        const duration = Math.round(
+          (new Date(endedAt).getTime() - new Date(row.started_at).getTime()) / 1000,
+        )
 
         await supabaseAdmin
           .from('meeting_sessions')
-          .update({ transcript_status: 'processing' })
+          .update({
+            ended_at: endedAt,
+            duration_seconds: duration,
+            transcript_status: 'processing',
+          })
           .eq('id', row.id)
-
-        // Give egress time to finalise; this row is picked up next run.
-        continue
       }
 
       await transcribeSession(row.id)
       transcribed++
     }
 
-    return NextResponse.json({ swept: rows.length, transcribed, egressStopped })
+    return NextResponse.json({ examined: rows.length, transcribed, stillRecording, skipped })
   } catch (error) {
     console.error('[transcribe-sessions] Run failed:', error)
     return NextResponse.json({ error: 'Sweep failed' }, { status: 500 })

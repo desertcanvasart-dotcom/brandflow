@@ -96,6 +96,32 @@ export async function startSessionRecording(
 }
 
 /**
+ * Whether an egress is still running.
+ *
+ * This is the signal that a recording has finished, and it is more reliable
+ * than anything the app knows: LiveKit stops a room-composite egress by itself
+ * when the room empties, and only finalises the file at that point. Waiting
+ * for a person to click "leave" does not work — nothing in the UI calls
+ * endSession, and even if it did, one participant leaving must not cut the
+ * recording short for everyone still talking.
+ *
+ * Returns null when the answer cannot be determined, so callers can leave a
+ * session alone rather than transcribe a file that is still being written.
+ */
+export async function isEgressActive(egressId: string): Promise<boolean | null> {
+  try {
+    const list = await egressClient().listEgress({ egressId })
+    if (!list.length) return false
+    // ACTIVE (1) and STARTING (0) both mean "still writing".
+    const status = list[0].status
+    return status === 0 || status === 1
+  } catch (err) {
+    console.error('[egress] Status check failed:', err instanceof Error ? err.message : err)
+    return null
+  }
+}
+
+/**
  * Stop a running recording.
  *
  * Safe to call for an egress that has already stopped — LiveKit answers with
