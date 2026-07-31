@@ -10,7 +10,7 @@ import { toast } from 'sonner'
 import { Video, Copy, Users, Clock, FileText, ExternalLink, ArrowLeft } from 'lucide-react'
 import { VideoRoom } from '@/components/meetings/video-room'
 import { MeetingSidebar } from '@/components/meetings/meeting-sidebar'
-import { SessionTranscriptChat } from '@/components/meetings/session-transcript-chat'
+import { SessionTranscriptChat, type TranscriptSegment } from '@/components/meetings/session-transcript-chat'
 import { formatRelative } from '@/lib/utils'
 import Link from 'next/link'
 
@@ -183,6 +183,8 @@ function ProjectRoomContent({ params }: { params: Promise<{ id: string }> }) {
               projectId={projectId}
               transcriptText={selectedSession.transcript_text}
               summary={selectedSession.summary}
+              segments={selectedSession.transcript_segments as TranscriptSegment[] | null}
+              speakerMap={selectedSession.speaker_map as Record<string, string> | null}
             />
           ) : (
             <div className="flex items-center justify-center rounded-lg border border-dashed p-12">

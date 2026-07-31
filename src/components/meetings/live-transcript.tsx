@@ -14,6 +14,8 @@ export function LiveTranscript({ sessionId }: LiveTranscriptProps) {
   )
 
   const transcript = session?.transcript_text
+  // Names assigned on the session detail page apply here too.
+  const speakerMap = (session?.speaker_map ?? {}) as Record<string, string>
   const segments = session?.transcript_segments as Array<{
     speaker: string
     text: string
@@ -39,7 +41,9 @@ export function LiveTranscript({ sessionId }: LiveTranscriptProps) {
         {segments.map((segment, i) => (
           <div key={i} className="text-sm">
             <div className="flex items-center gap-2 mb-0.5">
-              <span className="font-medium text-xs text-primary">{segment.speaker}</span>
+              <span className="font-medium text-xs text-primary">
+                {speakerMap[segment.speaker] ?? segment.speaker}
+              </span>
               <span className="text-[10px] text-muted-foreground">
                 {formatTime(segment.start)}
               </span>

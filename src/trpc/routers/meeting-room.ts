@@ -386,6 +386,35 @@ export const meetingRoomRouter = createTRPCRouter({
       return data
     }),
 
+  /**
+   * Put names to diarized voices.
+   *
+   * Deepgram can separate speakers but not identify them; only someone who
+   * was in the meeting can. The mapping is stored beside the session and
+   * applied at render — segments keep their original "Speaker N" labels, so
+   * a wrong assignment is corrected by saving again, never by
+   * re-transcribing.
+   */
+  renameSpeakers: orgProcedure
+    .input(z.object({
+      sessionId: z.string().uuid(),
+      // "Speaker 1" -> "Faris Hussein". Empty string clears a name.
+      speakerMap: z.record(z.string().max(50), z.string().max(100)),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const { data, error } = await ctx.supabase
+        .from('meeting_sessions')
+        .update({ speaker_map: input.speakerMap })
+        .eq('id', input.sessionId)
+        .select('id, speaker_map')
+        .single<Pick<MeetingSessionRow, 'id' | 'speaker_map'>>()
+
+      if (error || !data) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Session not found' })
+      }
+      return data
+    }),
+
   // Import external transcript (Zoom, Google Meet, etc.)
   importTranscript: managerProcedure
     .input(z.object({

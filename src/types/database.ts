@@ -2341,6 +2341,7 @@ export type Database = {
           meeting_id: string | null
           notes: string | null
           recording_egress_id: string | null
+          speaker_map: Json
           recording_url: string | null
           room_id: string
           source: string
@@ -2363,6 +2364,7 @@ export type Database = {
           meeting_id?: string | null
           notes?: string | null
           recording_egress_id?: string | null
+          speaker_map?: Json
           recording_url?: string | null
           room_id: string
           source?: string
@@ -2385,6 +2387,7 @@ export type Database = {
           meeting_id?: string | null
           notes?: string | null
           recording_egress_id?: string | null
+          speaker_map?: Json
           recording_url?: string | null
           room_id?: string
           source?: string
