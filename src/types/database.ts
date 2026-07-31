@@ -3470,6 +3470,21 @@ export type Database = {
           },
         ]
       }
+      schema_versions: {
+        Row: {
+          applied_at: string
+          version: string
+        }
+        Insert: {
+          applied_at?: string
+          version: string
+        }
+        Update: {
+          applied_at?: string
+          version?: string
+        }
+        Relationships: []
+      }
       service_briefs: {
         Row: {
           approved_by: string | null

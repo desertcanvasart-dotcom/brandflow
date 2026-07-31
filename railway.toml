@@ -2,7 +2,12 @@
 dockerfilePath = "Dockerfile"
 
 [deploy]
-healthcheckPath = "/"
+# /api/health, not "/". The landing page is static, so it stayed green while
+# the app was broken underneath it — a health check that cannot fail is not
+# one. /api/health returns 503 when the database is behind this build, which
+# stops Railway promoting a deploy whose migration has not been applied and
+# leaves the previous deployment serving. See src/lib/schema-version.ts.
+healthcheckPath = "/api/health"
 healthcheckTimeout = 300
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 10

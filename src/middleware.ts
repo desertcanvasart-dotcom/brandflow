@@ -14,6 +14,10 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/api/auth/figma') ||
     pathname.startsWith('/api/auth/google-calendar') ||
     pathname.startsWith('/api/cron') ||
+    // Railway's health check runs unauthenticated. Behind the session gate it
+    // gets a 307 to /login, which is not a passing check — no deploy would
+    // ever be promoted.
+    pathname === '/api/health' ||
     pathname.startsWith('/api/notifications/track') ||
     pathname.startsWith('/api/contact') ||
     pathname.startsWith('/api/newsletter') ||
