@@ -109,13 +109,10 @@ export async function GET(req: NextRequest) {
 
     for (const row of rows) {
       try {
-        // Asking Resend to re-read DNS only helps a row that is not already
-        // passing; for verified rows the read alone tells us if it still is.
-        if (row.status !== 'verified') {
-          await verifySendingDomain(row.resend_domain_id)
-          await sleep(PACE_MS)
-        }
-
+        // Read first, nudge second. `POST /verify` restarts verification, so
+        // a domain that is already verified reports `pending` immediately
+        // afterwards. Verifying before reading meant a row could never be
+        // promoted to verified: every sweep reset the state it was reading.
         const current = await getSendingDomain(row.resend_domain_id)
         checked++
 
@@ -150,6 +147,15 @@ export async function GET(req: NextRequest) {
         if (wasVerified && !isVerified) {
           broke++
           await notifyAdmins(row)
+        }
+
+        // Ask Resend to re-read DNS for anything not passing, so the next
+        // sweep has a fresh answer. Deliberately after the read and the
+        // write above: this resets the provider's status to pending, and
+        // must never be what this run reports.
+        if (!isVerified) {
+          await sleep(PACE_MS)
+          await verifySendingDomain(row.resend_domain_id)
         }
       } catch (error) {
         errors++

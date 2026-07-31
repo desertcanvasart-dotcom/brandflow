@@ -375,9 +375,17 @@ export const settingsRouter = createTRPCRouter({
       // unique index would then block the retry.
       const created = await createSendingDomain(domain)
       if (!created.ok || !created.resendDomainId) {
+        // Resend's rejection text is not written for end users — a domain
+        // already registered to the account comes back as "Unable to fetch
+        // data. The request could not be resolved.", which reads like a
+        // network fault and suggests no action. The provider's wording is
+        // already logged in domains.ts; give the admin something they can
+        // act on instead of passing it through.
         throw new TRPCError({
           code: 'BAD_REQUEST',
-          message: created.error ?? 'Could not register that domain.',
+          message:
+            `Could not register ${domain}. It may already be set up for sending, ` +
+            `or the domain may not be one we can send from. Check the address and try again.`,
         })
       }
 
@@ -417,10 +425,17 @@ export const settingsRouter = createTRPCRouter({
 
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'No sending domain configured.' })
 
-      // `verify` only reports that the re-check was accepted, so read the
-      // status back rather than inferring success from it.
-      await verifyDomainWithProvider(row.resend_domain_id)
-      const current = await getSendingDomainFromProvider(row.resend_domain_id)
+      // Read before nudging. `POST /verify` restarts verification, so a
+      // domain that is already verified reports `pending` for a moment
+      // afterwards — asking first and reading second meant a genuinely
+      // verified domain could never be recorded as verified, because every
+      // check reset the very state it was trying to observe.
+      let current = await getSendingDomainFromProvider(row.resend_domain_id)
+
+      if (current.ok && current.status !== 'verified') {
+        await verifyDomainWithProvider(row.resend_domain_id)
+        current = await getSendingDomainFromProvider(row.resend_domain_id)
+      }
 
       if (!current.ok) {
         throw new TRPCError({
