@@ -1,23 +1,50 @@
 'use client'
 
-import { use, useState } from 'react'
+import { Suspense, use, useState } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
 import { TopBar } from '@/components/layout/top-bar'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
-import { Video, Copy, Users, Clock, FileText, ExternalLink } from 'lucide-react'
+import { Video, Copy, Users, Clock, FileText, ExternalLink, ArrowLeft } from 'lucide-react'
 import { VideoRoom } from '@/components/meetings/video-room'
 import { MeetingSidebar } from '@/components/meetings/meeting-sidebar'
+import { SessionTranscriptChat } from '@/components/meetings/session-transcript-chat'
 import { formatRelative } from '@/lib/utils'
 import Link from 'next/link'
 
 export default function ProjectRoomPage({ params }: { params: Promise<{ id: string }> }) {
+  // useSearchParams needs a Suspense boundary — same pattern as the settings
+  // page, and the reason the session-history links were dead until now: the
+  // list has always linked to ?session=<id>, and nothing ever read it.
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen items-center justify-center">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
+        </div>
+      }
+    >
+      <ProjectRoomContent params={params} />
+    </Suspense>
+  )
+}
+
+function ProjectRoomContent({ params }: { params: Promise<{ id: string }> }) {
   const { id: projectId } = use(params)
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const selectedSessionId = searchParams.get('session')
   const { data: room, isLoading } = trpc.meetingRoom.getByProjectId.useQuery({ projectId })
   const { data: sessionsData } = trpc.meetingRoom.listSessions.useQuery(
     { roomId: room?.id ?? '', limit: 10 },
     { enabled: !!room?.id }
+  )
+
+  const { data: selectedSession } = trpc.meetingRoom.getSession.useQuery(
+    { sessionId: selectedSessionId ?? '' },
+    { enabled: !!selectedSessionId }
   )
 
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null)
@@ -110,6 +137,69 @@ export default function ProjectRoomPage({ params }: { params: Promise<{ id: stri
           </Button>
         )}
       </div>
+    )
+  }
+
+  // Past-session detail — where the "Transcript" badge in the history list
+  // has always pointed. Takes priority over the lobby, never over a live call.
+  if (selectedSessionId && selectedSession) {
+    const durationMin = selectedSession.duration_seconds
+      ? Math.round(selectedSession.duration_seconds / 60)
+      : null
+
+    return (
+      <>
+        <TopBar title={selectedSession.title ?? 'Session'} />
+        <div className="flex flex-col gap-4 p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => router.replace(`/projects/${projectId}/room`)}
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to room
+              </Button>
+              <div>
+                <h2 className="text-lg font-semibold">{selectedSession.title ?? 'Session'}</h2>
+                <p className="text-xs text-muted-foreground">
+                  {formatRelative(selectedSession.started_at)}
+                  {durationMin !== null && <> · {durationMin} min</>}
+                </p>
+              </div>
+            </div>
+            {selectedSession.transcript_status === 'processing' && (
+              <Badge variant="secondary">Transcribing…</Badge>
+            )}
+            {selectedSession.transcript_status === 'failed' && (
+              <Badge variant="destructive">Transcription failed</Badge>
+            )}
+          </div>
+
+          {selectedSession.transcript_text ? (
+            <SessionTranscriptChat
+              sessionId={selectedSession.id}
+              projectId={projectId}
+              transcriptText={selectedSession.transcript_text}
+              summary={selectedSession.summary}
+            />
+          ) : (
+            <div className="flex items-center justify-center rounded-lg border border-dashed p-12">
+              <div className="text-center">
+                <FileText className="h-8 w-8 mx-auto text-muted-foreground/50" />
+                <p className="text-sm text-muted-foreground mt-2">
+                  {selectedSession.transcript_status === 'processing'
+                    ? 'Transcript is being generated — it appears here within about 15 minutes of the meeting ending.'
+                    : selectedSession.transcript_status === 'failed'
+                      ? `Transcription failed: ${selectedSession.transcript_error ?? 'unknown error'}`
+                      : 'No transcript for this session.'}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </>
     )
   }
 
