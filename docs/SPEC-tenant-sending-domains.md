@@ -145,7 +145,9 @@ against Resend's current docs before implementing; sketch:
 3. Tenant clicks "Check now" → `POST /verify`, then `GET` the status and store it.
 4. A daily cron re-checks every non-`verified` row, and re-checks `verified`
    rows too — a tenant can delete records after the fact, and we want to notice
-   before Resend starts rejecting sends.
+   before Resend starts rejecting sends. Throttle it: the account's rate limit
+   is 10 req/s, and each row costs a `GET` (plus a `POST /verify` where the
+   status is stale), so the sweep must be paced rather than fanned out. See §9.
 
 Do not poll aggressively on a timer while the tenant watches. DNS propagation is
 minutes to hours; a manual "Check now" plus a daily sweep is honest about that,
@@ -229,12 +231,36 @@ The rule throughout: **a branding feature must never cost a delivery.**
 
 ## 9. Risks
 
-**Plan quota.** Resend caps domains per account by plan. The account already
-holds nine. One domain per tenant scales linearly with signups, and this design
-has no answer beyond "buy a bigger plan" — confirm the ceiling with Resend
-before committing, because the alternative architecture (subdomain delegation,
-e.g. `acme.mail.agencybeats.com`) is a materially different design that is far
-cheaper to choose now than to migrate to later.
+**Plan quota — measured 2026-07-31.** The account is on **Resend Pro: 10
+domains, 9 in use**. One slot free. One domain per tenant scales linearly with
+signups, so exactly one agency could have a custom domain before the plan binds.
+
+The answer is the plan tier, and only the plan tier. Two things that look like
+alternatives are not:
+
+- **Subdomain delegation does not help.** `acme.mail.agencybeats.com` is a
+  separate domain entry in Resend and consumes quota identically to `acme.com`.
+  Verified by registering a subdomain and watching the count rise. This was the
+  fallback architecture the spec originally held in reserve; it does not exist.
+- **The API does not enforce the cap.** An 11th domain was created successfully
+  against a 10-domain plan. Resend accepts the write and reports the overage on
+  the billing page instead. So `addSendingDomain` will never see a quota error,
+  and exhaustion must be detected by counting our own rows — never by waiting
+  for the provider to refuse.
+
+Scale raises this to 1,000 domains, which is roughly a thousand agencies. The
+operator can upgrade at any time, so the trigger is the first tenant who
+actually wants white-label, not a hypothetical. Nothing in this design changes
+between the two tiers.
+
+`Reply-To`-only branding (see *Deliverability transfer* below) consumes no
+domains at all and works on Pro today. It is the right offer for agencies
+unwilling to touch DNS, independent of plan.
+
+**Rate limit.** The account's API rate limit is **10 requests per second**. The
+daily re-check in §5 walks every domain, so it must be throttled rather than
+issued as an unbounded fan-out. At 1,000 domains an unthrottled sweep exceeds
+the limit within the first second.
 
 **Deliverability transfer.** Today all mail rides `agencybeats.com`'s
 reputation. Move a tenant to a cold domain and their invites may land in spam —
@@ -263,7 +289,10 @@ Each step ships independently and is inert until the next.
 
 ## 11. Open questions
 
-- Plan ceiling, and whether subdomain delegation is the better architecture.
+- ~~Plan ceiling, and whether subdomain delegation is the better
+  architecture.~~ **Answered 2026-07-31, see §9.** Pro, 10 domains, 9 used.
+  Subdomain delegation is not an escape. Upgrade to Scale when the first tenant
+  wants white-label; the design is unchanged either way.
 - Should a tenant be able to send from a domain they use for their own
   Workspace mail? It works — Resend adds DKIM alongside — but the setup screen
   must not imply we are taking over their email.
