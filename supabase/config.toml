@@ -12,8 +12,17 @@ port = 54322
 shadow_port = 54320
 major_version = 17
 
+# The local data browser at :54323. Off because enabling it takes the stack
+# down with it: on CLI 2.111.0 a start with studio off succeeds and realtime
+# is healthy, while a start with studio on fails with realtime, pg_meta and
+# studio all reported unhealthy. Studio is a Next.js app and pg_meta exists to
+# serve it, so the two arrive together and something in that combination
+# starves the health checks on this machine.
+#
+# Nothing in the app talks to Studio. To inspect local data:
+#   psql postgresql://postgres:postgres@127.0.0.1:54322/postgres
 [studio]
-enabled = true
+enabled = false
 port = 54323
 api_url = "http://127.0.0.1"
 
