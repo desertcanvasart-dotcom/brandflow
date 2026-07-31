@@ -3,6 +3,8 @@ import { TRPCError } from '@trpc/server'
 import { nanoid } from 'nanoid'
 import { createTRPCRouter, baseProcedure, orgProcedure, managerProcedure } from '../init'
 import { createLiveKitToken, roomService } from '@/lib/livekit/server'
+import { startSessionRecording, stopSessionRecording } from '@/lib/livekit/egress'
+import { scheduleTranscription } from '@/lib/meetings/transcribe-session'
 import { logActivity } from '@/lib/activity/log'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { generateRoomSlug } from '@/lib/utils'
@@ -242,6 +244,21 @@ export const meetingRoomRouter = createTRPCRouter({
         joined_at: new Date().toISOString(),
       })
 
+      // Start recording the audio so the session can be transcribed once it
+      // ends. Failure is recorded on the row and otherwise ignored: a meeting
+      // that cannot be recorded must still be a meeting.
+      const recording = await startSessionRecording(room.livekit_room_id, data.id)
+      if (recording.egressId) {
+        await ctx.supabase
+          .from('meeting_sessions')
+          .update({ recording_egress_id: recording.egressId, transcript_status: 'recording' })
+          .eq('id', data.id)
+        data.recording_egress_id = recording.egressId
+        data.transcript_status = 'recording'
+      } else {
+        console.error(`[meeting-room] No recording for session ${data.id}: ${recording.error}`)
+      }
+
       // Generate a LiveKit token for the creator
       const { data: member } = await ctx.supabase
         .from('organization_members')
@@ -297,9 +314,9 @@ export const meetingRoomRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const { data: session } = await ctx.supabase
         .from('meeting_sessions')
-        .select('started_at')
+        .select('started_at, recording_egress_id, transcript_status')
         .eq('id', input.sessionId)
-        .single()
+        .single<Pick<MeetingSessionRow, 'started_at' | 'recording_egress_id' | 'transcript_status'>>()
 
       if (!session) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Session not found' })
@@ -309,11 +326,21 @@ export const meetingRoomRouter = createTRPCRouter({
       const endedAt = new Date()
       const durationSeconds = Math.round((endedAt.getTime() - startedAt.getTime()) / 1000)
 
+      // Stop the recorder before marking the session ended. An egress left
+      // running outlives the meeting and keeps billing, so this is attempted
+      // even when the session row turns out to be un-updatable below.
+      let transcriptStatus = session.transcript_status
+      if (session.recording_egress_id) {
+        await stopSessionRecording(session.recording_egress_id)
+        transcriptStatus = 'processing'
+      }
+
       const { data, error } = await ctx.supabase
         .from('meeting_sessions')
         .update({
           ended_at: endedAt.toISOString(),
           duration_seconds: durationSeconds,
+          transcript_status: transcriptStatus,
         })
         .eq('id', input.sessionId)
         .select()
@@ -329,6 +356,13 @@ export const meetingRoomRouter = createTRPCRouter({
         .update({ is_present: false, left_at: endedAt.toISOString() })
         .eq('session_id', input.sessionId)
         .is('left_at', null)
+
+      // Transcribe once egress has finalised the file. Deliberately not
+      // awaited — the person clicking "leave" should not wait on Deepgram,
+      // and a failure is recorded on the row rather than surfaced here.
+      if (session.recording_egress_id) {
+        scheduleTranscription(input.sessionId)
+      }
 
       // Post system message to project chat
       const { data: room } = await ctx.supabase

@@ -69,6 +69,15 @@ jobs:
           curl -fsS --max-time 120 \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             "$APP_URL/api/cron/email-sync"
+      # Catches sessions whose transcription timer was lost to a deploy, and
+      # stops egresses left running by a session that ended badly. Frequent
+      # because both cost money while unattended.
+      - name: Transcribe finished meeting sessions
+        if: always()
+        run: |
+          curl -fsS --max-time 300 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$APP_URL/api/cron/transcribe-sessions"
 
   hourly:
     if: github.event.schedule == '0 * * * *' || inputs.group == 'hourly'

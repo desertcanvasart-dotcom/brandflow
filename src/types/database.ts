@@ -2340,13 +2340,16 @@ export type Database = {
           id: string
           meeting_id: string | null
           notes: string | null
+          recording_egress_id: string | null
           recording_url: string | null
           room_id: string
           source: string
           started_at: string
           summary: string | null
           title: string | null
+          transcript_error: string | null
           transcript_segments: Json | null
+          transcript_status: string
           transcript_text: string | null
           updated_at: string
         }
@@ -2359,13 +2362,16 @@ export type Database = {
           id?: string
           meeting_id?: string | null
           notes?: string | null
+          recording_egress_id?: string | null
           recording_url?: string | null
           room_id: string
           source?: string
           started_at?: string
           summary?: string | null
           title?: string | null
+          transcript_error?: string | null
           transcript_segments?: Json | null
+          transcript_status?: string
           transcript_text?: string | null
           updated_at?: string
         }
@@ -2378,13 +2384,16 @@ export type Database = {
           id?: string
           meeting_id?: string | null
           notes?: string | null
+          recording_egress_id?: string | null
           recording_url?: string | null
           room_id?: string
           source?: string
           started_at?: string
           summary?: string | null
           title?: string | null
+          transcript_error?: string | null
           transcript_segments?: Json | null
+          transcript_status?: string
           transcript_text?: string | null
           updated_at?: string
         }
