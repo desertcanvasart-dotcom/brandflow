@@ -67,7 +67,11 @@ type ManifestEntry = {
     | 'general'
     | 'sop'
     | 'seo_research'
-  sourceType: 'sop' | 'text_note'
+    | 'marketing_strategy'
+    | 'brand_guidelines'
+  sourceType: 'sop' | 'text_note' | 'brand_guidelines'
+  /** Brand name, resolved to brand_id at runtime. Absent = agency-wide (brand_id NULL). */
+  brandName?: string
 }
 
 const MANIFEST: ManifestEntry[] = [
@@ -87,6 +91,28 @@ const MANIFEST: ManifestEntry[] = [
 
 // Explicitly excluded, never seed: 09-BRAND-KNOWLEDGE-TEMPLATE.md (blank
 // placeholder form), 10-KB-UPLOAD-MAP.md (meta-doc), README.md (meta-doc).
+
+const PORTFOLIO_DIR =
+  '/Users/islamhussein/Desktop/Travel Digital marketing agency/finals 2'
+
+// Portfolio documents, seeded in two deliberately separate sets: the three
+// agency-wide documents first, then the first-ever brand-scoped document on
+// its own so a failure in the brand path stays isolated.
+const PORTFOLIO_AGENCY: ManifestEntry[] = [
+  { file: '01-PORTFOLIO-ARCHITECTURE.md', title: 'Portfolio Architecture', category: 'marketing_strategy', sourceType: 'text_note' },
+  { file: '02-TERRITORY-REGISTER.md', title: 'Territory Register', category: 'seo_research', sourceType: 'text_note' },
+  { file: '03-CROSS-BRAND-ATTRIBUTION.md', title: 'Cross-Brand Referral & Attribution', category: 'general', sourceType: 'text_note' },
+]
+
+const PORTFOLIO_SAWA: ManifestEntry[] = [
+  { file: '00-SAWA-CLAIMS-CORRECTION.md', title: 'Sawa Tours — Claims Correction', category: 'brand_guidelines', sourceType: 'brand_guidelines', brandName: 'Sawa Tours' },
+]
+
+const SETS: Record<string, { dir: string; entries: ManifestEntry[] }> = {
+  core: { dir: SOURCE_DIR, entries: MANIFEST },
+  portfolio: { dir: PORTFOLIO_DIR, entries: PORTFOLIO_AGENCY },
+  sawa: { dir: PORTFOLIO_DIR, entries: PORTFOLIO_SAWA },
+}
 
 const POLL_INTERVAL_MS = 2000
 const POLL_TIMEOUT_MS = 120_000
@@ -260,16 +286,22 @@ async function main() {
     const { getTier1Block, isTier1Enabled } = await import('../src/lib/ai/tier1-context')
 
     // Same parameters as src/app/api/ai/ask-knowledge-base/route.ts
-    // (--threshold overrides the route's 0.6 for diagnosis only)
+    // (--threshold overrides the route's 0.6 for diagnosis only;
+    //  --brand <uuid> applies the same brand filter the route passes:
+    //  that brand's rows PLUS agency rows with brand_id NULL)
     const thIdx = process.argv.indexOf('--threshold')
     const threshold = thIdx > -1 ? Number(process.argv[thIdx + 1]) : 0.6
+    const brIdx = process.argv.indexOf('--brand')
+    const askBrand = brIdx > -1 ? process.argv[brIdx + 1] : undefined
     const results = await searchSimilar({
       orgId: org.id,
       query: q,
       sourceType: 'document',
       limit: 8,
       threshold,
+      brandId: askBrand,
     })
+    console.log(`Brand filter: ${askBrand ?? 'none (org-wide)'}`)
 
     const t0 = Date.now()
     const tier1 = await getTier1Block(org.id)
@@ -336,9 +368,35 @@ async function main() {
     process.exit(0)
   }
 
-  // ── Read + validate every file up front ───────────────────────────────────
-  const docs = MANIFEST.map((m) => {
-    const path = join(SOURCE_DIR, m.file)
+  // ── Select document set, resolve brands, read + validate files ────────────
+  const setIdx = process.argv.indexOf('--set')
+  const setName = setIdx > -1 ? process.argv[setIdx + 1] : 'core'
+  const docSet = SETS[setName]
+  if (!docSet) {
+    console.error(`Unknown --set "${setName}". Valid: ${Object.keys(SETS).join(', ')}`)
+    process.exit(1)
+  }
+
+  // Resolve brand names to UUIDs within the target org. Exact-name match,
+  // exactly one row, or abort — a guessed brand is a broken scope boundary.
+  const brandIds = new Map<string, string>()
+  for (const name of new Set(docSet.entries.flatMap((e) => (e.brandName ? [e.brandName] : [])))) {
+    const { data: bs, error: bErr } = await admin
+      .from('brands')
+      .select('id, name')
+      .eq('organization_id', org.id)
+      .eq('name', name)
+    if (bErr) throw new Error(`brand lookup failed: ${bErr.message}`)
+    if (!bs || bs.length !== 1) {
+      console.error(`Brand "${name}": expected exactly 1 match in org, found ${bs?.length ?? 0}. Aborting.`)
+      process.exit(1)
+    }
+    brandIds.set(name, bs[0].id)
+    console.log(`Brand "${name}" resolved to ${bs[0].id}`)
+  }
+
+  const docs = docSet.entries.map((m) => {
+    const path = join(docSet.dir, m.file)
     if (!existsSync(path)) {
       console.error(`MISSING FILE: ${path} — stopping, no substitutions.`)
       process.exit(1)
@@ -347,13 +405,13 @@ async function main() {
     return { ...m, text, chars: text.length, estChunks: chunkText(text).length }
   })
 
-  console.log(`Mode: ${mode.toUpperCase()}\n`)
+  console.log(`Mode: ${mode.toUpperCase()}  Set: ${setName}\n`)
   console.log(
-    'File'.padEnd(42) + 'Title'.padEnd(42) + 'Category'.padEnd(16) + 'Scope'.padEnd(8) + 'Chars'.padStart(7) + 'Chunks'.padStart(8)
+    'File'.padEnd(42) + 'Title'.padEnd(42) + 'Category'.padEnd(20) + 'Scope'.padEnd(14) + 'Chars'.padStart(7) + 'Chunks'.padStart(8)
   )
   for (const d of docs) {
     console.log(
-      d.file.padEnd(42) + d.title.padEnd(42) + d.category.padEnd(16) + 'agency'.padEnd(8) + String(d.chars).padStart(7) + String(d.estChunks).padStart(8)
+      d.file.padEnd(42) + d.title.padEnd(42) + d.category.padEnd(20) + (d.brandName ?? 'agency').padEnd(14) + String(d.chars).padStart(7) + String(d.estChunks).padStart(8)
     )
   }
   console.log(
@@ -406,14 +464,17 @@ async function main() {
       skipped.push(d.title)
       continue
     }
+    const brandId = d.brandName ? brandIds.get(d.brandName) : undefined
     try {
       const row = await caller.createFromText({
         title: d.title,
         text: d.text,
         sourceType: d.sourceType,
         category: d.category,
-        knowledgeScope: 'agency',
-        // brandId deliberately omitted — agency scope requires it absent
+        // Brand entries go through the same checkScopeConsistency guard the
+        // UI uses: scope 'brand' requires brandId, 'agency' forbids it.
+        knowledgeScope: brandId ? 'brand' : 'agency',
+        ...(brandId ? { brandId } : {}),
       })
 
       // Embedding is fire-and-forget in-process; poll this doc's chunk_count
@@ -434,6 +495,27 @@ async function main() {
       if (chunks > 0) {
         console.log(`OK    ${d.title} — ${chunks} chunks`)
         seeded.push(d.title)
+        // Brand-scoped docs: every embeddings row must carry the same
+        // brand_id (stamped by the trg_set_embedding_brand DB trigger). A
+        // NULL brand_id on any row is a broken scope boundary — that chunk
+        // would surface in every brand's retrieval.
+        if (brandId) {
+          const { data: embRows, error: embErr } = await admin
+            .from('embeddings')
+            .select('brand_id')
+            .eq('source_type', 'document')
+            .eq('source_id', row.id)
+          if (embErr) {
+            failures.push({ title: d.title, reason: `embeddings check query failed: ${embErr.message}` })
+          } else {
+            const total = embRows?.length ?? 0
+            const mismatched = (embRows ?? []).filter((r) => r.brand_id !== brandId).length
+            console.log(`      embeddings brand check: ${total} rows, ${mismatched} with wrong/NULL brand_id`)
+            if (mismatched > 0 || total === 0) {
+              failures.push({ title: d.title, reason: `scope boundary broken: ${mismatched}/${total} embedding rows lack brand_id ${brandId}` })
+            }
+          }
+        }
       } else {
         console.log(`FAIL  ${d.title} — chunk_count still 0 after ${POLL_TIMEOUT_MS / 1000}s`)
         failures.push({ title: d.title, reason: `chunk_count 0 after ${POLL_TIMEOUT_MS / 1000}s (embedding never landed)` })
@@ -460,8 +542,8 @@ async function main() {
   for (const r of rows ?? []) {
     console.log(
       r.title.padEnd(42) +
-        r.category.padEnd(16) +
-        (r.brand_id === null ? 'NULL' : 'SET!').padEnd(10) +
+        r.category.padEnd(20) +
+        (r.brand_id === null ? 'NULL' : r.brand_id.slice(0, 8)).padEnd(10) +
         String(r.extracted_text?.length ?? 0).padStart(7) +
         String(r.chunk_count).padStart(8) +
         `  ${r.embedding_status}`
@@ -472,9 +554,10 @@ async function main() {
   const nonNullBrand = (rows ?? []).filter((r) => r.brand_id !== null).length
   const stats = await caller.getStats()
 
-  console.log(`\nDocuments in table: ${rows?.length ?? 0} (expected ${docs.length})`)
+  const expectedBrandRows = docSet.entries.filter((e) => e.brandName).length
+  console.log(`\nDocuments in table: ${rows?.length ?? 0} (this set: ${docs.length})`)
   console.log(`Documents with chunk_count > 0: ${withChunks} of ${rows?.length ?? 0}`)
-  console.log(`Rows with non-NULL brand_id: ${nonNullBrand} (expected 0)`)
+  console.log(`Rows with non-NULL brand_id: ${nonNullBrand} (this set adds: ${expectedBrandRows})`)
   console.log(`Dashboard getStats(): docs=${stats.totalDocs} words=${stats.totalWords} segments=${stats.totalChunks}`)
   if (skipped.length) console.log(`Skipped (already existed): ${skipped.join(', ')}`)
 
