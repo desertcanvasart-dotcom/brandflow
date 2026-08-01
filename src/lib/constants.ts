@@ -220,11 +220,11 @@ export const PLAN_CONFIGS: Record<SubscriptionPlan, PlanConfig> = {
     seatPrice: 0,
     includedSeats: 3,
     maxSeats: 3,
-    maxBrands: 3,
+    maxBrands: 4,
     featureGroups: [
       {
         category: 'Team & Collaboration',
-        features: ['Up to 3 team members', 'Up to 3 brands'],
+        features: ['Up to 3 team members', 'Up to 4 brands'],
       },
       {
         category: 'Workflow',
