@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { defaultModel } from '@/lib/ai/provider'
 import { TRANSCRIPT_CHAT_PROMPT } from '@/lib/ai/prompts'
 import { searchSimilar } from '@/lib/ai/embedding-service'
+import { withTier1 } from '@/lib/ai/tier1-context'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
 export async function POST(req: Request) {
@@ -178,7 +179,7 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: defaultModel,
-    system: TRANSCRIPT_CHAT_PROMPT,
+    system: await withTier1(TRANSCRIPT_CHAT_PROMPT, orgId),
     prompt: `--- TRANSCRIPT CONTEXT ---
 ${contextChunks}
 

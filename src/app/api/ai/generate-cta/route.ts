@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { defaultModel } from '@/lib/ai/provider'
 import { CTA_SUGGESTION_PROMPT } from '@/lib/ai/prompts'
 import { buildAgentContext } from '@/lib/ai/agent-context'
+import { withTier1 } from '@/lib/ai/tier1-context'
 
 export async function POST(req: Request) {
   try {
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
 
     const result = streamText({
       model: defaultModel,
-      system: CTA_SUGGESTION_PROMPT,
+      system: await withTier1(CTA_SUGGESTION_PROMPT, orgId),
       prompt: `${enrichedContext}
 
 --- USER REQUEST ---

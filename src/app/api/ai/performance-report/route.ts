@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { defaultModel } from '@/lib/ai/provider'
 import { PERFORMANCE_REPORT_PROMPT } from '@/lib/ai/prompts'
 import { buildAgentContext } from '@/lib/ai/agent-context'
+import { withTier1 } from '@/lib/ai/tier1-context'
 import { subDays } from 'date-fns'
 
 const COMPLETED_STATUSES = ['done', 'published']
@@ -137,7 +138,7 @@ export async function POST(req: Request) {
 
     const result = streamText({
       model: defaultModel,
-      system: PERFORMANCE_REPORT_PROMPT,
+      system: await withTier1(PERFORMANCE_REPORT_PROMPT, orgId),
       prompt: `${enrichedContext}
 
 --- USER REQUEST ---

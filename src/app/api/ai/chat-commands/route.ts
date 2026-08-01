@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { generateText } from 'ai'
+import { withTier1 } from '@/lib/ai/tier1-context'
 import { defaultModel } from '@/lib/ai/provider'
 import {
   CHAT_SUMMARIZE_PROMPT,
@@ -120,7 +121,7 @@ export async function POST(request: Request) {
     // Generate AI response
     const { text } = await generateText({
       model: defaultModel,
-      system: systemPrompt,
+      system: orgId ? await withTier1(systemPrompt, orgId as string) : systemPrompt,
       prompt: `Here are the recent chat messages:\n\n${formattedMessages}`,
     })
 

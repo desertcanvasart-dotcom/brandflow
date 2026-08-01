@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { defaultModel } from '@/lib/ai/provider'
 import { KB_QA_PROMPT } from '@/lib/ai/prompts'
 import { searchSimilar } from '@/lib/ai/embedding-service'
+import { getTier1Block } from '@/lib/ai/tier1-context'
 
 export async function POST(req: Request) {
   try {
@@ -34,18 +35,27 @@ export async function POST(req: Request) {
       brandId,
     })
 
+    // Tier 1: standing agency standards, injected unconditionally (no
+    // retrieval involved). See src/lib/ai/tier1-context.ts.
+    const tier1 = await getTier1Block(orgId)
+
     if (!results || results.length === 0) {
-      // Return a plain text response when no context is found
-      return new Response(
-        "I couldn't find any relevant information in your knowledge base to answer this question. Try uploading more documents or rephrasing your question.",
-        { headers: { 'Content-Type': 'text/plain' } }
-      )
+      // Without Tier 1 there is nothing to generate from — keep the
+      // pre-Tier-1 short-circuit. With Tier 1 present, proceed: standards
+      // apply to generation-shaped prompts that never match retrieval.
+      if (!tier1) {
+        return new Response(
+          "I couldn't find any relevant information in your knowledge base to answer this question. Try uploading more documents or rephrasing your question.",
+          { headers: { 'Content-Type': 'text/plain' } }
+        )
+      }
     }
 
     // Build context from search results
     // Fetch document titles for the matched chunks
+    const matched = results ?? []
     const sourceIds: string[] = [
-      ...new Set(results.map((r: { source_id: string }) => r.source_id)),
+      ...new Set(matched.map((r: { source_id: string }) => r.source_id)),
     ]
     const { data: docs } = await supabase
       .from('knowledge_base_documents')
@@ -56,18 +66,21 @@ export async function POST(req: Request) {
       (docs ?? []).map((d: { id: string; title: string; source_type: string; category: string }) => [d.id, d])
     )
 
-    const contextChunks = results
-      .map((r, i) => {
-        const doc = docMap.get(r.source_id)
-        const title = doc?.title ?? 'Unknown Document'
-        const similarity = Math.round(r.similarity * 100)
-        return `[Source ${i + 1}] "${title}" (${similarity}% match):\n${r.chunk_text}`
-      })
-      .join('\n\n---\n\n')
+    const contextChunks =
+      matched.length > 0
+        ? matched
+            .map((r, i) => {
+              const doc = docMap.get(r.source_id)
+              const title = doc?.title ?? 'Unknown Document'
+              const similarity = Math.round(r.similarity * 100)
+              return `[Source ${i + 1}] "${title}" (${similarity}% match):\n${r.chunk_text}`
+            })
+            .join('\n\n---\n\n')
+        : 'No knowledge base passages matched this query.'
 
     const result = streamText({
       model: defaultModel,
-      system: KB_QA_PROMPT,
+      system: tier1 ? `${KB_QA_PROMPT}\n\n${tier1}` : KB_QA_PROMPT,
       prompt: `--- KNOWLEDGE BASE CONTEXT ---
 ${contextChunks}
 
