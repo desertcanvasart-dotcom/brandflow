@@ -56,6 +56,18 @@ export async function upsertEmbeddings({
   }
 }
 
+/**
+ * Default similarity floor for question-to-passage retrieval over
+ * knowledge-base documents. Empirically (2026-08-02, 8-query × 4-threshold
+ * matrix in docs/: correct passages score 0.36–0.63 on
+ * text-embedding-3-small; no-answer queries top out at ~0.35): 0.6 discarded
+ * top-ranked correct content on 3 of 6 real queries, 0.25 admitted
+ * confident-looking irrelevance on queries with no answer in the KB. 0.35
+ * sits in the observed gap. The k-cap (limit) does the real bounding.
+ * Override without a code change via KB_MATCH_THRESHOLD.
+ */
+export const MATCH_THRESHOLD = Number(process.env.KB_MATCH_THRESHOLD ?? '0.35')
+
 /** One row from match_embeddings — see migration 032. */
 export interface SimilarMatch {
   id: string
@@ -86,7 +98,7 @@ export async function searchSimilar({
   query,
   sourceType,
   limit = 10,
-  threshold = 0.7,
+  threshold = MATCH_THRESHOLD,
   brandId,
 }: SearchParams) {
   const queryEmbedding = await generateEmbedding(query)

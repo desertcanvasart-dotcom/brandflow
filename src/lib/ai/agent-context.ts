@@ -83,7 +83,8 @@ async function buildRagContext(
       orgId,
       query,
       limit: 5,
-      threshold: 0.65,
+      // Threshold: shared configurable default (MATCH_THRESHOLD) — the 0.65
+      // that lived here was above what correct passages actually score.
       // Client-facing output: never retrieve another brand's material.
       // Agency-scope knowledge is still included (see match_embeddings).
       brandId,

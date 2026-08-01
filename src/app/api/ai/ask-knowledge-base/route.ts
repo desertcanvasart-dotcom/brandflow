@@ -22,13 +22,14 @@ export async function POST(req: Request) {
     if (!question?.trim())
       return new Response('Question is required', { status: 400 })
 
-    // Semantic search across knowledge base
+    // Semantic search across knowledge base. Threshold: shared configurable
+    // default (see MATCH_THRESHOLD in embedding-service) — the 0.6 that used
+    // to live here discarded top-ranked correct passages.
     const results = await searchSimilar({
       orgId,
       query: question,
       sourceType: 'document',
       limit: 8,
-      threshold: 0.6,
       // When a brand is selected, answer from that brand plus agency
       // knowledge only. With no brand selected this stays org-wide,
       // which is what the agency's own hub Ask is for.

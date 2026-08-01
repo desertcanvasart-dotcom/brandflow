@@ -279,7 +279,7 @@ async function main() {
       console.error('Usage: --ask "question"')
       process.exit(1)
     }
-    const { searchSimilar } = await import('../src/lib/ai/embedding-service')
+    const { searchSimilar, MATCH_THRESHOLD } = await import('../src/lib/ai/embedding-service')
     const { streamText } = await import('ai')
     const { defaultModel } = await import('../src/lib/ai/provider')
     const { KB_QA_PROMPT } = await import('../src/lib/ai/prompts')
@@ -290,7 +290,7 @@ async function main() {
     //  --brand <uuid> applies the same brand filter the route passes:
     //  that brand's rows PLUS agency rows with brand_id NULL)
     const thIdx = process.argv.indexOf('--threshold')
-    const threshold = thIdx > -1 ? Number(process.argv[thIdx + 1]) : 0.6
+    const threshold = thIdx > -1 ? Number(process.argv[thIdx + 1]) : MATCH_THRESHOLD
     const brIdx = process.argv.indexOf('--brand')
     const askBrand = brIdx > -1 ? process.argv[brIdx + 1] : undefined
     const results = await searchSimilar({
