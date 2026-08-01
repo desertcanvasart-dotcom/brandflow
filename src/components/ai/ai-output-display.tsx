@@ -7,7 +7,12 @@ import { Copy, Check, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { AIOutputActions } from './ai-output-actions'
+import { UnverifiedSpecificsNotice } from './unverified-specifics-notice'
 import type { AIOutputType } from '@/types/enums'
+
+// Customer-facing copy surfaces: output here can reach publication, so the
+// unverified-specifics notice stands until the fact checker exists.
+const CUSTOMER_FACING: AIOutputType[] = ['ad_copy', 'cta_suggestion']
 
 interface AIOutputDisplayProps {
   variations: string[]
@@ -48,6 +53,7 @@ export function AIOutputDisplay({
 
   return (
     <div className="border-t mt-6 pt-6 space-y-3">
+      {CUSTOMER_FACING.includes(agentType) && <UnverifiedSpecificsNotice />}
       {/* Variation tabs + copy */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1">

@@ -12,6 +12,7 @@ import {
 import { PenTool, Loader2, Sparkles, Copy, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { PLATFORM_LABELS } from '@/lib/constants'
+import { UnverifiedSpecificsNotice } from './unverified-specifics-notice'
 
 import type { ContentPlatform } from '@/types/enums'
 
@@ -105,11 +106,12 @@ export function ContentDrafter({
         </Button>
 
         {completion && (
-          <div className="relative">
+          <div className="relative space-y-2">
+            <UnverifiedSpecificsNotice />
             <Button
               variant="ghost"
               size="sm"
-              className="absolute top-2 right-2"
+              className="absolute top-8 right-2"
               onClick={handleCopy}
             >
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
