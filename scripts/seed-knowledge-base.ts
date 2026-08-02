@@ -123,12 +123,31 @@ const BRAND_KNOWLEDGE: ManifestEntry[] = [
   { file: '07-TRAVEL2EGYPT-BRAND-KNOWLEDGE.md', title: 'Travel2Egypt — Brand Knowledge', category: 'brand_guidelines', sourceType: 'brand_guidelines', brandName: 'Travel2Egypt' },
 ]
 
+const CATALOGUE_DIR =
+  '/Users/islamhussein/Desktop/Travel Digital marketing agency/catalogue'
+
+// Product catalogues become each brand's tier-1 source of truth — the corpus
+// the fact-invention checker verifies drafts against. They are seedable ONLY
+// once the operator has filled them: seeding a skeleton would put
+// "[to be recorded]" into the checker's reference corpus and into retrieval.
+// The placeholder guard below refuses to execute while any collection
+// placeholder remains.
+const PRODUCT_CATALOGUE: ManifestEntry[] = [
+  { file: '08-AFFORDEGYPT-PRODUCT-CATALOGUE.md', title: 'AffordEgypt — Product Catalogue', category: 'general', sourceType: 'text_note', brandName: 'AffordEgypt' },
+  { file: '09-SILLAGE-PRODUCT-CATALOGUE.md', title: 'Sillage Égypte — Product Catalogue', category: 'general', sourceType: 'text_note', brandName: 'Sillage Égypte' },
+  { file: '10-SAWA-PRODUCT-CATALOGUE.md', title: 'Sawa Tours — Product Catalogue', category: 'general', sourceType: 'text_note', brandName: 'Sawa Tours' },
+  { file: '11-TRAVEL2EGYPT-PRODUCT-CATALOGUE.md', title: 'Travel2Egypt — Product Catalogue', category: 'general', sourceType: 'text_note', brandName: 'Travel2Egypt' },
+]
+
 const SETS: Record<string, { dir: string; entries: ManifestEntry[] }> = {
   core: { dir: SOURCE_DIR, entries: MANIFEST },
   portfolio: { dir: PORTFOLIO_DIR, entries: PORTFOLIO_AGENCY },
   sawa: { dir: PORTFOLIO_DIR, entries: PORTFOLIO_SAWA },
   brands: { dir: BRANDS_DIR, entries: BRAND_KNOWLEDGE },
+  catalogue: { dir: CATALOGUE_DIR, entries: PRODUCT_CATALOGUE },
 }
+
+const PLACEHOLDER_RE = /\[to be (?:recorded|set|confirmed)[^\]]*\]/gi
 
 const POLL_INTERVAL_MS = 2000
 const POLL_TIMEOUT_MS = 120_000
@@ -431,6 +450,23 @@ async function main() {
     const text = readFileSync(path, 'utf8') // verbatim — no reformatting
     return { ...m, text, chars: text.length, estChunks: chunkText(text).length }
   })
+
+  // Placeholder guard: catalogue documents are collection instruments until
+  // filled. Executing with placeholders present would seed "[to be recorded]"
+  // as tier-1 reference content. --allow-gaps overrides deliberately (e.g. a
+  // partially-complete catalogue whose completion gate has been consciously
+  // waived) — never by default.
+  if (setName === 'catalogue' && mode === 'execute' && !process.argv.includes('--allow-gaps')) {
+    for (const d of docs) {
+      const placeholders = d.text.match(PLACEHOLDER_RE) ?? []
+      if (placeholders.length > 0) {
+        console.error(
+          `REFUSING to seed "${d.title}": ${placeholders.length} collection placeholder(s) remain (first: ${placeholders[0]}). Fill the catalogue or pass --allow-gaps deliberately.`
+        )
+        process.exit(1)
+      }
+    }
+  }
 
   console.log(`Mode: ${mode.toUpperCase()}  Set: ${setName}\n`)
   console.log(
