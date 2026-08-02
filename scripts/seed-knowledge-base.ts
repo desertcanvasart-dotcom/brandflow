@@ -108,10 +108,26 @@ const PORTFOLIO_SAWA: ManifestEntry[] = [
   { file: '00-SAWA-CLAIMS-CORRECTION.md', title: 'Sawa Tours — Claims Correction', category: 'brand_guidelines', sourceType: 'brand_guidelines', brandName: 'Sawa Tours' },
 ]
 
+const BRANDS_DIR =
+  '/Users/islamhussein/Desktop/Travel Digital marketing agency/brands'
+
+// One brand-knowledge document per brand. Seed ONE AT A TIME (--only): four
+// brand_id values in one batch is how a mis-assignment gets buried in three
+// successes. The documents' [to be recorded] placeholders are deliberate
+// content — no product data exists yet, and inventing it is the failure the
+// draft checker exists to catch.
+const BRAND_KNOWLEDGE: ManifestEntry[] = [
+  { file: '04-SILLAGE-BRAND-KNOWLEDGE.md', title: 'Sillage Égypte — Brand Knowledge', category: 'brand_guidelines', sourceType: 'brand_guidelines', brandName: 'Sillage Égypte' },
+  { file: '05-AFFORDEGYPT-BRAND-KNOWLEDGE.md', title: 'AffordEgypt — Brand Knowledge', category: 'brand_guidelines', sourceType: 'brand_guidelines', brandName: 'AffordEgypt' },
+  { file: '06-SAWA-BRAND-KNOWLEDGE.md', title: 'Sawa Tours — Brand Knowledge', category: 'brand_guidelines', sourceType: 'brand_guidelines', brandName: 'Sawa Tours' },
+  { file: '07-TRAVEL2EGYPT-BRAND-KNOWLEDGE.md', title: 'Travel2Egypt — Brand Knowledge', category: 'brand_guidelines', sourceType: 'brand_guidelines', brandName: 'Travel2Egypt' },
+]
+
 const SETS: Record<string, { dir: string; entries: ManifestEntry[] }> = {
   core: { dir: SOURCE_DIR, entries: MANIFEST },
   portfolio: { dir: PORTFOLIO_DIR, entries: PORTFOLIO_AGENCY },
   sawa: { dir: PORTFOLIO_DIR, entries: PORTFOLIO_SAWA },
+  brands: { dir: BRANDS_DIR, entries: BRAND_KNOWLEDGE },
 }
 
 const POLL_INTERVAL_MS = 2000
@@ -371,9 +387,20 @@ async function main() {
   // ── Select document set, resolve brands, read + validate files ────────────
   const setIdx = process.argv.indexOf('--set')
   const setName = setIdx > -1 ? process.argv[setIdx + 1] : 'core'
-  const docSet = SETS[setName]
-  if (!docSet) {
+  const baseSet = SETS[setName]
+  if (!baseSet) {
     console.error(`Unknown --set "${setName}". Valid: ${Object.keys(SETS).join(', ')}`)
+    process.exit(1)
+  }
+  // --only <file-substring> narrows a set to a single document for
+  // one-at-a-time runs.
+  const onlyIdx = process.argv.indexOf('--only')
+  const only = onlyIdx > -1 ? process.argv[onlyIdx + 1] : undefined
+  const docSet = only
+    ? { dir: baseSet.dir, entries: baseSet.entries.filter((e) => e.file.includes(only)) }
+    : baseSet
+  if (only && docSet.entries.length !== 1) {
+    console.error(`--only "${only}" matched ${docSet.entries.length} entries in set "${setName}". Aborting.`)
     process.exit(1)
   }
 
