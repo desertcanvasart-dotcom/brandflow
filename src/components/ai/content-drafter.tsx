@@ -13,6 +13,7 @@ import { PenTool, Loader2, Sparkles, Copy, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { PLATFORM_LABELS } from '@/lib/constants'
 import { UnverifiedSpecificsNotice } from './unverified-specifics-notice'
+import { DraftVerification } from './draft-verification'
 
 import type { ContentPlatform } from '@/types/enums'
 
@@ -108,6 +109,7 @@ export function ContentDrafter({
         {completion && (
           <div className="relative space-y-2">
             <UnverifiedSpecificsNotice />
+            <DraftVerification text={completion} active={!isLoading} />
             <Button
               variant="ghost"
               size="sm"
