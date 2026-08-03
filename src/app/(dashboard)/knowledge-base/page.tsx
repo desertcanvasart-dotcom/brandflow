@@ -196,11 +196,16 @@ export default function KnowledgeBasePage() {
         {/* Ask Knowledge Base */}
         <KBAsk brandId={selectedBrandId} />
 
-        {/* Suggested Uploads (shown when brand has < 3 docs) */}
-        <KBSuggestedUploads
-          onSuggestionClick={handleSuggestionClick}
-          documentCount={stats?.totalDocs ?? 0}
-        />
+        {/* Suggested Uploads (shown when brand has < 3 docs). Gated on stats
+            having loaded: while the count is unknown it must not default to 0,
+            or the starter cards flash on every visit and then vanish once the
+            real count arrives — reading as stale content. */}
+        {stats && (
+          <KBSuggestedUploads
+            onSuggestionClick={handleSuggestionClick}
+            documentCount={stats.totalDocs}
+          />
+        )}
 
         {/* Drop Zone wrapping Document Grid */}
         <KBDropZone onFileDrop={handleFileDrop}>
