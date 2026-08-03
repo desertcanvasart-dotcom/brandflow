@@ -55,9 +55,11 @@ export default function KnowledgeBasePage() {
   }>({})
 
   const { data: brands } = trpc.brand.list.useQuery()
-  const { data: docs } = trpc.knowledgeBase.list.useQuery({
-    brandId: selectedBrandId,
-  })
+  // Same input shape as KBStatsBar so both share one cache entry — this page
+  // only needs the doc count, not a second copy of the full list
+  const { data: stats } = trpc.knowledgeBase.getStats.useQuery(
+    selectedBrandId ? { brandId: selectedBrandId } : undefined
+  )
 
   const handleFileDrop = useCallback((file: File) => {
     setDroppedFile(file)
@@ -197,7 +199,7 @@ export default function KnowledgeBasePage() {
         {/* Suggested Uploads (shown when brand has < 3 docs) */}
         <KBSuggestedUploads
           onSuggestionClick={handleSuggestionClick}
-          documentCount={docs?.length ?? 0}
+          documentCount={stats?.totalDocs ?? 0}
         />
 
         {/* Drop Zone wrapping Document Grid */}

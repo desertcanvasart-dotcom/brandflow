@@ -14,6 +14,18 @@ export function useRealtimeInvalidation() {
   useEffect(() => {
     const supabase = createClient()
 
+    // supabase-js forwards the auth token to realtime only on SIGNED_IN and
+    // TOKEN_REFRESHED. A page restoring its session from cookies emits
+    // INITIAL_SESSION, so channels join carrying the anon key and RLS silently
+    // filters out every event — SUBSCRIBED, but nothing ever arrives. Push the
+    // token ourselves, both now and on every subsequent auth change.
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) supabase.realtime.setAuth(data.session.access_token)
+    })
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      supabase.realtime.setAuth(session?.access_token ?? null)
+    })
+
     const channel = supabase
       .channel('db-changes')
       .on(
@@ -109,9 +121,30 @@ export function useRealtimeInvalidation() {
           utils.chat.getChannelByProject.invalidate()
         }
       )
-      .subscribe()
+      // Knowledge base: rows are also written outside the browser (seeding
+      // harness, embedding worker, teammates), so cache invalidation cannot
+      // rely on local mutations alone
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'knowledge_base_documents' },
+        () => {
+          utils.knowledgeBase.list.invalidate()
+          utils.knowledgeBase.getStats.invalidate()
+          utils.knowledgeBase.getById.invalidate()
+        }
+      )
+      .subscribe((status, err) => {
+        // A failed channel means every invalidation above silently stops
+        // working and the UI degrades to stale-until-refetch — surface it.
+        // One table missing from the supabase_realtime publication is enough
+        // to kill the whole channel (see migration 043).
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.warn(`[realtime] db-changes channel ${status}`, err?.message ?? '')
+        }
+      })
 
     return () => {
+      authListener.subscription.unsubscribe()
       supabase.removeChannel(channel)
     }
   }, [utils])
