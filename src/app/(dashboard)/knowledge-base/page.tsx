@@ -42,7 +42,10 @@ const SCOPE_OPTIONS = [
 export default function KnowledgeBasePage() {
   const [selectedBrandId, setSelectedBrandId] = useState<string | undefined>(undefined)
   const [category, setCategory] = useState('all')
-  const [scope, setScope] = useState('all')
+  // The Hub opens on agency-wide knowledge only. Brand and project documents
+  // live with their brand (Brands → Knowledge Base tab) and appear here only
+  // when the operator widens the scope or picks a brand explicitly.
+  const [scope, setScope] = useState('agency')
   const [search, setSearch] = useState('')
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false)
   const [droppedFile, setDroppedFile] = useState<File | null>(null)
@@ -154,7 +157,15 @@ export default function KnowledgeBasePage() {
 
           <Select
             value={selectedBrandId ?? 'all'}
-            onValueChange={(v) => setSelectedBrandId(v === 'all' ? undefined : v)}
+            onValueChange={(v) => {
+              const brandId = v === 'all' ? undefined : v
+              setSelectedBrandId(brandId)
+              // Picking a brand while the default agency-only scope is active
+              // would show only that brand's agency-labelled docs — almost
+              // always an empty, confusing list. Widen to all scopes instead;
+              // an explicit later scope choice is left alone.
+              if (brandId && scope === 'agency') setScope('all')
+            }}
           >
             <SelectTrigger className="w-44">
               <SelectValue placeholder="All Brands" />
