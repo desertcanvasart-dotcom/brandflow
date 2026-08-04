@@ -4258,6 +4258,7 @@ export type Database = {
       is_super_admin: { Args: never; Returns: boolean }
       match_embeddings: {
         Args: {
+          filter_agency_only?: boolean
           filter_brand_id?: string
           filter_source_type?: Database["public"]["Enums"]["embedding_source_type"]
           match_count?: number

@@ -88,6 +88,11 @@ async function buildRagContext(
       // Client-facing output: never retrieve another brand's material.
       // Agency-scope knowledge is still included (see match_embeddings).
       brandId,
+      // Every caller of buildAgentContext produces client-facing output, so
+      // an absent brand must fail toward agency knowledge only — never
+      // toward the whole organization, which would mix other clients'
+      // material into this one's copy.
+      agencyOnly: !brandId,
     })
 
     if (!results || results.length === 0) return ''

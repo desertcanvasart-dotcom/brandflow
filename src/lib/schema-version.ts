@@ -11,7 +11,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
  * See supabase/migrations/039_schema_version.sql for why the tracking table
  * Supabase maintains cannot be used for this.
  */
-export const REQUIRED_SCHEMA_VERSION = '042'
+export const REQUIRED_SCHEMA_VERSION = '044'
 
 export interface SchemaCheck {
   ok: boolean

@@ -84,7 +84,7 @@ export async function POST(req: Request) {
     // First verify the project belongs to the user's org
     const { data: project } = await supabaseAdmin
       .from('projects')
-      .select('id, organization_id')
+      .select('id, organization_id, brand_id')
       .eq('id', projectId)
       .single()
 
@@ -92,24 +92,46 @@ export async function POST(req: Request) {
       return new Response('Forbidden', { status: 403 })
     }
 
-    // Search via embeddings with source_type = 'meeting_transcript'
-    const results = await searchSimilar({
+    // Transcript embeddings carry two kinds of source_id (see migration
+    // 032): meetings rows and meeting_sessions rows. Collect both for this
+    // project so the vector matches can be held to it — the search itself
+    // is org-wide, and without this containment a chat anchored to one
+    // project would happily quote another client's meetings.
+    const { data: rooms } = await supabaseAdmin
+      .from('meeting_rooms')
+      .select('id')
+      .eq('project_id', projectId)
+    const roomIds = (rooms ?? []).map((r: { id: string }) => r.id)
+
+    const [{ data: projectSessions }, { data: projectMeetings }] = await Promise.all([
+      roomIds.length > 0
+        ? supabaseAdmin.from('meeting_sessions').select('id').in('room_id', roomIds)
+        : Promise.resolve({ data: [] as { id: string }[] }),
+      supabaseAdmin.from('meetings').select('id').eq('project_id', projectId),
+    ])
+    const projectSourceIds = new Set([
+      ...(projectSessions ?? []).map((s: { id: string }) => s.id),
+      ...(projectMeetings ?? []).map((m: { id: string }) => m.id),
+    ])
+
+    // Search via embeddings with source_type = 'meeting_transcript'. The
+    // brand filter narrows the scan (defense in depth); the source-id
+    // filter below is what actually holds results to this project.
+    const rawResults = await searchSimilar({
       orgId,
       query: question,
       sourceType: 'meeting_transcript',
-      limit: 10,
+      limit: 30,
       threshold: 0.55,
+      brandId: project.brand_id ?? undefined,
     })
+    const results = rawResults
+      .filter((r) => projectSourceIds.has(r.source_id))
+      .slice(0, 10)
 
     if (!results || results.length === 0) {
       // Fall back to loading recent session transcripts directly
-      const { data: rooms } = await supabaseAdmin
-        .from('meeting_rooms')
-        .select('id')
-        .eq('project_id', projectId)
-
-      if (rooms && rooms.length > 0) {
-        const roomIds = rooms.map((r: { id: string }) => r.id)
+      if (roomIds.length > 0) {
         const { data: sessions } = await supabaseAdmin
           .from('meeting_sessions')
           .select('id, title, transcript_text, summary, started_at')

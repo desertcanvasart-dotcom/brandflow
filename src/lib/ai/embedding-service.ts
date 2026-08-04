@@ -91,6 +91,15 @@ interface SearchParams {
    * another. Omit to search the whole organization.
    */
   brandId?: string
+  /**
+   * Restrict results to agency-scope rows only (brand_id IS NULL),
+   * regardless of brandId. Client-facing callers that have no brand in
+   * hand must pass this: their omitted brandId would otherwise mean
+   * "every brand's material", and the safe failure direction for output
+   * a client will see is agency knowledge, not the whole organization.
+   * Operator surfaces (Hub Ask, global search) omit it deliberately.
+   */
+  agencyOnly?: boolean
 }
 
 export async function searchSimilar({
@@ -100,6 +109,7 @@ export async function searchSimilar({
   limit = 10,
   threshold = MATCH_THRESHOLD,
   brandId,
+  agencyOnly,
 }: SearchParams) {
   const queryEmbedding = await generateEmbedding(query)
 
@@ -110,6 +120,7 @@ export async function searchSimilar({
     match_count: limit,
     filter_source_type: sourceType,
     filter_brand_id: brandId,
+    filter_agency_only: agencyOnly ?? false,
   })
 
   if (error) {
