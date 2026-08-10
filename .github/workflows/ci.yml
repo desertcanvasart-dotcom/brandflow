@@ -1,0 +1,77 @@
+name: CI
+
+# Two independent gates on every PR and push to main:
+#
+#   app         — typecheck, lint, production build. Catches what
+#                 previously only surfaced after merge, on Railway.
+#                 The build runs with dummy Supabase env: no page may
+#                 need real credentials at build time, and this job
+#                 keeps that true.
+#
+#   migrations  — scripts/test-migrations.sh: applies the ENTIRE
+#                 migration chain to a fresh pgvector-enabled
+#                 Postgres 17, interleaves tests/sql/fixtures/ so
+#                 backfills run against data, then runs the RLS and
+#                 constraint assertions in tests/sql/checks/. This is
+#                 the tenant-isolation gate — a wrong policy is a
+#                 silent cross-tenant leak nothing else catches.
+#
+# Scheduled jobs live separately in cron.yml.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        # Dummy values on purpose — see header. If the build starts
+        # failing here while passing locally, something new is reading
+        # real credentials at build time; fix that, don't add secrets.
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-dummy-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: ci-dummy-service-key
+        run: npm run build
+
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # Postgres 17 with pgvector baked in — migration 005 needs the
+        # vector extension.
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Migration & RLS harness
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+        run: bash scripts/test-migrations.sh
