@@ -1993,8 +1993,8 @@ Structured forms → per-field embedding ─────────────
               </TableHeader>
               <TableBody>
                 {[
-                  ['Team members', '3', '10', 'Unlimited'],
-                  ['Brands', '3', '10', 'Unlimited'],
+                  ['Team members', '10', '10', 'Unlimited'],
+                  ['Brands', '4', '10', 'Unlimited'],
                 ].map(([feature, starter, pro, agency]) => (
                   <TableRow key={feature}>
                     <TableCell className="font-medium">{feature}</TableCell>
