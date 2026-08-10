@@ -58,7 +58,12 @@ interface TaskDetailPanelProps {
 export function TaskDetailPanel({ taskId, projectId, onClose }: TaskDetailPanelProps) {
   const utils = trpc.useUtils()
   const { data: task } = trpc.task.getById.useQuery({ id: taskId })
+  // Two lists on purpose. `members` is the whole org and resolves the name of
+  // whoever is currently assigned — narrowing it would blank out a task held
+  // by someone who has since come off the roster. `assignable` is what the
+  // dropdown offers.
   const { data: members } = trpc.member.list.useQuery()
+  const { data: assignable } = trpc.projectMember.listAssignable.useQuery({ projectId })
   const { data: project } = trpc.project.getById.useQuery({ id: projectId })
 
   const [title, setTitle] = useState('')
@@ -114,6 +119,14 @@ export function TaskDetailPanel({ taskId, projectId, onClose }: TaskDetailPanelP
   }
 
   const assignee = members?.find((m) => m.user_id === assigneeId)
+
+  // The current assignee stays in the list even when off the roster, so the
+  // dropdown has an option matching its own value.
+  const assigneeOptions = (() => {
+    const options = [...(assignable?.members ?? [])]
+    if (assignee && !options.some((m) => m.user_id === assignee.user_id)) options.unshift(assignee)
+    return options
+  })()
   const showContent = project?.type === 'content_ops' || project?.type === 'full_service'
   const { data: contentItems } = trpc.content.listByTaskId.useQuery(
     { taskId },
@@ -287,7 +300,7 @@ export function TaskDetailPanel({ taskId, projectId, onClose }: TaskDetailPanelP
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="unassigned">Unassigned</SelectItem>
-                          {members?.map((m) => (
+                          {assigneeOptions.map((m) => (
                             <SelectItem key={m.user_id} value={m.user_id}>
                               <div className="flex items-center gap-2">
                                 <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[10px] font-semibold text-primary">

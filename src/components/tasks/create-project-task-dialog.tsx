@@ -40,7 +40,8 @@ export function CreateProjectTaskDialog({
   onOpenChange,
 }: CreateProjectTaskDialogProps) {
   const utils = trpc.useUtils()
-  const { data: memberData } = trpc.member.list.useQuery()
+  // Narrowed to the project roster where one exists; the whole org otherwise.
+  const { data: assignable } = trpc.projectMember.listAssignable.useQuery({ projectId })
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -51,18 +52,12 @@ export function CreateProjectTaskDialog({
 
   const members = useMemo(
     () =>
-      (memberData ?? []).map(
-        (m: {
-          user_id: string
-          display_name: string | null
-          avatar_url: string | null
-        }) => ({
-          user_id: m.user_id,
-          display_name: m.display_name,
-          avatar_url: m.avatar_url,
-        })
-      ),
-    [memberData]
+      (assignable?.members ?? []).map((m) => ({
+        user_id: m.user_id,
+        display_name: m.display_name,
+        avatar_url: m.avatar_url,
+      })),
+    [assignable]
   )
 
   const createMutation = trpc.projectTasks.addManualTask.useMutation({

@@ -91,6 +91,17 @@ export function TaskCard({
   onDelete,
   dragHandleProps,
 }: TaskCardProps) {
+  // `members` is who may be assigned — the project roster, narrowed upstream.
+  // This task's own assignee is appended when missing from it, so that someone
+  // taken off the roster (or deactivated) still reads as the owner of the work
+  // they hold instead of collapsing to the "Unassigned" placeholder. It is
+  // appended per card and never to the shared list, or one retained assignee
+  // would become offerable on every other task on the board.
+  const assigneeOptions =
+    members && task.assignee && !members.some((m) => m.user_id === task.assignee!.user_id)
+      ? [...members, task.assignee]
+      : members
+
   const initials = task.assignee?.display_name
     ?.split(' ')
     .map((n) => n[0])
@@ -253,7 +264,7 @@ export function TaskCard({
                 <SelectItem value="_unassigned" className="text-xs">
                   Unassigned
                 </SelectItem>
-                {members.map((m) => (
+                {assigneeOptions!.map((m) => (
                   <SelectItem
                     key={m.user_id}
                     value={m.user_id}

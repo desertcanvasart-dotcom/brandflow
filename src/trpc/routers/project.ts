@@ -57,6 +57,20 @@ export const projectRouter = createTRPCRouter({
       .eq('organization_id', ctx.orgId)
       .eq('is_active', true)
 
+    // 3b. Rosters. These are what the avatars now show; the assignee set
+    // gathered below is only the fallback for a project nobody has staffed.
+    const { data: rosterRows } = await ctx.supabase
+      .from('project_members')
+      .select('project_id, user_id')
+      .in('project_id', projectIds)
+
+    const rosterByProject = new Map<string, string[]>()
+    for (const r of rosterRows ?? []) {
+      const list = rosterByProject.get(r.project_id)
+      if (list) list.push(r.user_id)
+      else rosterByProject.set(r.project_id, [r.user_id])
+    }
+
     const memberMap = new Map(
       (members ?? []).map((m) => [
         m.user_id,
@@ -89,12 +103,19 @@ export const projectRouter = createTRPCRouter({
     return projectIds.map((pid) => {
       const s = statsMap[pid] ?? { total: 0, completed: 0, inProgress: 0, overdue: 0, assignees: new Set<string>() }
       const percent = s.total > 0 ? Math.round((s.completed / s.total) * 100) : 0
-      const teamMembers = Array.from(s.assignees)
+
+      // Roster first, assignees only where there is no roster. Filtered
+      // through memberMap so someone deactivated or gone from the org drops
+      // out of the avatars rather than rendering as "Unknown".
+      const team = (rosterByProject.get(pid) ?? Array.from(s.assignees))
+        .filter((uid) => memberMap.has(uid))
+
+      const teamMembers = team
         .slice(0, 3)
         .map((uid) => ({
           userId: uid,
-          displayName: memberMap.get(uid)?.displayName ?? 'Unknown',
-          avatarUrl: memberMap.get(uid)?.avatarUrl ?? null,
+          displayName: memberMap.get(uid)!.displayName,
+          avatarUrl: memberMap.get(uid)!.avatarUrl,
         }))
 
       return {
@@ -105,7 +126,9 @@ export const projectRouter = createTRPCRouter({
         overdue: s.overdue,
         percent,
         teamMembers,
-        totalAssignees: s.assignees.size,
+        // Must count the same set the avatars come from — it drives the "+N"
+        // overflow badge next to them.
+        totalAssignees: team.length,
       }
     })
   }),
@@ -176,6 +199,25 @@ export const projectRouter = createTRPCRouter({
           code: 'INTERNAL_SERVER_ERROR',
           message: error?.message ?? 'Failed to create project',
         })
+      }
+
+      // The creator goes on the roster as lead. Without this a new project
+      // opens with an empty Team tab, which projectMember.listAssignable reads
+      // as "unstaffed, so offer everyone" — correct behaviour, but it means
+      // nobody would ever see a roster unless they built one by hand.
+      // Non-fatal: a project that exists without its roster row is recoverable
+      // from the Team tab, a create that rolls back on this is not.
+      const { error: rosterError } = await ctx.supabase
+        .from('project_members')
+        .insert({
+          project_id: project.id,
+          user_id: ctx.user.id,
+          project_role: 'lead',
+          added_by: ctx.user.id,
+        })
+
+      if (rosterError) {
+        console.error('[project.create] Failed to seed roster:', rosterError.message)
       }
 
       // For web_build and full_service projects, auto-create phases
