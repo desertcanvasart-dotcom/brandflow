@@ -36,6 +36,12 @@ jobs:
 
       - run: npm ci
 
+      # next-env.d.ts is gitignored in this repo and tsconfig relies on
+      # it (image-import types, .next/types/routes.d.ts). typegen
+      # recreates both without a full build.
+      - name: Generate Next.js types
+        run: npx next typegen
+
       - name: Typecheck
         run: npx tsc --noEmit
 
