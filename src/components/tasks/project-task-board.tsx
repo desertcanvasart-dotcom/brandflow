@@ -59,17 +59,9 @@ export function ProjectTaskBoard({
     projectId,
   })
 
-  // Fetch org members for assignee picker
-  const { data: memberData } = trpc.member.list.useQuery()
-  const members = useMemo(
-    () =>
-      (memberData ?? []).map((m: { user_id: string; display_name: string | null; avatar_url: string | null }) => ({
-        user_id: m.user_id,
-        display_name: m.display_name,
-        avatar_url: m.avatar_url,
-      })),
-    [memberData]
-  )
+  // Who can be assigned here: the project roster, or the whole org when the
+  // project has no roster yet (see projectMember.listAssignable).
+  const { data: assignable } = trpc.projectMember.listAssignable.useQuery({ projectId })
 
   const utils = trpc.useUtils()
 
@@ -173,6 +165,19 @@ export function ProjectTaskBoard({
     }
     return tasks
   }, [data])
+
+  // Strictly who may be assigned. TaskCard adds its own current assignee to
+  // its own dropdown where needed — doing it here instead would make one
+  // retained assignee offerable on every task on the board.
+  const members = useMemo(
+    () =>
+      (assignable?.members ?? []).map((m) => ({
+        user_id: m.user_id,
+        display_name: m.display_name,
+        avatar_url: m.avatar_url,
+      })),
+    [assignable]
+  )
 
   const dependencyInfo = useMemo(() => {
     const blockedMap = new Map<string, string>() // taskId → reason

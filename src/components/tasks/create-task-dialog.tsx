@@ -42,7 +42,9 @@ interface CreateTaskDialogProps {
 
 export function CreateTaskDialog({ projectId, defaultStatus = 'todo', open, onOpenChange }: CreateTaskDialogProps) {
   const utils = trpc.useUtils()
-  const { data: members } = trpc.member.list.useQuery()
+  // Narrowed to the project roster where one exists; the whole org otherwise.
+  const { data: assignable } = trpc.projectMember.listAssignable.useQuery({ projectId })
+  const members = assignable?.members
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')

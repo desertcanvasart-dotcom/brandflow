@@ -88,6 +88,9 @@ export type ActivityAction =
   | 'integration_disconnected'
   | 'project_created'
   | 'project_deleted'
+  | 'project_member_added'
+  | 'project_member_removed'
+  | 'project_member_role_changed'
   | 'brief_approved'
   | 'email_connected'
   | 'email_disconnected'
@@ -109,7 +112,7 @@ export type ActivityAction =
   | 'social_published'
   | 'social_publish_failed'
 
-export type ActivityEntityType = 'task' | 'comment' | 'content_item' | 'deliverable' | 'project' | 'meeting' | 'member' | 'organization' | 'integration' | 'email' | 'meeting_room' | 'meeting_session' | 'calendar' | 'channel' | 'invoice' | 'credential'
+export type ActivityEntityType = 'task' | 'comment' | 'content_item' | 'deliverable' | 'project' | 'meeting' | 'member' | 'organization' | 'integration' | 'email' | 'meeting_room' | 'meeting_session' | 'calendar' | 'channel' | 'invoice' | 'credential' | 'project_member'
 
 // Email Integration enums
 export type EmailProvider = 'gmail' | 'outlook'
