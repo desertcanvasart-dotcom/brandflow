@@ -2,6 +2,7 @@
 
 import { trpc } from '@/trpc/client'
 import { Info } from 'lucide-react'
+import { readToneProfile } from '@/lib/brand/tone-profile'
 
 interface BrandContextBannerProps {
   brandId: string
@@ -17,8 +18,7 @@ export function BrandContextBanner({ brandId }: BrandContextBannerProps) {
   if (strategy) {
     const pillars = (strategy.content_pillars as unknown[])?.length ?? 0
     const personas = (strategy.audience_personas as unknown[])?.length ?? 0
-    const tone = strategy.tone_profiles as { voice?: string }[] | null
-    const voice = tone?.[0]?.voice
+    const voice = readToneProfile(strategy.tone_profiles)?.voice
 
     if (pillars > 0) parts.push(`${pillars} content pillar${pillars !== 1 ? 's' : ''}`)
     if (personas > 0) parts.push(`${personas} persona${personas !== 1 ? 's' : ''}`)

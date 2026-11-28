@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { trpc } from '@/trpc/client'
+import { emptyToneProfile, readToneProfile, type ToneProfile } from '@/lib/brand/tone-profile'
 
 // ── Types ───────────────────────────────────────────────────
 
@@ -34,13 +35,6 @@ interface AudiencePersona {
   preferredPlatforms: string[]
 }
 
-interface ToneProfile {
-  voice: string
-  tone: string
-  doList: string[]
-  dontList: string[]
-  samplePhrases: string[]
-}
 
 interface CampaignObjective {
   objective: string
@@ -57,9 +51,7 @@ function emptyPillar(): ContentPillar {
 function emptyPersona(): AudiencePersona {
   return { name: '', demographics: '', painPoints: [], goals: [], preferredPlatforms: [] }
 }
-function emptyTone(): ToneProfile {
-  return { voice: '', tone: '', doList: [], dontList: [], samplePhrases: [] }
-}
+const emptyTone = emptyToneProfile
 function emptyObjective(): CampaignObjective {
   return { objective: '', kpis: [], status: 'active' }
 }
@@ -134,7 +126,7 @@ export function BrandStrategyManager() {
     if (strategy) {
       setPillars((strategy.content_pillars as unknown as ContentPillar[]) || [])
       setPersonas((strategy.audience_personas as unknown as AudiencePersona[]) || [])
-      setTone((strategy.tone_profiles as unknown as ToneProfile) || emptyTone())
+      setTone(readToneProfile(strategy.tone_profiles) ?? emptyTone())
       setObjectives((strategy.campaign_objectives as unknown as CampaignObjective[]) || [])
       setCompetitiveNotes(strategy.competitive_notes || '')
     } else if (brandId && !isLoadingStrategy) {
@@ -401,6 +393,29 @@ export function BrandStrategyManager() {
                     value={tone.samplePhrases}
                     onChange={(v) => setTone((prev) => ({ ...prev, samplePhrases: v }))}
                     placeholder="Let's build something great, Your success matters"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs" htmlFor="tone-visual-rules">Visual Rules</Label>
+                  <Textarea
+                    id="tone-visual-rules"
+                    rows={3}
+                    placeholder="e.g. Natural light only, no stock photos, warm colour grade, logo bottom-right, no people's faces without consent"
+                    value={tone.visualRules}
+                    onChange={(e) => setTone((prev) => ({ ...prev, visualRules: e.target.value }))}
+                  />
+                  <p className="text-[11px] text-muted-foreground">
+                    Photography, video, colour and layout do&apos;s and don&apos;ts for whoever makes the visuals.
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs" htmlFor="tone-locale-rules">Language &amp; Locale</Label>
+                  <Textarea
+                    id="tone-locale-rules"
+                    rows={2}
+                    placeholder="e.g. British English. Japanese: polite form, no exclamation marks."
+                    value={tone.localeRules}
+                    onChange={(e) => setTone((prev) => ({ ...prev, localeRules: e.target.value }))}
                   />
                 </div>
               </CollapsibleContent>
