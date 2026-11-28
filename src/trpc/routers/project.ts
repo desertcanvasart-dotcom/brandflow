@@ -1,13 +1,12 @@
 import { z } from 'zod/v4'
 import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, orgProcedure, managerProcedure } from '../init'
-import { nanoid } from 'nanoid'
-import { slugify, generateRoomSlug } from '@/lib/utils'
-import { logActivity } from '@/lib/activity/log'
+import { slugify } from '@/lib/utils'
+import { provisionProject, resolveWorkflowTemplate } from '@/lib/projects/provision'
+import { ensureStandingProject, StandingProjectError } from '@/lib/projects/standing'
 import type { Database } from '@/types/database'
 
 type ProjectRow = Database['public']['Tables']['projects']['Row']
-type WorkflowRow = Database['public']['Tables']['workflow_templates']['Row']
 
 export const projectRouter = createTRPCRouter({
   list: orgProcedure
@@ -16,6 +15,11 @@ export const projectRouter = createTRPCRouter({
       type: z.enum(['content_ops', 'web_build', 'full_service']).optional(),
       status: z.enum(['draft', 'active', 'paused', 'completed', 'archived']).optional(),
       search: z.string().optional(),
+      // Standing projects (047) are the permanent per-brand content homes.
+      // 'include' (the default) keeps every picker, the Kanban, Calendar and
+      // Queue seeing them; the Timeline and the Projects list pass 'exclude'
+      // so they don't clutter client work.
+      standing: z.enum(['include', 'exclude', 'only']).optional(),
     }).optional())
     .query(async ({ ctx, input }) => {
       let query = ctx.supabase
@@ -28,6 +32,8 @@ export const projectRouter = createTRPCRouter({
       if (input?.type) query = query.eq('type', input.type)
       if (input?.status) query = query.eq('status', input.status)
       if (input?.search) query = query.ilike('name', `%${input.search}%`)
+      if (input?.standing === 'exclude') query = query.eq('is_standing', false)
+      if (input?.standing === 'only') query = query.eq('is_standing', true)
 
       const { data } = await query.returns<(ProjectRow & { brands: { name: string; logo_url: string | null } })[]>()
       return data ?? []
@@ -165,15 +171,7 @@ export const projectRouter = createTRPCRouter({
       // Find the default workflow template for this project type
       // For full_service, use content_ops template for the workflow (Kanban)
       const templateType = input.type === 'full_service' ? 'content_ops' : input.type
-      const { data: template } = await ctx.supabase
-        .from('workflow_templates')
-        .select('*')
-        .eq('project_type', templateType)
-        .eq('is_default', true)
-        .or(`organization_id.eq.${ctx.orgId},organization_id.is.null`)
-        .order('organization_id', { ascending: false, nullsFirst: false })
-        .limit(1)
-        .single<WorkflowRow>()
+      const template = await resolveWorkflowTemplate(ctx.supabase, ctx.orgId, templateType)
 
       // Create the project
       const { data: project, error } = await ctx.supabase
@@ -201,38 +199,14 @@ export const projectRouter = createTRPCRouter({
         })
       }
 
-      // The creator goes on the roster as lead. Without this a new project
-      // opens with an empty Team tab, which projectMember.listAssignable reads
-      // as "unstaffed, so offer everyone" — correct behaviour, but it means
-      // nobody would ever see a roster unless they built one by hand.
-      // Non-fatal: a project that exists without its roster row is recoverable
-      // from the Team tab, a create that rolls back on this is not.
-      const { error: rosterError } = await ctx.supabase
-        .from('project_members')
-        .insert({
-          project_id: project.id,
-          user_id: ctx.user.id,
-          project_role: 'lead',
-          added_by: ctx.user.id,
-        })
-
-      if (rosterError) {
-        console.error('[project.create] Failed to seed roster:', rosterError.message)
-      }
+      // Roster (creator as lead), meeting room, chat channel, audit entry.
+      await provisionProject(ctx.supabase, { orgId: ctx.orgId, actorId: ctx.user.id, project })
 
       // For web_build and full_service projects, auto-create phases
       if (input.type === 'web_build' || input.type === 'full_service') {
         // For full_service, fetch the web_build template for phases
         const phaseTemplate = input.type === 'full_service'
-          ? (await ctx.supabase
-              .from('workflow_templates')
-              .select('*')
-              .eq('project_type', 'web_build')
-              .eq('is_default', true)
-              .or(`organization_id.eq.${ctx.orgId},organization_id.is.null`)
-              .order('organization_id', { ascending: false, nullsFirst: false })
-              .limit(1)
-              .single<WorkflowRow>()).data
+          ? await resolveWorkflowTemplate(ctx.supabase, ctx.orgId, 'web_build')
           : template
 
         if (phaseTemplate) {
@@ -249,38 +223,31 @@ export const projectRouter = createTRPCRouter({
         }
       }
 
-      // Auto-create meeting room for the project
-      const roomSlug = generateRoomSlug(input.name)
-      await ctx.supabase.from('meeting_rooms').insert({
-        organization_id: ctx.orgId,
-        project_id: project.id,
-        slug: roomSlug,
-        name: `${input.name} Room`,
-        livekit_room_id: `room-${nanoid(12)}`,
-      })
-
-      // Auto-create project chat channel
-      await ctx.supabase.from('channels').insert({
-        organization_id: ctx.orgId,
-        project_id: project.id,
-        name: `#${input.name}`,
-        type: 'project' as const,
-        created_by: ctx.user.id,
-      })
-
-      // Audit log
-      await logActivity({
-        supabase: ctx.supabase,
-        orgId: ctx.orgId,
-        actorId: ctx.user.id,
-        action: 'project_created',
-        entityType: 'project',
-        entityId: project.id,
-        projectId: project.id,
-        metadata: { name: project.name, type: project.type },
-      })
-
       return project
+    }),
+
+  // Returns the brand's standing project, creating it on first call.
+  // Manager-only because it can create; the org comes from the session and
+  // a brand from another org is NOT_FOUND.
+  ensureStanding: managerProcedure
+    .input(z.object({ brandId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { project } = await ensureStandingProject(ctx.supabase, {
+          orgId: ctx.orgId,
+          brandId: input.brandId,
+          actorId: ctx.user.id,
+        })
+        return project
+      } catch (err) {
+        if (err instanceof StandingProjectError) {
+          throw new TRPCError({
+            code: err.code === 'BRAND_NOT_FOUND' ? 'NOT_FOUND' : 'INTERNAL_SERVER_ERROR',
+            message: err.message,
+          })
+        }
+        throw err
+      }
     }),
 
   update: managerProcedure
@@ -302,6 +269,23 @@ export const projectRouter = createTRPCRouter({
       if (input.status) updates.status = input.status
       if (input.startDate !== undefined) updates.start_date = input.startDate || null
       if (input.endDate !== undefined) updates.end_date = input.endDate || null
+
+      // A standing project is always active (047 enforces it with a CHECK);
+      // refuse here too so the user gets a readable error, not a 500.
+      if (input.status && input.status !== 'active') {
+        const { data: current } = await ctx.supabase
+          .from('projects')
+          .select('is_standing')
+          .eq('id', input.id)
+          .eq('organization_id', ctx.orgId)
+          .maybeSingle<{ is_standing: boolean }>()
+        if (current?.is_standing) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'The ongoing content project for a brand is always active and cannot be completed, paused or archived.',
+          })
+        }
+      }
 
       const { data, error } = await ctx.supabase
         .from('projects')

@@ -3395,6 +3395,7 @@ export type Database = {
           description: string | null
           end_date: string | null
           id: string
+          is_standing: boolean
           name: string
           organization_id: string
           settings: Json
@@ -3412,6 +3413,7 @@ export type Database = {
           description?: string | null
           end_date?: string | null
           id?: string
+          is_standing?: boolean
           name: string
           organization_id: string
           settings?: Json
@@ -3429,6 +3431,7 @@ export type Database = {
           description?: string | null
           end_date?: string | null
           id?: string
+          is_standing?: boolean
           name?: string
           organization_id?: string
           settings?: Json

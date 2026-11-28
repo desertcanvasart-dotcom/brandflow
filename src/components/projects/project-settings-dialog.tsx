@@ -50,6 +50,7 @@ interface ProjectSettingsDialogProps {
     name: string
     description: string | null
     status: ProjectStatus
+    is_standing?: boolean
     start_date: string | null
     end_date: string | null
   }
@@ -159,7 +160,17 @@ export function ProjectSettingsDialog({
                 />
               </div>
 
-              {/* Status */}
+              {/* Status — a brand's standing "Ongoing content" project is
+                  always active (migration 047), so it gets no status picker. */}
+              {project.is_standing ? (
+                <div className="space-y-2">
+                  <Label>Status</Label>
+                  <p className="text-sm text-muted-foreground">
+                    This is the brand&apos;s ongoing content project. It stays active permanently and
+                    can&apos;t be completed, paused or archived.
+                  </p>
+                </div>
+              ) : (
               <div className="space-y-2">
                 <Label>Status</Label>
                 <Select
@@ -178,6 +189,7 @@ export function ProjectSettingsDialog({
                   </SelectContent>
                 </Select>
               </div>
+              )}
 
               {/* Start + End Date row */}
               <div className="grid grid-cols-2 gap-4">

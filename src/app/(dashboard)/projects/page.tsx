@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -99,6 +101,9 @@ export default function ProjectsPage() {
   const [typeFilter, setTypeFilter] = useState<string>('all')
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [sortBy, setSortBy] = useState<SortOption>('updated')
+  // Each brand's permanent "Ongoing content" project is hidden by default so
+  // it doesn't clutter the list of client work; it stays on Kanban/Calendar/Queue.
+  const [showStanding, setShowStanding] = useState(false)
   const debouncedSearch = useDebounce(search, 300)
 
   // ─── Two parallel queries ──────────────────────────
@@ -106,6 +111,7 @@ export default function ProjectsPage() {
     search: debouncedSearch || undefined,
     type: typeFilter === 'all' ? undefined : (typeFilter as 'content_ops' | 'web_build' | 'full_service'),
     status: statusFilter === 'all' ? undefined : (statusFilter as 'draft' | 'active' | 'paused' | 'completed' | 'archived'),
+    standing: showStanding ? 'include' : 'exclude',
   })
 
   const { data: stats, isLoading: statsLoading } = trpc.project.listStats.useQuery()
@@ -291,6 +297,16 @@ export default function ProjectsPage() {
               <SelectItem value="client">Client Name</SelectItem>
             </SelectContent>
           </Select>
+          <div className="flex items-center gap-2">
+            <Switch
+              id="projects-show-standing"
+              checked={showStanding}
+              onCheckedChange={setShowStanding}
+            />
+            <Label htmlFor="projects-show-standing" className="text-sm font-normal text-muted-foreground">
+              Show ongoing content
+            </Label>
+          </div>
         </div>
 
         {/* ─── Project List ─── */}
@@ -364,6 +380,11 @@ export default function ProjectsPage() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
+                          {project.is_standing && (
+                            <Badge variant="secondary" className="text-xs">
+                              Ongoing
+                            </Badge>
+                          )}
                           <Badge variant="outline" className="text-xs">
                             {PROJECT_TYPE_LABELS[project.type]}
                           </Badge>
