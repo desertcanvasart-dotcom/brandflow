@@ -223,6 +223,13 @@ curl -s -X POST "$AB/brands/$BRAND_ID/content/batch" \
 `index` is the item's position in the request. Each content item stores
 `metadata = { batchLabel, mediaBrief, shotList, notes, source: "agent", agentKeyId }`.
 
+After a batch is saved, every active **manager and admin** in the
+organization gets a **New content batch** notification ("`<n>` items for
+`<Brand>` are waiting in In Review") linking to the Queue filtered to that
+brand. Each person receives it on the channels they chose in **Settings →
+Notifications** (in-app, push, Slack, email, or their digest), where it can
+also be turned off. A notification failure never fails the batch.
+
 ## `PATCH /content/:id`
 
 Scope: `content:write`. Edits an item **only while its task is `in_review` or
@@ -270,7 +277,7 @@ curl -s -X PATCH "$AB/content/$CONTENT_ID" \
 1. `GET /brands` and pick the brand.
 2. `GET /brands/:id/content?from=<4 weeks ago>&status=published,scheduled,approved,in_review` to see what was recently posted or is already queued, so topics don't repeat.
 3. `GET /brands/:id/context?q=<the week's theme>` for tone, pillars, personas and knowledge.
-4. `POST /brands/:id/content/batch` with the week's posts.
+4. `POST /brands/:id/content/batch` with the week's posts. Managers and admins are notified.
 5. Owners review in **Queue → In Review**, then approve, schedule and publish as usual.
 6. On feedback, `PATCH /content/:id` while the item is still in review.
 

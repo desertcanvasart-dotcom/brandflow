@@ -101,7 +101,7 @@ preference that currently has nothing to act on.
 
 ### Channel Preference Matrix
 
-Settings → Notifications → Preferences renders a grid of seven event types by
+Settings → Notifications → Preferences renders a grid of eight event types by
 five channels, each cell an independent switch, plus one digest-frequency
 selector. When no `notification_preferences` row exists for an event type, every
 channel defaults to enabled.
@@ -110,13 +110,13 @@ channel defaults to enabled.
 
 ## Event Types
 
-`NotificationType` (`src/types/enums.ts`) declares **fourteen** values, and
-`NOTIFICATION_TYPE_LABELS` (`src/lib/constants.ts`) labels all fourteen. Three
+`NotificationType` (`src/types/enums.ts`) declares **fifteen** values, and
+`NOTIFICATION_TYPE_LABELS` (`src/lib/constants.ts`) labels all fifteen. Three
 separate UI surfaces — the preferences grid, the Notifications page filter
-popover and the webhook event picker — each hard-code the **same seven**. So
-"seven event types" describes the UI, not the system.
+popover and the webhook event picker — each hard-code the **same eight**. So
+"eight event types" describes the UI, not the system.
 
-| Type | Label | Emitted by | In the 7-type UI lists |
+| Type | Label | Emitted by | In the 8-type UI lists |
 |------|-------|------------|------------------------|
 | `task_assigned` | Task Assigned | `task.create`, `task.update` (`src/trpc/routers/task.ts`) | yes |
 | `task_status_changed` | Status Changed | `task.update` | yes |
@@ -124,6 +124,7 @@ popover and the webhook event picker — each hard-code the **same seven**. So
 | `due_date_approaching` | Due Date Approaching | `/api/cron/due-reminders` | yes |
 | `content_scheduled` | Content Scheduled | `content` router | yes |
 | `content_published` | Content Published | `content` router | yes |
+| `content_batch_created` | New Content Batch | agent API batch route (`src/lib/agent-api/content.ts`), to every active manager and admin | yes |
 | `meeting_starting` | Meeting Starting | **nothing** | yes |
 | `meeting_ended` | Meeting Ended | `src/lib/meetings/post-meeting.ts` | no |
 | `meeting_summary_ready` | Meeting Summary Ready | **nothing** | no |
@@ -318,7 +319,7 @@ Instead of individual emails, a user can opt into a periodic digest:
 | `weekly` | 08:00 UTC on Mondays | Notifications from the past 7 days |
 
 `digest_frequency` is stored per event-type row, but the settings UI treats it as
-a single global choice: changing the selector writes the same value to all seven
+a single global choice: changing the selector writes the same value to all eight
 event types it knows about.
 
 ### Digest Email Structure
@@ -785,7 +786,7 @@ panel.
 - **Header** with the unread count and a "Mark all as read" button that appears
   only when the count is above zero
 - **Search box**, debounced 300 ms
-- **Filter popover** with checkboxes for the seven UI event types and a "Clear
+- **Filter popover** with checkboxes for the eight UI event types and a "Clear
   filters" button
 - **Three tabs**: All | Unread (with a red badge) | Archived
 - **The list.** With no search text and no type filters it uses `list`
@@ -830,7 +831,7 @@ stored for the user and deletes any that answer 404 or 410.
 
 Messages are Block Kit: a section with a per-type emoji and bold title, a context
 block with the body, a context block with the type label, and — when the
-notification has a link — a "View in Agency Beats" button. Only seven types have
+notification has a link — a "View in Agency Beats" button. Only eight types have
 an emoji mapping; everything else falls back to `:bell:`.
 
 ### Custom Webhooks

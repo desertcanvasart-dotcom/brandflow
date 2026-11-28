@@ -27,6 +27,7 @@ const EVENT_TYPES: NotificationType[] = [
   'due_date_approaching',
   'content_scheduled',
   'content_published',
+  'content_batch_created',
   'meeting_starting',
 ]
 

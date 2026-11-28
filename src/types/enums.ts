@@ -69,6 +69,7 @@ export type NotificationType =
   | 'thread_reply'
   | 'social_published'
   | 'social_publish_failed'
+  | 'content_batch_created'
 
 export type ActivityAction =
   | 'task_created'

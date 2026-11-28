@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState, useCallback } from 'react'
+import { Suspense, useMemo, useState, useCallback } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { TopBar } from '@/components/layout/top-bar'
 import { Button } from '@/components/ui/button'
 import {
@@ -59,9 +60,26 @@ const PLATFORM_ICONS: Record<ContentPlatform, LucideIcon> = {
 
 // ─── Component ────────────────────────────────────────
 export default function QueuePage() {
+  // useSearchParams needs a Suspense boundary in the App Router.
+  return (
+    <Suspense fallback={null}>
+      <QueueContent />
+    </Suspense>
+  )
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function QueueContent() {
+  // ?brand=<id> preselects the brand filter — used by links such as the
+  // "New content batch" notification. Ignored unless it is a uuid.
+  const searchParams = useSearchParams()
+  const brandParam = searchParams.get('brand')
   const utils = trpc.useUtils()
 
-  const [brandId, setBrandId] = useState<string | undefined>(undefined)
+  const [brandId, setBrandId] = useState<string | undefined>(
+    brandParam && UUID_RE.test(brandParam) ? brandParam : undefined,
+  )
   const [platform, setPlatform] = useState<ContentPlatform | undefined>(undefined)
   const [viewMode, setViewMode] = useState<'pipeline' | 'list'>('pipeline')
 

@@ -123,6 +123,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, string> = {
   content_published: 'Content Published',
   social_published: 'Published to Social',
   social_publish_failed: 'Social Publish Failed',
+  content_batch_created: 'New Content Batch',
   meeting_starting: 'Meeting Starting',
   meeting_ended: 'Meeting Ended',
   meeting_summary_ready: 'Meeting Summary Ready',
