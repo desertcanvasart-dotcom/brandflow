@@ -1,5 +1,6 @@
 import { z } from 'zod/v4'
 import { TRPCError } from '@trpc/server'
+import { extractDocumentText, extractUrlText } from '@/lib/knowledge-base/extract'
 import { createTRPCRouter, orgProcedure, publicProcedure } from '../init'
 import { triggerEmbedding, triggerEmbeddingDeletion, triggerStructuredEmbedding, stringifyForEmbedding } from '@/lib/ai/embedding-triggers'
 import { nanoid } from 'nanoid'
@@ -208,22 +209,10 @@ export const knowledgeBaseRouter = createTRPCRouter({
 
       // 2. Extract text from file (fire-and-forget style, but we await to update status)
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-        const extractResponse = await fetch(`${baseUrl}/api/ai/extract-document-text`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fileUrl: input.fileUrl, mimeType: input.mimeType }),
+        const { text, wordCount } = await extractDocumentText({
+          fileUrl: input.fileUrl,
+          mimeType: input.mimeType,
         })
-
-        if (!extractResponse.ok) {
-          const errBody = await extractResponse.json().catch(() => ({}))
-          throw new Error((errBody as { error?: string }).error || 'Text extraction failed')
-        }
-
-        const { text, wordCount } = (await extractResponse.json()) as {
-          text: string
-          wordCount: number
-        }
 
         if (!text || !text.trim()) {
           // No text could be extracted
@@ -389,26 +378,16 @@ export const knowledgeBaseRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       // 1. Extract text from URL
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-      const extractResponse = await fetch(`${baseUrl}/api/ai/extract-url`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: input.url }),
-      })
-
-      if (!extractResponse.ok) {
-        const errBody = await extractResponse.json().catch(() => ({}))
+      let extracted: Awaited<ReturnType<typeof extractUrlText>>
+      try {
+        extracted = await extractUrlText(input.url)
+      } catch (err) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
-          message: (errBody as { error?: string }).error || 'URL extraction failed',
+          message: err instanceof Error ? err.message : 'URL extraction failed',
         })
       }
-
-      const { text, wordCount, pageTitle } = (await extractResponse.json()) as {
-        text: string
-        wordCount: number
-        pageTitle: string
-      }
+      const { text, wordCount, pageTitle } = extracted
 
       if (!text?.trim()) {
         throw new TRPCError({
@@ -486,22 +465,10 @@ export const knowledgeBaseRouter = createTRPCRouter({
       // For uploaded files, re-extract
       if (doc.file_url && doc.mime_type) {
         try {
-          const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-          const extractResponse = await fetch(`${baseUrl}/api/ai/extract-document-text`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fileUrl: doc.file_url, mimeType: doc.mime_type }),
+          const { text, wordCount } = await extractDocumentText({
+            fileUrl: doc.file_url,
+            mimeType: doc.mime_type,
           })
-
-          if (!extractResponse.ok) {
-            const errBody = await extractResponse.json().catch(() => ({}))
-            throw new Error((errBody as { error?: string }).error || 'Text extraction failed')
-          }
-
-          const { text, wordCount } = (await extractResponse.json()) as {
-            text: string
-            wordCount: number
-          }
 
           if (!text?.trim()) {
             await ctx.supabase
