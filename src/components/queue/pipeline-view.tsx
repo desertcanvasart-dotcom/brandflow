@@ -26,6 +26,7 @@ interface PipelineViewProps {
   onScheduleDrop: (item: PipelineItem) => void
   onPublish: (contentItemId: string) => void
   onUnschedule: (contentItemId: string) => void
+  onApprove?: (contentItemId: string) => void
   onDrop: (item: PipelineItem, targetColumnId: string) => void
   isPending?: boolean
   getSocialConnection?: (item: PipelineItem) => SocialConnectionStatus
@@ -77,6 +78,7 @@ function PipelineColumn({
   onScheduleDrop,
   onPublish,
   onUnschedule,
+  onApprove,
   isPending,
   getSocialConnection,
 }: {
@@ -87,6 +89,7 @@ function PipelineColumn({
   onScheduleDrop: (item: PipelineItem) => void
   onPublish: (contentItemId: string) => void
   onUnschedule: (contentItemId: string) => void
+  onApprove?: (contentItemId: string) => void
   isPending?: boolean
   getSocialConnection?: (item: PipelineItem) => SocialConnectionStatus
 }) {
@@ -135,6 +138,7 @@ function PipelineColumn({
             onSchedule={onScheduleDrop}
             onPublish={onPublish}
             onUnschedule={onUnschedule}
+            onApprove={onApprove}
             isPending={isPending}
             socialConnection={getSocialConnection?.(item)}
           />
@@ -158,6 +162,7 @@ export function PipelineView({
   onScheduleDrop,
   onPublish,
   onUnschedule,
+  onApprove,
   onDrop,
   isPending,
   getSocialConnection,
@@ -236,6 +241,7 @@ export function PipelineView({
             onScheduleDrop={onScheduleDrop}
             onPublish={onPublish}
             onUnschedule={onUnschedule}
+            onApprove={onApprove}
             isPending={isPending}
             getSocialConnection={getSocialConnection}
           />

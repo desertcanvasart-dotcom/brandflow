@@ -2,8 +2,9 @@ import { z } from 'zod/v4'
 import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, orgProcedure } from '../init'
 import { logActivity } from '@/lib/activity/log'
-import { createNotification, createNotifications } from '@/lib/notifications/create'
+import { createNotification } from '@/lib/notifications/create'
 import { applyAutoAssignment } from '@/lib/automation/auto-assign'
+import { recordTaskStatusChange } from '@/lib/tasks/status-change'
 import type { Database } from '@/types/database'
 
 type TaskRow = Database['public']['Tables']['tasks']['Row']
@@ -326,44 +327,14 @@ export const taskRouter = createTRPCRouter({
 
         // Status changed
         if (input.status && input.status !== oldTask.status) {
-          logActivity({
+          recordTaskStatusChange({
             supabase: ctx.supabase,
             orgId: ctx.orgId,
             actorId: ctx.user.id,
-            action: 'status_changed',
-            entityType: 'task',
-            entityId: input.id,
-            projectId: oldTask.project_id,
-            metadata: { taskTitle: oldTask.title, projectName, oldStatus: oldTask.status, newStatus: input.status },
+            task: oldTask,
+            projectName,
+            newStatus: input.status,
           })
-
-          // Notify assignee and reviewer
-          const recipients = [oldTask.assignee_id, oldTask.reviewer_id].filter((id): id is string => !!id)
-          if (recipients.length > 0) {
-            createNotifications({
-              supabase: ctx.supabase,
-              orgId: ctx.orgId,
-              actorId: ctx.user.id,
-              recipientUserIds: recipients,
-              type: 'task_status_changed',
-              title: `"${oldTask.title}" status changed to ${input.status.replace(/_/g, ' ')}`,
-              body: `In project ${projectName}`,
-              link: taskLink,
-              metadata: { taskTitle: oldTask.title, projectName, oldStatus: oldTask.status, newStatus: input.status },
-            })
-          }
-
-          // Post system message to project chat when task is done
-          if (input.status === 'done' && oldTask.project_id) {
-            import('@/lib/chat/system-message').then(({ insertSystemMessage }) =>
-              insertSystemMessage({
-                supabase: ctx.supabase,
-                projectId: oldTask.project_id,
-                event: 'task_completed',
-                content: `Task "${oldTask.title}" has been marked as done`,
-              })
-            ).catch(() => {})
-          }
         }
 
         // Assignee changed

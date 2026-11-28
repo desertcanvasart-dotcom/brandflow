@@ -135,8 +135,20 @@ export const settingsRouter = createTRPCRouter({
         .order('created_at', { ascending: false })
         .returns<ApiKeyRow[]>()
 
+      // A key stops working when its creator is no longer an active member
+      // (src/lib/agent-auth.ts); flag it so the list doesn't look healthy.
+      const { data: activeMembers } = await ctx.supabase
+        .from('organization_members')
+        .select('user_id')
+        .eq('organization_id', ctx.orgId)
+        .eq('is_active', true)
+      const active = new Set((activeMembers ?? []).map((m) => m.user_id))
+
       // Never return key_hash
-      return (data ?? []).map(({ key_hash: _hash, ...rest }) => rest)
+      return (data ?? []).map(({ key_hash: _hash, ...rest }) => ({
+        ...rest,
+        creatorActive: active.has(rest.created_by),
+      }))
     }),
 
   revokeApiKey: adminProcedure

@@ -144,7 +144,12 @@ export function ApiKeysSettings() {
                         </code>
                       </TableCell>
                       <TableCell>
-                        {key.scopes.filter(isApiKeyScope).length === 0 ? (
+                        {!key.creatorActive ? (
+                          // agent-auth refuses keys whose creator has left the org.
+                          <Badge variant="outline" className="text-[10px] text-amber-700 border-amber-300">
+                            Creator removed — inactive
+                          </Badge>
+                        ) : key.scopes.filter(isApiKeyScope).length === 0 ? (
                           // Keys made before scopes existed are refused by the agent API.
                           <Badge variant="outline" className="text-[10px] text-amber-700 border-amber-300">
                             No scopes — inactive

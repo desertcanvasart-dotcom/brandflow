@@ -48,6 +48,7 @@ import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import { formatDateTime } from '@/lib/utils'
 import { ScheduleDialog } from './schedule-dialog'
+import { ProductionBrief } from './production-brief'
 import type { Database } from '@/types/database'
 
 type ContentItemRow = Database['public']['Tables']['content_items']['Row']
@@ -267,6 +268,9 @@ function ContentItemCard({ item, taskId, index, onDelete }: ContentItemCardProps
 
       {expanded && (
         <div className="border-t px-3 py-3 space-y-3">
+          {/* What to shoot or design, when the post came with a brief */}
+          <ProductionBrief metadata={item.metadata} />
+
           {/* Platform selector */}
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">Platform:</span>
