@@ -14,6 +14,9 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/api/auth/figma') ||
     pathname.startsWith('/api/auth/google-calendar') ||
     pathname.startsWith('/api/cron') ||
+    // The agent API authenticates with an API key, not a session (see
+    // src/lib/agent-auth.ts); every route there must call resolveAgentKey.
+    pathname.startsWith('/api/agent/') ||
     // Railway's health check runs unauthenticated. Behind the session gate it
     // gets a 307 to /login, which is not a passing check — no deploy would
     // ever be promoted.

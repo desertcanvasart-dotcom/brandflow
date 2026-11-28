@@ -9,7 +9,8 @@ import {
   removeSendingDomain as removeDomainFromProvider,
   verifySendingDomain as verifyDomainWithProvider,
 } from '@/lib/email/domains'
-import crypto from 'crypto'
+import { generateApiKey } from '@/lib/api-keys'
+import { API_KEY_SCOPES } from '@/lib/api-key-scopes'
 
 type MemberRow = Database['public']['Tables']['organization_members']['Row']
 type ApiKeyRow = Database['public']['Tables']['api_keys']['Row']
@@ -94,12 +95,14 @@ export const settingsRouter = createTRPCRouter({
 
   // ── API Keys ────────────────────────────────────────────────
   generateApiKey: adminProcedure
-    .input(z.object({ name: z.string().min(1).max(100) }))
+    .input(z.object({
+      name: z.string().min(1).max(100),
+      // At least one: a key with no scopes is refused by every agent route,
+      // so creating one would only produce a credential that does nothing.
+      scopes: z.array(z.enum(API_KEY_SCOPES)).min(1).max(API_KEY_SCOPES.length),
+    }))
     .mutation(async ({ ctx, input }) => {
-      // Generate a random key
-      const rawKey = `ab_live_${crypto.randomBytes(32).toString('hex')}`
-      const keyPrefix = rawKey.substring(0, 16) // "ab_live_" + 8 chars
-      const keyHash = crypto.createHash('sha256').update(rawKey).digest('hex')
+      const { rawKey, keyPrefix, keyHash } = generateApiKey()
 
       const { data, error } = await ctx.supabase
         .from('api_keys')
@@ -109,6 +112,7 @@ export const settingsRouter = createTRPCRouter({
           name: input.name,
           key_prefix: keyPrefix,
           key_hash: keyHash,
+          scopes: Array.from(new Set(input.scopes)),
         })
         .select()
         .single<ApiKeyRow>()

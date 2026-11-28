@@ -190,6 +190,7 @@ export type Database = {
           name: string
           organization_id: string
           revoked_at: string | null
+          scopes: string[]
         }
         Insert: {
           created_at?: string
@@ -202,6 +203,7 @@ export type Database = {
           name: string
           organization_id: string
           revoked_at?: string | null
+          scopes?: string[]
         }
         Update: {
           created_at?: string
@@ -214,6 +216,7 @@ export type Database = {
           name?: string
           organization_id?: string
           revoked_at?: string | null
+          scopes?: string[]
         }
         Relationships: [
           {

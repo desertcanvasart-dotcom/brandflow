@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import { API_KEY_SCOPES, API_KEY_SCOPE_LABELS, isApiKeyScope, type ApiKeyScope } from '@/lib/api-key-scopes'
 import {
   Dialog,
   DialogContent,
@@ -43,6 +45,7 @@ export function ApiKeysSettings() {
   // Create dialog
   const [createOpen, setCreateOpen] = useState(false)
   const [keyName, setKeyName] = useState('')
+  const [keyScopes, setKeyScopes] = useState<ApiKeyScope[]>([])
   const [createdKey, setCreatedKey] = useState<string | null>(null)
 
   // Revoke dialog
@@ -52,6 +55,7 @@ export function ApiKeysSettings() {
     onSuccess: (data) => {
       setCreatedKey(data.fullKey)
       setKeyName('')
+      setKeyScopes([])
       utils.settings.listApiKeys.invalidate()
     },
     onError: (err) => toast.error(err.message),
@@ -68,8 +72,14 @@ export function ApiKeysSettings() {
 
   function handleCreate(e: React.FormEvent) {
     e.preventDefault()
-    if (!keyName.trim()) return
-    generateMutation.mutate({ name: keyName.trim() })
+    if (!keyName.trim() || keyScopes.length === 0) return
+    generateMutation.mutate({ name: keyName.trim(), scopes: keyScopes })
+  }
+
+  function toggleScope(scope: ApiKeyScope, checked: boolean) {
+    setKeyScopes((prev) =>
+      checked ? API_KEY_SCOPES.filter((s) => s === scope || prev.includes(s)) : prev.filter((s) => s !== scope),
+    )
   }
 
   function copyKey() {
@@ -118,6 +128,7 @@ export function ApiKeysSettings() {
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead>Key</TableHead>
+                    <TableHead>Scopes</TableHead>
                     <TableHead>Created</TableHead>
                     <TableHead>Last Used</TableHead>
                     <TableHead className="w-20">Actions</TableHead>
@@ -131,6 +142,22 @@ export function ApiKeysSettings() {
                         <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
                           {key.key_prefix}...
                         </code>
+                      </TableCell>
+                      <TableCell>
+                        {key.scopes.filter(isApiKeyScope).length === 0 ? (
+                          // Keys made before scopes existed are refused by the agent API.
+                          <Badge variant="outline" className="text-[10px] text-amber-700 border-amber-300">
+                            No scopes — inactive
+                          </Badge>
+                        ) : (
+                          <div className="flex flex-wrap gap-1">
+                            {key.scopes.filter(isApiKeyScope).map((scope) => (
+                              <Badge key={scope} variant="secondary" className="text-[10px] font-mono">
+                                {scope}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {new Date(key.created_at).toLocaleDateString('en-US', {
@@ -201,6 +228,7 @@ export function ApiKeysSettings() {
           if (!open) {
             setCreatedKey(null)
             setKeyName('')
+            setKeyScopes([])
           }
         }}
       >
@@ -212,7 +240,7 @@ export function ApiKeysSettings() {
             <DialogDescription>
               {createdKey
                 ? 'Copy your key now. You won\'t be able to see it again.'
-                : 'Give your key a descriptive name to identify its purpose.'}
+                : 'Name the key and choose what it may do. Keys can propose content but never approve, schedule or publish it.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -256,6 +284,33 @@ export function ApiKeysSettings() {
                   required
                 />
               </div>
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">Scopes</legend>
+                <div className="space-y-2 rounded-md border p-3">
+                  {API_KEY_SCOPES.map((scope) => (
+                    <label key={scope} htmlFor={`scope-${scope}`} className="flex items-start gap-2.5 cursor-pointer">
+                      <Checkbox
+                        id={`scope-${scope}`}
+                        className="mt-0.5"
+                        checked={keyScopes.includes(scope)}
+                        onCheckedChange={(checked) => toggleScope(scope, checked === true)}
+                      />
+                      <span className="space-y-0.5">
+                        <span className="block text-sm">
+                          {API_KEY_SCOPE_LABELS[scope].label}{' '}
+                          <code className="text-[11px] text-muted-foreground">{scope}</code>
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          {API_KEY_SCOPE_LABELS[scope].description}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {keyScopes.length === 0 && (
+                  <p className="text-xs text-muted-foreground">Choose at least one scope.</p>
+                )}
+              </fieldset>
               <div className="flex justify-end gap-2">
                 <Button
                   type="button"
@@ -264,7 +319,7 @@ export function ApiKeysSettings() {
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={generateMutation.isPending}>
+                <Button type="submit" disabled={generateMutation.isPending || keyScopes.length === 0}>
                   {generateMutation.isPending ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin mr-1" />
