@@ -7,11 +7,19 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 type BrandRow = Database['public']['Tables']['brands']['Row']
 type BrandStrategyRow = Database['public']['Tables']['brand_strategies']['Row']
 
+/**
+ * 'content_drafter' is the external agent writing social content through the
+ * agent API (src/app/api/agent/v1). It is not an AIOutputType because its
+ * drafts are content items, not ai_outputs rows; ai_outputs.agent_type is
+ * TEXT, so the feedback layer simply finds no rows for it.
+ */
+export type AgentContextType = AIOutputType | 'content_drafter'
+
 interface BuildAgentContextParams {
   supabase: SupabaseClient<Database>
   orgId: string
   brandId?: string
-  agentType: AIOutputType
+  agentType: AgentContextType
   userQuery: string
 }
 
@@ -271,7 +279,7 @@ async function buildStrategyContext(
 async function buildFeedbackContext(
   orgId: string,
   brandId: string,
-  agentType: AIOutputType,
+  agentType: AgentContextType,
 ): Promise<string> {
   const parts: string[] = []
 
