@@ -283,6 +283,24 @@ curl -s -X PATCH "$AB/content/$CONTENT_ID" \
 
 ## For maintainers
 
+### Tests
+
+- `npm run test:unit` — `resolveAgentKey` with fakes for the key store,
+  membership, rate limiter and clock: valid, revoked, unknown, malformed
+  headers (no database lookup), no scopes, missing scope, creator removed,
+  rate limited. Runs in CI's app job.
+- `npm run test:agent-api` — the cross-tenant check
+  (`tests/integration/agent-api-cross-tenant.test.ts`). Builds two orgs with
+  keys, then calls the real route handlers with org A's key and org B's ids:
+  `/brands` lists only A's brands; content, context, batch and PATCH on B's
+  ids answer 404; org B's rows are byte-identical before and after; an org id
+  smuggled into a batch body is ignored. Needs a local Supabase stack
+  (`NEXT_PUBLIC_SUPABASE_URL`, local only, and `SUPABASE_SERVICE_ROLE_KEY`)
+  and runs in CI's `agent-api` job. It is not a `tests/sql` check because the
+  agent routes bypass RLS on the service role: their tenant boundary is the
+  application code this test exercises.
+
+
 - Routes live in `src/app/api/agent/v1/`, logic in `src/lib/agent-api/`, key
   checking in `src/lib/agent-auth.ts`. Middleware lets `/api/agent/` through
   without a session, so **every route must be wrapped in `withAgentKey`**.

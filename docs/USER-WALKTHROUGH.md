@@ -244,6 +244,14 @@ The primary contact set on the **Contacts** tab is the address invoices are emai
 
 The same form as creation, pre-populated.
 
+### 4.5 Ongoing content project
+
+Each brand can have one **standing project** called *<Brand> — Ongoing content*: a permanent Content Ops project for recurring social content, so weekly posts don't need a new project every month. It is created the first time an agent sends that brand a content batch (see [Publishing Queue](#9-publishing-queue)), or ahead of time with `scripts/ensure-standing-projects.ts`.
+
+A standing project is **always Active**. It cannot be completed, paused or archived (the database refuses it), and its Settings dialog shows a note instead of a status picker. It is hidden from the Timeline and, by default, from the Projects list, but it appears normally on the Kanban, Calendar and Queue. Deleting it still works and removes its posts; the next agent batch creates a fresh one.
+
+Agents propose content into this project through the [agent API](AGENT-API.md); people approve, schedule and publish it exactly as any other content.
+
 ---
 
 ## 5. Project Management
@@ -264,6 +272,7 @@ The same form as creation, pre-populated.
 | **Type** | All Types, Content Operations, Web Build, Full Service |
 | **Status** | All Status, Active, Draft, Paused, Completed, Archived |
 | **Sort** | Recently Updated, Due Date, Progress, Client Name |
+| **Show ongoing content** | Off by default. Turn on to include each brand's standing *Ongoing content* project (see [4.5](#45-ongoing-content-project)), marked with an **Ongoing** badge |
 
 **Each row shows:** brand logo, project and brand names, end date, a type badge, a status badge, and a health dot; below that a progress bar, "X/Y tasks" with a percentage, a red overdue count when there is one, and up to three assignee avatars with a `+N` overflow.
 
@@ -372,7 +381,7 @@ Clicking a task opens a **panel that slides in from the right**. There is no sta
 | Sub-tab | Shown for | Contents |
 |---------|-----------|----------|
 | **Details** | Always | Title, description, status, priority, assignee, due date, a read-only tag list, and - on content projects - a Scheduling block with a **Schedule**/**Change** button |
-| **Content** | Content Ops, Full Service | The rich-text content editor |
+| **Content** | Content Ops, Full Service | The rich-text content editor. Items that came with a production brief (agent batches) show a collapsed, read-only **Production brief** above the copy: media brief, numbered shot list and notes |
 | **Files** | Web Build, Full Service | Deliverables: upload files, **Import from Figma**, per-deliverable status, change notes and version history |
 | **Comments** | Always | Threaded comments, one level of replies, an **Internal** toggle that hides a comment from the client, and **Resolve** |
 
@@ -429,7 +438,7 @@ On a wide screen (1280px and up) an **Upcoming** panel sits to the right of the 
 
 **Route:** `/timeline`
 
-A Gantt chart of every task in your **active** projects, grouped by brand and then by project down the left-hand side. Projects that are not active are left out entirely. When the chart loads it scrolls itself so today sits near the left.
+A Gantt chart of every task in your **active** projects, grouped by brand and then by project down the left-hand side. Projects that are not active are left out entirely, and so are the brands' standing *Ongoing content* projects, which have no start or end. When the chart loads it scrolls itself so today sits near the left.
 
 The chart is built in-house. It is not a third-party Gantt widget.
 
@@ -472,6 +481,8 @@ Zoom, filters and collapsed rows survive moving around the app but reset on a fu
 
 Every content item whose task has reached the publishing stretch of its life. Two filters at the top - **All Brands** and **All Platforms** - narrow the whole board.
 
+Two address parameters preset the page, and the **New content batch** notification uses both: `?brand=<id>` selects that brand, and `?status=in_review` opens the **List** view showing only In Review items, with a **Showing In Review only ✕** chip to clear it.
+
 ### Pipeline view
 
 Four columns, with live counts beside the page title:
@@ -489,12 +500,16 @@ So the legal drags are Approved → Scheduled and Approved or Scheduled → Publ
 
 | Column | Buttons |
 |--------|---------|
-| In Review | Static **Awaiting Review** text |
+| In Review | **Approve** for managers and admins (moves the task to Approved in one click); static **Awaiting Review** text for everyone else |
 | Approved | **Schedule** |
 | Scheduled | **Publish Now** *or* **Publish**, plus **Reschedule** and an **X** that unschedules |
 | Published | **View** when there is a URL, otherwise static **Published** text |
 
 Hovering also reveals a history icon (**View publish log**) and an **Open task** link.
+
+Items proposed by an agent carry an **Agent** badge and their **batch label** (for example *Sawa — week of 8 Dec*) under the brand name.
+
+**Approve** only moves items that are still in review. If someone else has already approved, scheduled or sent an item back, it is skipped and a toast says how many were left as they were. Approving is recorded in the activity log and notifies the task's assignee and reviewer, exactly like a status change on the Kanban.
 
 ### Publish Now is not the same as Publish
 
@@ -513,7 +528,7 @@ A scheduled job runs **every fifteen minutes**, claims anything whose time has p
 
 ### Bulk actions and the List view
 
-Hovering a card reveals a checkbox. Tick a few and a bar appears at the bottom of the screen: **N selected**, **Publish All**, **Unschedule All**, **Clear**.
+Hovering a card reveals a checkbox. Tick a few and a bar appears at the bottom of the screen: **N selected**, **Approve N** (managers and admins, when any selected item is in review), **Publish All**, **Unschedule All**, **Clear**. In the List view, **Select all N in review** ticks every In Review item at once, so a whole batch can be approved in two clicks.
 
 The **List** tab drops the columns and groups everything by scheduled date instead - **Today**, **Tomorrow**, then the weekday, and finally **Unscheduled**. Drag and drop is Pipeline-only.
 
@@ -664,11 +679,11 @@ The Brand Strategy card is the odd one out: **it generates nothing.** It is a fo
 
 1. **Content Pillars** - name, description, keywords
 2. **Audience Personas** - name, demographics, pain points, goals, preferred platforms
-3. **Tone & Voice** - voice, tone, do's, don'ts, sample phrases
+3. **Tone & Voice** - voice, tone, do's, don'ts, sample phrases, **Visual Rules** (photography, video, colour and layout do's and don'ts) and **Language & Locale** (for example *British English*). The last two reach every AI tool and the agent API under their own headings, even when voice and tone are blank
 4. **Campaign Objectives** - objective, KPIs, target date, status
 5. **Competitive Notes** - free text
 
-Press **Save Strategy** when you are done. Filling this in for a brand you work on often is the cheapest way to raise the quality of all the other tools at once.
+Press **Save Strategy** when you are done. Saving re-indexes the whole strategy for retrieval, whichever section changed. Filling this in for a brand you work on often is the cheapest way to raise the quality of all the other tools at once.
 
 Generation runs on Anthropic Claude through the Vercel AI SDK, streamed.
 
@@ -813,7 +828,7 @@ Five channels, configurable per event type in Settings:
 
 ### 15.4 Event Types
 
-Fourteen event types exist in the system:
+Fifteen event types exist in the system:
 
 | Event | Configurable |
 |-------|--------------|
@@ -823,6 +838,7 @@ Fourteen event types exist in the system:
 | Due Date Approaching | Yes |
 | Content Scheduled | Yes |
 | Content Published | Yes |
+| New Content Batch | Yes |
 | Meeting Starting | Yes |
 | Meeting Ended | No |
 | Meeting Summary Ready | No |
@@ -832,7 +848,7 @@ Fourteen event types exist in the system:
 | Published to Social | No |
 | Social Publish Failed | No |
 
-The seven marked **Yes** are the ones the preference grid, the type filter and the webhook event picker offer. The other seven still fire and still arrive in-app; they simply cannot be filtered or routed per channel from the UI.
+The eight marked **Yes** are the ones the preference grid, the type filter and the webhook event picker offer. **New Content Batch** goes to every active manager and admin when an agent's batch lands in In Review, and links to the Queue filtered to that brand. The other seven still fire and still arrive in-app; they simply cannot be filtered or routed per channel from the UI.
 
 Several of these are driven on a schedule - due-date reminders, digests and queued deliveries all run from the platform's scheduled jobs (see [Settings & Integrations](#20-settings--integrations)).
 
@@ -1060,7 +1076,7 @@ The **Delivery Log** sits at the bottom of the Webhooks panel - it is not a sepa
 
 ### 20.5 Notifications
 
-**Preferences** is a grid of the seven configurable event types against the five delivery channels - one toggle per cell. Below the grid, **Email Digest** offers **Off**, **Daily Digest** or **Weekly Digest**.
+**Preferences** is a grid of the eight configurable event types against the five delivery channels - one toggle per cell. Below the grid, **Email Digest** offers **Off**, **Daily Digest** or **Weekly Digest**.
 
 The Slack and Webhook columns only do anything once the matching integration is configured under Apps or Webhooks.
 
@@ -1091,7 +1107,9 @@ There is no skill or workload condition. Rules can be created, toggled active or
 
 ### 20.7 Security
 
-**API Keys** generates keys shown exactly once - copy it there and then, because afterwards only the prefix, creation date and last-used date are visible. Revoked keys are not deleted; they move to a struck-through **Revoked Keys** list. There are no scopes or expiry dates.
+**API Keys** issues keys for the [agent API](AGENT-API.md). **Generate Key** asks for a name and at least one **scope** - *Read content* (`content:read`), *Propose content* (`content:write`), *Read brands* (`brand:read`), *Read knowledge base* (`kb:read`) - each with a one-line description; **Generate** stays disabled until one is ticked. The key is shown exactly once - copy it there and then, because afterwards only the prefix, scopes, creation date and last-used date are visible.
+
+The list shows each key's scopes. Two labels mean a key no longer works: **No scopes — inactive** (made before scopes existed; create a new one) and **Creator removed — inactive** (the admin who created it has left the organization). Revoked keys are not deleted; they move to a struck-through **Revoked Keys** list. Keys do not expire. No key can approve, schedule or publish content, or touch social connections.
 
 **Audit Log** is a read-only chronological record with **Time, Actor, Action, Entity** columns, paginated by a **Load More** button. There is no filtering, search or export.
 

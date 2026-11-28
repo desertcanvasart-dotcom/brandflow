@@ -51,27 +51,70 @@ export function parseBearerKey(header: string | null): string | null {
   return API_KEY_PATTERN.test(match[1]) ? match[1] : null
 }
 
+/** A key row as resolveAgentKey needs it. */
+export interface StoredAgentKey {
+  id: string
+  organization_id: string
+  created_by: string
+  scopes: string[]
+  is_revoked: boolean
+  last_used_at: string | null
+}
+
+/**
+ * Everything resolveAgentKey touches outside itself. The default talks to the
+ * database through the service role; tests pass fakes
+ * (tests/unit/agent-auth.test.ts).
+ */
+export interface AgentKeyDeps {
+  findKeyByHash(hash: string): Promise<StoredAgentKey | null>
+  isActiveMember(orgId: string, userId: string): Promise<boolean>
+  touchLastUsed(keyId: string): Promise<void>
+  rateLimit(key: string, limit: number, windowMs: number): { allowed: boolean; retryAfterMs: number }
+  now(): number
+}
+
+export const defaultAgentKeyDeps: AgentKeyDeps = {
+  async findKeyByHash(hash) {
+    const { data } = await supabaseAdmin
+      .from('api_keys')
+      .select('id, organization_id, created_by, scopes, is_revoked, last_used_at')
+      .eq('key_hash', hash)
+      .maybeSingle<StoredAgentKey>()
+    return data ?? null
+  },
+  async isActiveMember(orgId, userId) {
+    const { data } = await supabaseAdmin
+      .from('organization_members')
+      .select('user_id')
+      .eq('organization_id', orgId)
+      .eq('user_id', userId)
+      .eq('is_active', true)
+      .maybeSingle<{ user_id: string }>()
+    return !!data
+  },
+  async touchLastUsed(keyId) {
+    const { error } = await supabaseAdmin
+      .from('api_keys')
+      .update({ last_used_at: new Date().toISOString() })
+      .eq('id', keyId)
+    if (error) console.error('[agent-auth] Failed to touch last_used_at:', error.message)
+  },
+  rateLimit,
+  now: () => Date.now(),
+}
+
 export async function resolveAgentKey(
   req: Request,
   requiredScopes: readonly ApiKeyScope[] = [],
+  deps: AgentKeyDeps = defaultAgentKeyDeps,
 ): Promise<AgentKey> {
   const rawKey = parseBearerKey(req.headers.get('authorization'))
   if (!rawKey) {
     throw new AgentAuthError(401, 'Missing or malformed API key. Send Authorization: Bearer ab_live_…')
   }
 
-  const { data: key } = await supabaseAdmin
-    .from('api_keys')
-    .select('id, organization_id, created_by, scopes, is_revoked, last_used_at')
-    .eq('key_hash', hashApiKey(rawKey))
-    .maybeSingle<{
-      id: string
-      organization_id: string
-      created_by: string
-      scopes: string[]
-      is_revoked: boolean
-      last_used_at: string | null
-    }>()
+  const key = await deps.findKeyByHash(hashApiKey(rawKey))
 
   // Unknown and revoked get the same answer, so a caller cannot probe
   // which keys once existed.
@@ -82,19 +125,12 @@ export async function resolveAgentKey(
   // Rate-limit before any further database work. In-memory and therefore
   // per instance (see src/lib/rate-limit.ts): with N instances the effective
   // ceiling is N × 120/min. Fine as abuse protection, not a hard quota.
-  const limit = rateLimit(`agent-key:${key.id}`, RATE_LIMIT, RATE_WINDOW_MS)
+  const limit = deps.rateLimit(`agent-key:${key.id}`, RATE_LIMIT, RATE_WINDOW_MS)
   if (!limit.allowed) {
     throw new AgentAuthError(429, 'Rate limit exceeded', Math.ceil(limit.retryAfterMs / 1000))
   }
 
-  const { data: creator } = await supabaseAdmin
-    .from('organization_members')
-    .select('user_id')
-    .eq('organization_id', key.organization_id)
-    .eq('user_id', key.created_by)
-    .eq('is_active', true)
-    .maybeSingle<{ user_id: string }>()
-  if (!creator) {
+  if (!(await deps.isActiveMember(key.organization_id, key.created_by))) {
     throw new AgentAuthError(401, 'This key was issued by someone who is no longer a member of the organization')
   }
 
@@ -107,12 +143,8 @@ export async function resolveAgentKey(
     throw new AgentAuthError(403, `This key is missing the required scope(s): ${missing.join(', ')}`)
   }
 
-  if (!key.last_used_at || Date.now() - new Date(key.last_used_at).getTime() > TOUCH_INTERVAL_MS) {
-    const { error } = await supabaseAdmin
-      .from('api_keys')
-      .update({ last_used_at: new Date().toISOString() })
-      .eq('id', key.id)
-    if (error) console.error('[agent-auth] Failed to touch last_used_at:', error.message)
+  if (!key.last_used_at || deps.now() - new Date(key.last_used_at).getTime() > TOUCH_INTERVAL_MS) {
+    await deps.touchLastUsed(key.id)
   }
 
   return { keyId: key.id, orgId: key.organization_id, scopes, createdBy: key.created_by }

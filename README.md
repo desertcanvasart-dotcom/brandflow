@@ -53,9 +53,12 @@ npm run dev
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint over the whole tree |
 | `npx tsc --noEmit` | Type check |
+| `npm run test:unit` | Unit tests (`tests/unit/`, Node's test runner) |
+| `npm run test:agent-api` | Agent API cross-tenant test; needs a local Supabase stack, see `docs/AGENT-API.md` |
+| `bash scripts/test-migrations.sh` | Migration and RLS harness (`tests/sql/`) |
 
-There is no test suite. `npx tsc --noEmit` and `npm run lint` are the gate, and
-both are expected to pass clean.
+`npx tsc --noEmit`, `npm run lint` and the tests above are the gate, and all are
+expected to pass clean. CI runs every one of them.
 
 ## Layout
 
