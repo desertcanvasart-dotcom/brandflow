@@ -6,6 +6,7 @@ import { createNotification } from '@/lib/notifications/create'
 import { triggerEmbedding, triggerEmbeddingDeletion } from '@/lib/ai/embedding-triggers'
 import { recordTaskStatusChange } from '@/lib/tasks/status-change'
 import { requirePublishable, taskWriteError } from '@/lib/content/approval'
+import { notifyReviewers } from '@/lib/content/review-notify'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import type { Database } from '@/types/database'
 
@@ -16,6 +17,39 @@ const platformEnum = z.enum([
   'instagram', 'facebook', 'twitter', 'linkedin',
   'tiktok', 'youtube', 'blog', 'newsletter', 'other',
 ])
+
+type EditedTask = Pick<
+  Database['public']['Tables']['tasks']['Row'],
+  'id' | 'title' | 'status' | 'project_id' | 'assignee_id' | 'reviewer_id'
+>
+
+async function loadEditedTask(taskId: string): Promise<EditedTask | null> {
+  const { data } = await supabaseAdmin
+    .from('tasks')
+    .select('id, title, status, project_id, assignee_id, reviewer_id')
+    .eq('id', taskId)
+    .maybeSingle<EditedTask>()
+  return data
+}
+
+/**
+ * The database (051) sends an approved post back to review when a creator
+ * changes it. Detect that, tell the people who must approve it again, and
+ * report it so the editor can say so.
+ */
+async function reportReopenedReview(before: EditedTask | null, orgId: string, actorId: string): Promise<boolean> {
+  if (!before || (before.status !== 'approved' && before.status !== 'scheduled')) return false
+  const after = await loadEditedTask(before.id)
+  if (after?.status !== 'in_review') return false
+  await notifyReviewers({
+    orgId,
+    actorId,
+    task: after,
+    title: `"${after.title}" was edited and needs approval again`,
+    body: before.status === 'scheduled' ? 'It was scheduled. Approve it and set the date again.' : 'It was already approved.',
+  })
+  return true
+}
 
 /** Statuses an item can be approved from: the Queue's In Review column. */
 const APPROVABLE_STATUSES = ['in_review', 'client_review'] as const
@@ -145,6 +179,8 @@ export const contentRouter = createTRPCRouter({
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Content item not found' })
       }
 
+      const taskBefore = await loadEditedTask(existing.task_id)
+
       // Auto-create version before update (only if body exists)
       if (existing.body) {
         const { data: versions } = await ctx.supabase
@@ -182,14 +218,15 @@ export const contentRouter = createTRPCRouter({
         .select()
         .single<ContentItemRow>()
 
-      if (error) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: error.message })
+      if (error) throw taskWriteError(error)
 
       // Embed content body for RAG
       if (input.body && data) {
         triggerEmbedding(ctx.orgId, 'content_item', data.id, input.body)
       }
 
-      return data
+      const sentBackToReview = await reportReopenedReview(taskBefore, ctx.orgId, ctx.user.id)
+      return { ...data, sentBackToReview }
     }),
 
   delete: orgProcedure
@@ -543,11 +580,19 @@ export const contentRouter = createTRPCRouter({
         .from('content_versions')
         .select('*')
         .eq('id', input.versionId)
+        .eq('content_item_id', input.contentItemId)
         .single<ContentVersionRow>()
 
       if (!version) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Version not found' })
       }
+
+      const { data: current } = await ctx.supabase
+        .from('content_items')
+        .select('task_id')
+        .eq('id', input.contentItemId)
+        .single()
+      const taskBefore = current ? await loadEditedTask(current.task_id) : null
 
       const { data, error } = await ctx.supabase
         .from('content_items')
@@ -559,7 +604,8 @@ export const contentRouter = createTRPCRouter({
         .select()
         .single<ContentItemRow>()
 
-      if (error) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: error.message })
-      return data
+      if (error) throw taskWriteError(error)
+      const sentBackToReview = await reportReopenedReview(taskBefore, ctx.orgId, ctx.user.id)
+      return { ...data, sentBackToReview }
     }),
 })

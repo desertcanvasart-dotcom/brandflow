@@ -158,11 +158,23 @@ function ContentItemCard({ item, taskId, index, onDelete }: ContentItemCardProps
     { enabled: showVersions }
   )
 
+  function announceSaved(message: string, sentBackToReview: boolean) {
+    if (!sentBackToReview) {
+      toast.success(message)
+      return
+    }
+    toast.warning(`${message}. This post was approved, so it is back in review.`)
+    utils.task.getById.invalidate({ id: taskId })
+    utils.task.listByBoard.invalidate()
+    utils.task.list.invalidate()
+    utils.content.listPipeline.invalidate()
+  }
+
   const updateMutation = trpc.content.update.useMutation({
-    onSuccess: () => {
+    onSuccess: (data) => {
       utils.content.listByTaskId.invalidate({ taskId })
       utils.content.getVersions.invalidate({ contentItemId: item.id })
-      toast.success('Content saved')
+      announceSaved('Content saved', data.sentBackToReview)
       setChangeNote('')
     },
     onError: (err) => toast.error(err.message),
@@ -175,7 +187,7 @@ function ContentItemCard({ item, taskId, index, onDelete }: ContentItemCardProps
       if (data?.body && editor) {
         editor.commands.setContent(data.body)
       }
-      toast.success('Version restored')
+      announceSaved('Version restored', data.sentBackToReview)
     },
     onError: (err) => toast.error(err.message),
   })

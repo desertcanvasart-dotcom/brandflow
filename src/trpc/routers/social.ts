@@ -6,6 +6,7 @@ import { publishToFacebook, publishToInstagram } from '@/lib/social/meta'
 import { publishTweet } from '@/lib/social/twitter'
 import { publishToLinkedIn } from '@/lib/social/linkedin'
 import { isTokenExpired, refreshConnectionToken } from '@/lib/social/oauth'
+import { toPlainText } from '@/lib/content/plain-text'
 import { PUBLISHABLE_STATUSES, requirePublishable } from '@/lib/content/approval'
 import { ROLE_HIERARCHY } from '@/lib/constants'
 import type { UserRole } from '@/types/enums'
@@ -20,14 +21,6 @@ import type { Database, Json } from '@/types/database'
 
 const CONNECTION_COLUMNS =
   'id, organization_id, brand_id, platform, token_expires_at, platform_user_id, platform_user_name, platform_page_id, platform_page_name, platform_page_url, scopes, connected_by, metadata, is_active, created_at, updated_at'
-
-// ---------------------------------------------------------------------------
-// Helper: strip HTML tags (content items store rich-text from Tiptap)
-// ---------------------------------------------------------------------------
-
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]+>/g, '')
-}
 
 // ---------------------------------------------------------------------------
 // Helper: core publish logic (shared by publishNow and retryPublish)
@@ -89,7 +82,7 @@ async function executePublish(
   }
 
   // i. Build publish request
-  const plainText = stripHtml(contentItem.body ?? '')
+  const plainText = toPlainText(contentItem.body)
   const publishRequest: SocialPublishRequest = {
     text: plainText,
     mediaUrls: contentItem.media_urls ?? undefined,
