@@ -49,6 +49,8 @@ import { toast } from 'sonner'
 import { formatDateTime } from '@/lib/utils'
 import { ScheduleDialog } from './schedule-dialog'
 import { ProductionBrief } from './production-brief'
+import { PostAttachments } from './post-attachments'
+import { parseHashtags } from '@/lib/content/hashtags'
 import type { Database } from '@/types/database'
 
 type ContentItemRow = Database['public']['Tables']['content_items']['Row']
@@ -152,6 +154,16 @@ function ContentItemCard({ item, taskId, index, onDelete }: ContentItemCardProps
   const [showVersions, setShowVersions] = useState(false)
   const [changeNote, setChangeNote] = useState('')
   const [scheduleOpen, setScheduleOpen] = useState(false)
+  const [mediaUrls, setMediaUrls] = useState<string[]>(item.media_urls ?? [])
+  const [hashtags, setHashtags] = useState((item.hashtags ?? []).join(' '))
+  const [uploadingMedia, setUploadingMedia] = useState(false)
+
+  // Take server changes (a save, a restored version). Compared by value, so a
+  // background refetch with the same data does not discard unsaved edits.
+  const savedMedia = JSON.stringify(item.media_urls ?? [])
+  const savedHashtags = (item.hashtags ?? []).join(' ')
+  useEffect(() => setMediaUrls(JSON.parse(savedMedia)), [savedMedia])
+  useEffect(() => setHashtags(savedHashtags), [savedHashtags])
 
   const { data: versions } = trpc.content.getVersions.useQuery(
     { contentItemId: item.id },
@@ -222,10 +234,12 @@ function ContentItemCard({ item, taskId, index, onDelete }: ContentItemCardProps
   }, [item.body, editor])
 
   function handleSave() {
-    if (!editor) return
+    if (!editor || uploadingMedia) return
     updateMutation.mutate({
       id: item.id,
       body: editor.getHTML(),
+      mediaUrls,
+      hashtags: parseHashtags(hashtags),
       changeNote: changeNote || undefined,
     })
   }
@@ -416,6 +430,14 @@ function ContentItemCard({ item, taskId, index, onDelete }: ContentItemCardProps
             </div>
           </div>
 
+          <PostAttachments
+            mediaUrls={mediaUrls}
+            onMediaChange={setMediaUrls}
+            hashtags={hashtags}
+            onHashtagsChange={setHashtags}
+            onUploadingChange={setUploadingMedia}
+          />
+
           {/* Save row */}
           <div className="flex items-center gap-2">
             <input
@@ -428,7 +450,7 @@ function ContentItemCard({ item, taskId, index, onDelete }: ContentItemCardProps
             />
             <Button size="sm" className="h-7 px-3 text-xs"
               onClick={handleSave}
-              disabled={updateMutation.isPending}
+              disabled={updateMutation.isPending || uploadingMedia}
             >
               <Save className="h-3 w-3 mr-1" />
               {updateMutation.isPending ? 'Saving...' : 'Save'}
