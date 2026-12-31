@@ -24,7 +24,7 @@ interface PipelineViewProps {
   selectedIds: Set<string>
   onToggleSelect: (id: string) => void
   onScheduleDrop: (item: PipelineItem) => void
-  onPublish: (contentItemId: string) => void
+  onMarkPublished: (contentItemId: string) => void
   onUnschedule: (contentItemId: string) => void
   onApprove?: (contentItemId: string) => void
   onDrop: (item: PipelineItem, targetColumnId: string) => void
@@ -76,7 +76,7 @@ function PipelineColumn({
   selectedIds,
   onToggleSelect,
   onScheduleDrop,
-  onPublish,
+  onMarkPublished,
   onUnschedule,
   onApprove,
   isPending,
@@ -87,7 +87,7 @@ function PipelineColumn({
   selectedIds: Set<string>
   onToggleSelect: (id: string) => void
   onScheduleDrop: (item: PipelineItem) => void
-  onPublish: (contentItemId: string) => void
+  onMarkPublished: (contentItemId: string) => void
   onUnschedule: (contentItemId: string) => void
   onApprove?: (contentItemId: string) => void
   isPending?: boolean
@@ -136,7 +136,7 @@ function PipelineColumn({
             anySelected={anySelected}
             onSelect={onToggleSelect}
             onSchedule={onScheduleDrop}
-            onPublish={onPublish}
+            onMarkPublished={onMarkPublished}
             onUnschedule={onUnschedule}
             onApprove={onApprove}
             isPending={isPending}
@@ -160,7 +160,7 @@ export function PipelineView({
   selectedIds,
   onToggleSelect,
   onScheduleDrop,
-  onPublish,
+  onMarkPublished,
   onUnschedule,
   onApprove,
   onDrop,
@@ -239,7 +239,7 @@ export function PipelineView({
             selectedIds={selectedIds}
             onToggleSelect={onToggleSelect}
             onScheduleDrop={onScheduleDrop}
-            onPublish={onPublish}
+            onMarkPublished={onMarkPublished}
             onUnschedule={onUnschedule}
             onApprove={onApprove}
             isPending={isPending}
@@ -258,7 +258,7 @@ export function PipelineView({
             anySelected={false}
             onSelect={() => {}}
             onSchedule={() => {}}
-            onPublish={() => {}}
+            onMarkPublished={() => {}}
             onUnschedule={() => {}}
             isOverlay
           />

@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { isTokenExpired, refreshConnectionToken } from '@/lib/social/oauth'
 import { sendPost } from '@/lib/social/send-post'
+import { AUTO_PUBLISH_PLATFORMS } from '@/lib/social/platforms'
 import { createNotification } from '@/lib/notifications/create'
 import { notifyReviewers } from '@/lib/content/review-notify'
 import type { SocialPublishResult } from '@/lib/social/types'
@@ -59,6 +60,8 @@ export async function publishDuePosts(): Promise<PublishStats> {
     .from('content_items')
     .select('id, task_id, scheduled_at, tasks!inner(status)')
     .eq('tasks.status', 'scheduled')
+    // The rest wait, still scheduled, for a person to post them.
+    .in('platform', [...AUTO_PUBLISH_PLATFORMS])
     .lte('scheduled_at', now.toISOString())
     .is('published_at', null)
     .order('scheduled_at')
