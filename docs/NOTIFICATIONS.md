@@ -139,10 +139,10 @@ Two consequences worth knowing:
 - `meeting_starting` is togglable and filterable but never fires. `meeting_ended`,
   `chat_mention`, `dm_received` and `thread_reply` do fire but cannot be toggled
   or filtered from the UI, so they always use the all-channels default.
-- `/api/cron/publish-scheduled` writes notification rows with
-  `type: 'task_updated'`, which is an `ActivityAction`, not a `NotificationType`.
-  Those rows have no label, no icon and no colour, and fall back to the generic
-  message-square rendering.
+- Scheduled posts are published by the app itself every minute
+  (`src/lib/social/publisher.ts`); `/api/cron/publish-scheduled` is a backup. A
+  failed post is retried after 5 and 15 minutes. `social_publish_failed` is sent
+  once, when it gives up, to the assignee, reviewer, managers and admins.
 
 `/api/cron/due-reminders` also bypasses `createNotification()` entirely: it
 inserts the row directly and sends the email itself, consulting only the `in_app`

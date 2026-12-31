@@ -52,6 +52,8 @@ jobs:
     if: github.event.schedule == '*/15 * * * *' || inputs.group == 'frequent'
     runs-on: ubuntu-latest
     steps:
+      # Backup only: the app publishes due posts itself every minute (see
+      # src/lib/social/publisher.ts). GitHub runs this schedule hours late.
       - name: Publish scheduled content
         run: |
           curl -fsS --max-time 120 \

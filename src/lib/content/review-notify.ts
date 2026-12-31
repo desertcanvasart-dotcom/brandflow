@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { createNotifications } from '@/lib/notifications/create'
+import type { NotificationType } from '@/types/enums'
 
 /**
  * Tell the people responsible for a post what just happened to it: its
@@ -13,8 +14,9 @@ export async function notifyReviewers(params: {
   task: { id: string; project_id: string; assignee_id: string | null; reviewer_id: string | null }
   title: string
   body: string
+  type?: NotificationType
 }): Promise<void> {
-  const { orgId, actorId, task, title, body } = params
+  const { orgId, actorId, task, title, body, type = 'task_status_changed' } = params
   try {
     const { data: managers } = await supabaseAdmin
       .from('organization_members')
@@ -28,7 +30,7 @@ export async function notifyReviewers(params: {
       actorId,
       recipientUserIds: [task.assignee_id, task.reviewer_id, ...(managers ?? []).map((m) => m.user_id)]
         .filter((id): id is string => !!id),
-      type: 'task_status_changed',
+      type,
       title,
       body,
       link: `/projects/${task.project_id}?task=${task.id}`,
