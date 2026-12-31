@@ -1,3 +1,5 @@
+import { withHashtags } from '@/lib/content/hashtags'
+import { isVideoUrl } from '@/lib/content/media'
 import type { SocialPublishRequest, SocialPublishResult, SocialPage } from '@/lib/social/types'
 
 // Meta retires each version after about two years and then silently serves the
@@ -321,17 +323,13 @@ export async function getInstagramAccount(
 // ---------------------------------------------------------------------------
 
 /**
- * Publish a post to a Facebook Page.
+ * Publish a post to a Facebook Page: text, a link, or any number of images.
  *
- * Supports three post types:
- * - **Text-only**: Creates a text status update on the page timeline.
- * - **Single image**: Uploads a photo with an optional caption.
- * - **Link share**: Creates a post with a link preview.
- *
- * @param pageId           - The Facebook Page ID to publish to
- * @param pageAccessToken  - The page-level access token
- * @param request          - The content to publish (text, media, link)
- * @returns Result with the platform post ID and URL on success
+ * Images follow Meta's documented multi-photo flow even when there is only
+ * one: upload each unpublished, then create a single feed post that attaches
+ * them. Posting straight to /photos carries the text in `message`, which Meta
+ * has deprecated there. If anything fails before the feed call, nothing is
+ * public, and Facebook deletes the unused uploads after about 24 hours.
  */
 export async function publishToFacebook(
   pageId: string,
@@ -339,44 +337,42 @@ export async function publishToFacebook(
   request: SocialPublishRequest,
 ): Promise<SocialPublishResult> {
   try {
-    const hasMedia = request.mediaUrls && request.mediaUrls.length > 0
-    const hasLink = !!request.link
-
-    let result: MetaPostResponse
-
-    if (hasMedia) {
-      // Single image post — POST /{pageId}/photos
-      result = await metaPost<MetaPostResponse>(
-        `/${pageId}/photos`,
-        {
-          url: request.mediaUrls![0],
-          message: request.text,
-        },
-        pageAccessToken,
-      )
-    } else if (hasLink) {
-      // Link share post — POST /{pageId}/feed
-      result = await metaPost<MetaPostResponse>(
-        `/${pageId}/feed`,
-        {
-          message: request.text,
-          link: request.link,
-        },
-        pageAccessToken,
-      )
-    } else {
-      // Text-only post — POST /{pageId}/feed
-      result = await metaPost<MetaPostResponse>(
-        `/${pageId}/feed`,
-        {
-          message: request.text,
-        },
-        pageAccessToken,
-      )
+    const mediaUrls = request.mediaUrls ?? []
+    if (mediaUrls.some(isVideoUrl)) {
+      return {
+        success: false,
+        error: 'Videos cannot be published to Facebook from here yet. Remove the video and try again.',
+        errorCode: 'VIDEO_UNSUPPORTED',
+      }
     }
 
-    const postId = result.post_id ?? result.id
+    // In turn, not in parallel: attachment order is the order shown.
+    const photoIds: string[] = []
+    for (const [i, url] of mediaUrls.entries()) {
+      try {
+        const photo = await metaPost<{ id: string }>(`/${pageId}/photos`, { url, published: false }, pageAccessToken)
+        photoIds.push(photo.id)
+      } catch (error) {
+        throw new Error(`Image ${i + 1} was refused: ${error instanceof Error ? error.message : 'unknown error'}`)
+      }
+    }
 
+    const message = withHashtags(request.text, request.hashtags)
+    const result = await metaPost<MetaPostResponse>(
+      `/${pageId}/feed`,
+      {
+        ...(message ? { message } : {}),
+        // Facebook does not combine a link preview with attached photos.
+        ...(photoIds.length > 0
+          ? { attached_media: photoIds.map((id) => ({ media_fbid: id })) }
+          : request.link
+            ? { link: request.link }
+            : {}),
+      },
+      pageAccessToken,
+    )
+
+    const postId = result.post_id ?? result.id
     return {
       success: true,
       platformPostId: postId,
@@ -422,6 +418,14 @@ export async function publishToInstagram(
         success: false,
         error: 'Instagram requires at least one image — text-only posts are not supported',
         errorCode: 'MEDIA_REQUIRED',
+      }
+    }
+
+    if (request.mediaUrls.length > 1) {
+      return {
+        success: false,
+        error: 'Only one image can be published to Instagram from here yet. Remove the others and try again.',
+        errorCode: 'MULTIPLE_MEDIA_UNSUPPORTED',
       }
     }
 

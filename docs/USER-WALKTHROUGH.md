@@ -528,6 +528,19 @@ If a creator changes the copy, media, hashtags or platform of an approved post, 
 
 A post in **Client Review** can also be approved by the client in their portal. They see the text, hashtags and media, never the internal notes. Their decision and comment are saved on the task, and its assignee, its reviewer and every manager and admin are notified. *Request Changes* moves it back to In Progress.
 
+### Images and hashtags
+
+Both are added under the copy in the task's **Content** tab and saved with it. A post can have up to 10 images: JPG, PNG or GIF, 10 MB each. The arrow on an image moves it earlier, and the first one leads the post. Hashtags are typed with or without the `#` and are added after the copy when it is published, leaving out any the copy already contains.
+
+| Platform | Images | Hashtags |
+|---|---|---|
+| Facebook | Up to 10 in one post | Yes |
+| LinkedIn | Up to 10 | Yes |
+| Instagram (not enabled yet) | One | Yes |
+| X | Not supported: publishing is refused rather than dropping them | Yes |
+
+Videos cannot be published yet.
+
 ### Scheduling and automatic publishing
 
 The **Schedule Content** dialog asks for a date and a time, starting at 09:00; days before today are disabled. **Reschedule** reopens it with the current date filled in.

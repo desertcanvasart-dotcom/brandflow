@@ -276,11 +276,11 @@ export async function publishToLinkedIn(
         imageUrns.push(upload.image)
       }
 
-      postBody.content = {
-        multiImage: {
-          images: imageUrns.map((urn) => ({ id: urn })),
-        },
-      }
+      // multiImage takes two or more; a single image is a plain media post.
+      postBody.content =
+        imageUrns.length === 1
+          ? { media: { id: imageUrns[0] } }
+          : { multiImage: { images: imageUrns.map((urn) => ({ id: urn })) } }
     }
 
     const result = await linkedinRestPost<{ id?: string }>('/posts', postBody, accessToken)

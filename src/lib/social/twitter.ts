@@ -271,6 +271,15 @@ export async function publishTweet(
       // or this can be extended to upload inline.
       // For now, we treat them as already-uploaded media IDs if they look like IDs.
       const mediaIds = request.mediaUrls.filter((url) => /^\d+$/.test(url))
+      // Anything else would be left out silently, and the post would go out
+      // without the images someone approved.
+      if (mediaIds.length < request.mediaUrls.length) {
+        return {
+          success: false,
+          error: 'Images cannot be published to X from here yet. Remove them and try again.',
+          errorCode: 'MEDIA_UNSUPPORTED',
+        }
+      }
       if (mediaIds.length > 0) {
         body.media = { media_ids: mediaIds }
       }

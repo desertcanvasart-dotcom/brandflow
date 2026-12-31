@@ -5,6 +5,7 @@ import { logActivity } from '@/lib/activity/log'
 import { createNotification } from '@/lib/notifications/create'
 import { triggerEmbedding, triggerEmbeddingDeletion } from '@/lib/ai/embedding-triggers'
 import { recordTaskStatusChange } from '@/lib/tasks/status-change'
+import { POST_IMAGES_MAX } from '@/lib/content/media'
 import { requirePublishable, taskWriteError } from '@/lib/content/approval'
 import { notifyReviewers } from '@/lib/content/review-notify'
 import { supabaseAdmin } from '@/lib/supabase/admin'
@@ -161,8 +162,9 @@ export const contentRouter = createTRPCRouter({
     .input(z.object({
       id: z.string().uuid(),
       body: z.string().optional(),
-      mediaUrls: z.array(z.string()).optional(),
-      hashtags: z.array(z.string()).optional(),
+      // Platforms fetch these themselves, so they must be public web addresses.
+      mediaUrls: z.array(z.url({ protocol: /^https?$/ })).max(POST_IMAGES_MAX).optional(),
+      hashtags: z.array(z.string().trim().min(1).max(100)).max(30).optional(),
       scheduledAt: z.string().optional().nullable(),
       platform: platformEnum.optional(),
       changeNote: z.string().optional(),

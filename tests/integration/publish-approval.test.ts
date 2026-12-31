@@ -27,6 +27,7 @@ describe('publishing needs approval', { skip }, () => {
   const users = {} as Record<Role, { id: string; client: SupabaseClient<Database> }>
   const realFetch = globalThis.fetch
   let posts: string[] = []
+  let bodies: unknown[] = []
   let facebookReply: () => Promise<Response>
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -97,12 +98,14 @@ describe('publishing needs approval', { skip }, () => {
       const url = String(input instanceof Request ? input.url : input)
       if (!url.startsWith('https://graph.facebook.com/')) return realFetch(input, init)
       posts.push(url)
+      bodies.push(JSON.parse(String(init?.body)))
       return facebookReply()
     }
   })
 
   beforeEach(() => {
     posts = []
+    bodies = []
     facebookReply = async () => new Response(JSON.stringify({ id: 'PAGE_1' }), { status: 200 })
   })
 
@@ -295,6 +298,30 @@ describe('publishing needs approval', { skip }, () => {
     assert.deepEqual(await state(p), { status: 'in_review', published: false, dated: false })
     assert.deepEqual((await titles(p.task)).map((n) => n.user_id), [users.manager.id])
     await assert.rejects(caller('creator').social.publishNow({ contentItemId: p.item }), /needs approval/)
+  })
+
+  test('images and hashtags saved in the editor reach Facebook, and changing them reopens review', async () => {
+    const p = await post('in_review')
+    const mediaUrls = ['https://cdn.test/1.jpg', 'https://cdn.test/2.png']
+    await caller('creator').content.update({ id: p.item, body: '<p>One</p><p>Two</p>', mediaUrls, hashtags: ['#Aswan'] })
+    await caller('manager').content.approve({ contentItemIds: [p.item] })
+
+    const removed = await caller('creator').content.update({ id: p.item, mediaUrls: [mediaUrls[0]] })
+    assert.equal(removed.sentBackToReview, true)
+    await caller('creator').content.update({ id: p.item, mediaUrls })
+    await caller('manager').content.approve({ contentItemIds: [p.item] })
+    const retagged = await caller('creator').content.update({ id: p.item, hashtags: ['#Aswan', '#Nile'] })
+    assert.equal(retagged.sentBackToReview, true)
+    await caller('manager').content.approve({ contentItemIds: [p.item] })
+
+    await caller('manager').social.publishNow({ contentItemId: p.item })
+    assert.deepEqual(posts.map((u) => u.split('/').pop()), ['photos', 'photos', 'feed'])
+    const sent = bodies.at(-1) as { message: string; attached_media: unknown[] }
+    assert.equal(sent.message, 'One\n\nTwo\n\n#Aswan #Nile')
+    assert.equal(sent.attached_media.length, 2)
+
+    await assert.rejects(caller('manager').content.update({ id: p.item, mediaUrls: ['javascript:alert(1)'] }))
+    await assert.rejects(caller('manager').content.update({ id: p.item, mediaUrls: Array(11).fill(mediaUrls[0]) }))
   })
 
   test('restoring an old version counts as an edit; a manager editing does not', async () => {
