@@ -1,7 +1,10 @@
 import type { SocialPublishRequest, SocialPublishResult, SocialPage } from '@/lib/social/types'
 
-const META_GRAPH_BASE = 'https://graph.facebook.com/v19.0'
-const META_OAUTH_BASE = 'https://www.facebook.com/v19.0/dialog/oauth'
+// Meta retires each version after about two years and then silently serves the
+// next oldest one, so an old number here means untested behaviour, not an error.
+const META_GRAPH_VERSION = 'v26.0'
+const META_GRAPH_BASE = `https://graph.facebook.com/${META_GRAPH_VERSION}`
+const META_OAUTH_BASE = `https://www.facebook.com/${META_GRAPH_VERSION}/dialog/oauth`
 
 // ---------------------------------------------------------------------------
 // Types – Meta Graph API response shapes
@@ -10,7 +13,8 @@ const META_OAUTH_BASE = 'https://www.facebook.com/v19.0/dialog/oauth'
 interface MetaTokenResponse {
   access_token: string
   token_type: string
-  expires_in: number
+  /** Absent when the token does not expire. */
+  expires_in?: number
 }
 
 interface MetaPageResponse {
@@ -22,6 +26,7 @@ interface MetaPageResponse {
 
 interface MetaPagesResponse {
   data: MetaPageResponse[]
+  paging?: { cursors?: { after?: string }; next?: string }
 }
 
 interface MetaInstagramBusinessAccount {
@@ -53,10 +58,8 @@ interface MetaMediaPublishResponse {
 // ---------------------------------------------------------------------------
 
 async function metaGet<T>(path: string, accessToken: string): Promise<T> {
-  const separator = path.includes('?') ? '&' : '?'
-  const url = `${META_GRAPH_BASE}${path}${separator}access_token=${accessToken}`
-
-  const res = await fetch(url, {
+  // Token in the header only: a URL ends up in logs.
+  const res = await fetch(`${META_GRAPH_BASE}${path}`, {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${accessToken}`,
@@ -97,44 +100,52 @@ async function metaPost<T>(path: string, body: Record<string, unknown>, accessTo
 // OAuth helpers
 // ---------------------------------------------------------------------------
 
-const SCOPES = [
-  'pages_show_list',
-  'pages_read_engagement',
-  'pages_manage_posts',
-  'instagram_basic',
-  'instagram_content_publish',
-].join(',')
+const PAGE_SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts']
+const INSTAGRAM_SCOPES = ['instagram_basic', 'instagram_content_publish']
+
+/**
+ * Instagram needs its own use case and App Review on the Meta app. Asking for
+ * a scope the app does not have makes Facebook reject the whole login, so it
+ * stays off until META_INSTAGRAM_ENABLED=true.
+ */
+export function instagramEnabled(): boolean {
+  return process.env.META_INSTAGRAM_ENABLED === 'true'
+}
+
+export function metaScopes(): string[] {
+  return instagramEnabled() ? [...PAGE_SCOPES, ...INSTAGRAM_SCOPES] : [...PAGE_SCOPES]
+}
 
 /**
  * Build the Facebook OAuth authorization URL.
  *
- * The `brandId` is encoded into the `state` parameter as a JSON payload
- * alongside a CSRF token so the callback handler can associate the
- * connection with the correct brand.
- *
- * @param state   - CSRF token for security verification
- * @param redirectUri - OAuth callback URL
- * @param brandId - Brand to link this Meta connection to
- * @returns Full OAuth URL to redirect the user to
+ * `state` is an opaque random value that Facebook returns unchanged; the
+ * callback compares it with the cookie. The brand travels in that cookie.
  */
-export function getMetaAuthUrl(
-  state: string,
-  redirectUri: string,
-  brandId: string,
-): string {
-  const encodedState = encodeURIComponent(
-    JSON.stringify({ csrf: state, brandId }),
-  )
-
+export function getMetaAuthUrl(state: string, redirectUri: string): string {
   const params = new URLSearchParams({
     client_id: process.env.META_APP_ID!,
     redirect_uri: redirectUri,
-    scope: SCOPES,
-    state: encodedState,
+    scope: metaScopes().join(','),
+    state,
     response_type: 'code',
   })
 
   return `${META_OAUTH_BASE}?${params.toString()}`
+}
+
+export async function getMetaUser(userAccessToken: string): Promise<{ id: string; name: string }> {
+  return metaGet('/me?fields=id,name', userAccessToken)
+}
+
+/** Permissions we asked for that the person switched off in Facebook's dialog. */
+export async function getMissingMetaScopes(userAccessToken: string): Promise<string[]> {
+  const res = await metaGet<{ data: { permission: string; status: string }[] }>(
+    '/me/permissions',
+    userAccessToken,
+  )
+  const granted = new Set(res.data.filter((p) => p.status === 'granted').map((p) => p.permission))
+  return metaScopes().filter((scope) => !granted.has(scope))
 }
 
 // ---------------------------------------------------------------------------
@@ -246,12 +257,20 @@ export async function refreshLongLivedToken(
 export async function getPages(
   userAccessToken: string,
 ): Promise<SocialPage[]> {
-  const res = await metaGet<MetaPagesResponse>(
-    '/me/accounts?fields=id,name,access_token,picture',
-    userAccessToken,
-  )
+  const all: MetaPageResponse[] = []
+  let after: string | undefined
+  // Agencies can manage hundreds of Pages; the cap only stops a runaway loop.
+  for (let i = 0; i < 20; i++) {
+    const res = await metaGet<MetaPagesResponse>(
+      `/me/accounts?fields=id,name,access_token,picture&limit=100${after ? `&after=${encodeURIComponent(after)}` : ''}`,
+      userAccessToken,
+    )
+    all.push(...res.data)
+    after = res.paging?.next ? res.paging.cursors?.after : undefined
+    if (!after) break
+  }
 
-  return res.data.map((page) => ({
+  return all.map((page) => ({
     id: page.id,
     name: page.name,
     accessToken: page.access_token,

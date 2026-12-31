@@ -194,7 +194,9 @@ async function refreshMetaConnection(
     .from('social_connections')
     .update({
       access_token: result.access_token,
-      token_expires_at: new Date(Date.now() + result.expires_in * 1000).toISOString(),
+      token_expires_at: result.expires_in
+        ? new Date(Date.now() + result.expires_in * 1000).toISOString()
+        : null,
       page_access_token: pageAccessToken,
       is_active: true,
       updated_at: new Date().toISOString(),

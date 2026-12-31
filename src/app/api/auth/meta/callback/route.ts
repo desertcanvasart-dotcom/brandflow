@@ -1,220 +1,88 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { supabaseAdmin } from '@/lib/supabase/admin'
+import { authorizeBrandConnect } from '@/lib/social/connect-auth'
 import {
-  exchangeMetaCode,
   exchangeForLongLivedToken,
+  exchangeMetaCode,
+  getMetaUser,
+  getMissingMetaScopes,
   getPages,
-  getInstagramAccount,
 } from '@/lib/social/meta'
+import {
+  META_COOKIE_PATH,
+  META_PENDING_COOKIE,
+  META_STATE_COOKIE,
+  saveMetaConnection,
+  sealPending,
+  type PendingMetaConnection,
+} from '@/lib/social/meta-connection'
+
+const UUID = /^[0-9a-f-]{36}$/i
 
 export async function GET(request: NextRequest) {
+  let brandId: string | undefined
+  let storedState: string | undefined
   try {
-    const code = request.nextUrl.searchParams.get('code')
-    const state = request.nextUrl.searchParams.get('state')
+    const stored = JSON.parse(request.cookies.get(META_STATE_COOKIE)?.value ?? '{}')
+    storedState = stored.state
+    if (UUID.test(stored.brandId ?? '')) brandId = stored.brandId
+  } catch {
+    // Unreadable cookie: treated as a missing one below.
+  }
 
-    // Parse stored state from cookie
-    const storedCookie = request.cookies.get('meta_oauth_state')?.value
-    let storedState: string | undefined
-    let brandId: string | undefined
+  /** Back to the brand's Social tab, which explains the outcome. One use per state. */
+  const finish = (result: string, reason?: string) => {
+    const query = `meta=${result}${reason ? `&reason=${reason}` : ''}`
+    const path = brandId ? `/brands/${brandId}?tab=social&${query}` : `/settings?section=social-media&${query}`
+    const response = NextResponse.redirect(new URL(path, process.env.NEXT_PUBLIC_APP_URL!))
+    response.cookies.set(META_STATE_COOKIE, '', { maxAge: 0, path: META_COOKIE_PATH })
+    return response
+  }
 
-    if (storedCookie) {
-      try {
-        const parsed = JSON.parse(storedCookie)
-        storedState = parsed.state
-        brandId = parsed.brandId
-      } catch {
-        // Invalid cookie JSON
-      }
+  const params = request.nextUrl.searchParams
+  const state = params.get('state')
+  if (!brandId || !state || !storedState || state !== storedState) return finish('error', 'state_mismatch')
+  if (params.get('error')) return finish('error', 'cancelled')
+  const code = params.get('code')
+  if (!code) return finish('error', 'no_code')
+
+  try {
+    const auth = await authorizeBrandConnect(brandId)
+    if (!auth.ok) return finish('error', auth.reason)
+
+    const short = await exchangeMetaCode(code, `${process.env.NEXT_PUBLIC_APP_URL}/api/auth/meta/callback`)
+    const long = await exchangeForLongLivedToken(short.access_token)
+
+    if ((await getMissingMetaScopes(long.access_token)).length > 0) {
+      return finish('error', 'missing_permission')
     }
 
-    if (!state || !storedState || state !== storedState) {
-      return NextResponse.redirect(
-        new URL('/settings?section=social-media&meta=error&reason=state_mismatch', process.env.NEXT_PUBLIC_APP_URL!),
-      )
-    }
+    const [fbUser, pages] = await Promise.all([getMetaUser(long.access_token), getPages(long.access_token)])
+    if (pages.length === 0) return finish('error', 'no_pages')
 
-    if (!code) {
-      return NextResponse.redirect(
-        new URL('/settings?section=social-media&meta=error&reason=no_code', process.env.NEXT_PUBLIC_APP_URL!),
-      )
-    }
-
-    if (!brandId) {
-      return NextResponse.redirect(
-        new URL('/settings?section=social-media&meta=error&reason=no_brand', process.env.NEXT_PUBLIC_APP_URL!),
-      )
-    }
-
-    // Exchange code for short-lived token
-    const redirectUri = `${process.env.NEXT_PUBLIC_APP_URL}/api/auth/meta/callback`
-    const shortTokenResponse = await exchangeMetaCode(code, redirectUri)
-
-    // Upgrade to long-lived token
-    const longTokenResponse = await exchangeForLongLivedToken(shortTokenResponse.access_token)
-    const longLivedToken = longTokenResponse.access_token
-    const expiresIn = longTokenResponse.expires_in
-
-    // Fetch pages the user manages
-    const pages = await getPages(longLivedToken)
-
-    // Get the current authenticated user
-    const supabase = await createClient()
-    const { data: { user }, error: userError } = await supabase.auth.getUser()
-
-    if (userError || !user) {
-      return NextResponse.redirect(
-        new URL('/login', process.env.NEXT_PUBLIC_APP_URL!),
-      )
-    }
-
-    const orgId = user.app_metadata.organization_id
-
-    // Fetch Facebook user profile for platform_user_id / platform_user_name
-    const meRes = await fetch(
-      `https://graph.facebook.com/v19.0/me?fields=id,name&access_token=${longLivedToken}`,
-    )
-    const meData = (await meRes.json()) as { id: string; name: string }
-    const userId = meData.id
-    const userName = meData.name
-
-    if (pages.length === 0) {
-      // No pages — redirect with error
-      const response = NextResponse.redirect(
-        new URL('/settings?section=social-media&meta=error&reason=no_pages', process.env.NEXT_PUBLIC_APP_URL!),
-      )
-
-      response.cookies.set('meta_oauth_state', '', {
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        maxAge: 0,
-        path: '/api/auth/meta',
-      })
-
-      return response
+    const pending: PendingMetaConnection = {
+      token: long.access_token,
+      tokenExpiresAt: long.expires_in ? new Date(Date.now() + long.expires_in * 1000).toISOString() : null,
+      brandId,
+      fbUserId: fbUser.id,
+      fbUserName: fbUser.name,
     }
 
     if (pages.length === 1) {
-      // Auto-select the single page
-      const page = pages[0]
-
-      // Check for Instagram business account
-      const igAccount = page.accessToken
-        ? await getInstagramAccount(page.id, page.accessToken)
-        : null
-
-      // Upsert Facebook connection
-      const { error: fbUpsertError } = await supabaseAdmin
-        .from('social_connections')
-        .upsert(
-          {
-            organization_id: orgId,
-            brand_id: brandId,
-            platform: 'facebook',
-            access_token: longLivedToken,
-            token_expires_at: new Date(Date.now() + expiresIn * 1000).toISOString(),
-            platform_user_id: userId,
-            platform_user_name: userName,
-            platform_page_id: page.id,
-            platform_page_name: page.name,
-            page_access_token: page.accessToken,
-            scopes: ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish'],
-            connected_by: user.id,
-            metadata: { instagram_business_account_id: igAccount?.id ?? null },
-            is_active: true,
-          },
-          { onConflict: 'brand_id,platform' },
-        )
-
-      if (fbUpsertError) {
-        console.error('Failed to upsert Facebook social_connection:', fbUpsertError)
-        return NextResponse.redirect(
-          new URL('/settings?section=social-media&meta=error&reason=db_error', process.env.NEXT_PUBLIC_APP_URL!),
-        )
-      }
-
-      // If Instagram business account is linked, upsert that too
-      if (igAccount) {
-        const { error: igUpsertError } = await supabaseAdmin
-          .from('social_connections')
-          .upsert(
-            {
-              organization_id: orgId,
-              brand_id: brandId,
-              platform: 'instagram',
-              access_token: longLivedToken,
-              token_expires_at: new Date(Date.now() + expiresIn * 1000).toISOString(),
-              platform_user_id: igAccount.id,
-              platform_user_name: igAccount.username ?? igAccount.name ?? userName,
-              platform_page_id: page.id,
-              platform_page_name: page.name,
-              page_access_token: page.accessToken,
-              scopes: ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish'],
-              connected_by: user.id,
-              metadata: { facebook_page_id: page.id, instagram_business_account_id: igAccount.id },
-              is_active: true,
-            },
-            { onConflict: 'brand_id,platform' },
-          )
-
-        if (igUpsertError) {
-          console.error('Failed to upsert Instagram social_connection:', igUpsertError)
-        }
-      }
-
-      // Clear state cookie and redirect
-      const response = NextResponse.redirect(
-        new URL('/settings?section=social-media&meta=connected', process.env.NEXT_PUBLIC_APP_URL!),
-      )
-
-      response.cookies.set('meta_oauth_state', '', {
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        maxAge: 0,
-        path: '/api/auth/meta',
-      })
-
-      return response
+      await saveMetaConnection({ orgId: auth.orgId, userId: auth.userId, pending, page: pages[0] })
+      return finish('connected')
     }
 
-    // Multiple pages — store data in cookie and send the user to the brand's
-    // Social tab, where the page picker reads it back and completes the connect.
-    const response = NextResponse.redirect(
-      new URL(`/brands/${brandId}?tab=social&meta=select_page`, process.env.NEXT_PUBLIC_APP_URL!),
-    )
-
-    response.cookies.set('meta_pages_data', JSON.stringify({
-      pages,
-      userAccessToken: longLivedToken,
-      longLivedToken,
-      brandId,
-      orgId,
-      userId,
-      userName,
-      expiresIn,
-    }), {
+    const response = finish('select_page')
+    response.cookies.set(META_PENDING_COOKIE, sealPending(pending), {
       httpOnly: true,
       secure: true,
       sameSite: 'lax',
       maxAge: 600,
-      path: '/api/auth/meta',
+      path: META_COOKIE_PATH,
     })
-
-    response.cookies.set('meta_oauth_state', '', {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      maxAge: 0,
-      path: '/api/auth/meta',
-    })
-
     return response
   } catch (error) {
-    console.error('Meta OAuth callback error:', error)
-    return NextResponse.redirect(
-      new URL('/settings?section=social-media&meta=error', process.env.NEXT_PUBLIC_APP_URL!),
-    )
+    console.error('[meta] OAuth callback failed:', error instanceof Error ? error.message : error)
+    return finish('error', 'failed')
   }
 }

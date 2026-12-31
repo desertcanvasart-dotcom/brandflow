@@ -11,6 +11,19 @@ import type { ContentPlatform } from '@/types/enums'
 
 const SOCIAL_PLATFORMS: ContentPlatform[] = ['facebook', 'instagram', 'twitter', 'linkedin']
 
+/** Why a Facebook connection failed, in words. Keys come from /api/auth/meta. */
+const META_ERRORS: Record<string, string> = {
+  cancelled: 'Facebook connection cancelled.',
+  state_mismatch: 'That Facebook login expired. Please try again.',
+  missing_permission: 'Facebook needs every requested permission to publish. Please connect again and leave them all on.',
+  no_pages: 'No Facebook Pages found. You need to manage at least one Page and select it during login.',
+  not_admin: 'Only an admin can connect social accounts.',
+  brand_not_found: 'That brand was not found.',
+  signed_out: 'Please sign in again.',
+  not_configured: 'Facebook publishing is not set up on this server yet.',
+  instagram_unavailable: 'Instagram publishing is not available yet.',
+}
+
 interface MetaPage {
   id: string
   name: string
@@ -46,6 +59,7 @@ export function BrandSocialSettings({ brandId, brandPlatforms }: BrandSocialSett
     const params = new URLSearchParams(searchParams.toString())
     params.delete('meta')
     params.delete('linkedin')
+    params.delete('reason')
     params.set('tab', 'social')
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }, [router, pathname, searchParams])
@@ -95,6 +109,15 @@ export function BrandSocialSettings({ brandId, brandPlatforms }: BrandSocialSett
       cancelled = true
     }
   }, [searchParams, brandId, clearFlowParams])
+
+  useEffect(() => {
+    const result = searchParams.get('meta')
+    if (result === 'connected') toast.success('Facebook Page connected')
+    else if (result === 'error') {
+      toast.error(META_ERRORS[searchParams.get('reason') ?? ''] ?? 'Could not connect Facebook. Please try again.')
+    } else return
+    clearFlowParams()
+  }, [searchParams, clearFlowParams])
 
   function refreshConnections() {
     utils.social.getConnections.invalidate({ brandId })

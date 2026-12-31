@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authorizeBrandConnect } from '@/lib/social/connect-auth'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { exchangeTwitterCode, getTwitterProfile } from '@/lib/social/twitter'
 
@@ -66,17 +66,14 @@ export async function GET(request: NextRequest) {
     // Fetch Twitter user profile
     const profile = await getTwitterProfile(tokens.access_token)
 
-    // Get the current authenticated user
-    const supabase = await createClient()
-    const { data: { user }, error: userError } = await supabase.auth.getUser()
-
-    if (userError || !user) {
+    // brandId came from a cookie the browser can edit: check it again.
+    const auth = await authorizeBrandConnect(brandId)
+    if (!auth.ok) {
       return NextResponse.redirect(
-        new URL('/login', process.env.NEXT_PUBLIC_APP_URL!),
+        new URL(`/settings?section=social-media&twitter=error&reason=${auth.reason}`, process.env.NEXT_PUBLIC_APP_URL!),
       )
     }
-
-    const orgId = user.app_metadata.organization_id
+    const { orgId, userId } = auth
 
     // Derive the @username from the profile URL (https://twitter.com/{username})
     const username = profile.url?.split('/').pop() || profile.name
@@ -98,7 +95,7 @@ export async function GET(request: NextRequest) {
           platform_page_name: `@${username}`,
           platform_page_url: profile.url,
           scopes: ['tweet.read', 'tweet.write', 'users.read', 'offline.access'],
-          connected_by: user.id,
+          connected_by: userId,
           is_active: true,
         },
         { onConflict: 'brand_id,platform' },

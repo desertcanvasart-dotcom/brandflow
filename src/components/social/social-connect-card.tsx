@@ -40,7 +40,7 @@ function getAuthUrl(platform: ContentPlatform, brandId: string): string {
   switch (platform) {
     case 'facebook':
     case 'instagram':
-      return `/api/auth/meta?brandId=${brandId}`
+      return `/api/auth/meta?brandId=${brandId}&platform=${platform}`
     case 'twitter':
       return `/api/auth/twitter?brandId=${brandId}`
     case 'linkedin':
