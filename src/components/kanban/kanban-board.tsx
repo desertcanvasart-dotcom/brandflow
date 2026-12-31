@@ -200,6 +200,9 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
       )}
 
       <CreateTaskDialog
+        // The dialog reads defaultStatus only when it mounts, so remount it per
+        // column. Otherwise the first + always created the task in To Do.
+        key={createDefaultStatus}
         projectId={projectId}
         defaultStatus={createDefaultStatus}
         open={createDialogOpen}
