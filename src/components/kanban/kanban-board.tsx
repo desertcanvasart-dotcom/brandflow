@@ -74,11 +74,11 @@ export function KanbanBoard({ projectId }: { projectId: string }) {
 
       return { previousBoard }
     },
-    onError: (_err, _vars, context) => {
+    onError: (err, _vars, context) => {
       if (context?.previousBoard) {
         utils.task.listByBoard.setData({ projectId }, context.previousBoard)
       }
-      toast.error('Failed to move task')
+      toast.error(err.message || 'Failed to move task')
     },
     onSettled: () => {
       utils.task.listByBoard.invalidate({ projectId })

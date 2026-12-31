@@ -89,12 +89,12 @@ jobs:
       - name: Start local Supabase
         run: supabase start
 
-      - name: Agent API cross-tenant test
+      - name: Agent API cross-tenant and publish approval tests
         env:
           AGENT_API_TEST_REQUIRED: '1'
         run: |
-          eval "$(supabase status -o env | grep -E '^(API_URL|SERVICE_ROLE_KEY)=' | sed 's/^/export /')"
-          NEXT_PUBLIC_SUPABASE_URL="$API_URL" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" npm run test:agent-api
+          eval "$(supabase status -o env | grep -E '^(API_URL|SERVICE_ROLE_KEY|ANON_KEY)=' | sed 's/^/export /')"
+          NEXT_PUBLIC_SUPABASE_URL="$API_URL" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" npm run test:agent-api
 
   migrations:
     runs-on: ubuntu-latest

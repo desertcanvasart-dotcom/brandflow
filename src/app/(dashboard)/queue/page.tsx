@@ -176,9 +176,9 @@ function QueueContent() {
       const prev = utils.content.listPipeline.getData({ brandId, platform })
       return { prev }
     },
-    onError: (_err, _vars, ctx) => {
+    onError: (err, _vars, ctx) => {
       if (ctx?.prev) utils.content.listPipeline.setData({ brandId, platform }, ctx.prev)
-      toast.error('Failed to publish content')
+      toast.error(err.message || 'Failed to publish content')
     },
     onSettled: (_d, _e, vars) => {
       setPendingMoves((prev) => {

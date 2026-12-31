@@ -206,6 +206,7 @@ export const notificationRouter = createTRPCRouter({
     }))
     .mutation(async ({ ctx, input }) => {
       return executeNotificationAction(
+        ctx.supabase,
         input.notificationId,
         ctx.user.id,
         input.actionType as NotificationActionType

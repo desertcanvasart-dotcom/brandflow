@@ -5,6 +5,7 @@ import { logActivity } from '@/lib/activity/log'
 import { createNotification } from '@/lib/notifications/create'
 import { applyAutoAssignment } from '@/lib/automation/auto-assign'
 import { recordTaskStatusChange } from '@/lib/tasks/status-change'
+import { taskWriteError } from '@/lib/content/approval'
 import type { Database } from '@/types/database'
 
 type TaskRow = Database['public']['Tables']['tasks']['Row']
@@ -178,10 +179,11 @@ export const taskRouter = createTRPCRouter({
         .select()
         .single<TaskRow>()
 
-      if (error || !task) {
+      if (error) throw taskWriteError(error)
+      if (!task) {
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
-          message: error?.message ?? 'Failed to create task',
+          message: 'Failed to create task',
         })
       }
 
@@ -318,7 +320,7 @@ export const taskRouter = createTRPCRouter({
         .select()
         .single<TaskRow>()
 
-      if (error) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: error.message })
+      if (error) throw taskWriteError(error)
 
       // ── Automation hooks ──
       if (oldTask) {
@@ -401,10 +403,11 @@ export const taskRouter = createTRPCRouter({
     }))
     .mutation(async ({ ctx, input }) => {
       for (const item of input.items) {
-        await ctx.supabase
+        const { error } = await ctx.supabase
           .from('tasks')
           .update({ status: item.status as TaskRow['status'], sort_order: item.sortOrder })
           .eq('id', item.id)
+        if (error) throw taskWriteError(error)
       }
       return { success: true }
     }),

@@ -6,6 +6,9 @@ import { publishToFacebook, publishToInstagram } from '@/lib/social/meta'
 import { publishTweet } from '@/lib/social/twitter'
 import { publishToLinkedIn } from '@/lib/social/linkedin'
 import { isTokenExpired, refreshConnectionToken } from '@/lib/social/oauth'
+import { PUBLISHABLE_STATUSES, requirePublishable } from '@/lib/content/approval'
+import { ROLE_HIERARCHY } from '@/lib/constants'
+import type { UserRole } from '@/types/enums'
 import type { SocialPublishRequest, SocialPublishResult } from '@/lib/social/types'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Json } from '@/types/database'
@@ -35,52 +38,14 @@ async function executePublish(
   supabase: SupabaseClient<Database>,
   orgId: string,
 ): Promise<SocialPublishResult & { contentItemId: string }> {
-  // a. Fetch the content item (RLS-scoped)
-  const { data: contentItem, error: ciError } = await supabase
-    .from('content_items')
-    .select('*')
-    .eq('id', contentItemId)
-    .single()
-
-  if (ciError || !contentItem) {
-    throw new TRPCError({
-      code: 'NOT_FOUND',
-      message: 'Content item not found',
-    })
-  }
-
-  // b. Chain: task -> project -> brand_id
-  const { data: task, error: taskError } = await supabase
-    .from('tasks')
-    .select('id, project_id, status')
-    .eq('id', contentItem.task_id)
-    .single()
-
-  if (taskError || !task) {
-    throw new TRPCError({
-      code: 'NOT_FOUND',
-      message: 'Associated task not found',
-    })
-  }
-
-  const { data: project, error: projectError } = await supabase
-    .from('projects')
-    .select('id, brand_id')
-    .eq('id', task.project_id)
-    .single()
-
-  if (projectError || !project) {
-    throw new TRPCError({
-      code: 'NOT_FOUND',
-      message: 'Associated project not found',
-    })
-  }
+  // a. Load the item from this org, refusing one that is not approved
+  const { item: contentItem, task, brandId } = await requirePublishable(supabase, orgId, contentItemId)
 
   // c. Find social connection for brand + platform (service role to bypass RLS)
   const { data: connection, error: connError } = await supabaseAdmin
     .from('social_connections')
     .select('*')
-    .eq('brand_id', project.brand_id)
+    .eq('brand_id', brandId)
     .eq('platform', contentItem.platform)
     .eq('organization_id', orgId)
     .maybeSingle()
@@ -132,6 +97,21 @@ async function executePublish(
     platform: contentItem.platform,
   }
 
+  // Claim the task the way the cron does. Conditional on the status, so it
+  // also re-checks approval at the last moment, and a double click or a cron
+  // run at the same second cannot post twice.
+  const { data: claimed } = await supabaseAdmin
+    .from('tasks')
+    .update({ status: 'publishing' })
+    .eq('id', task.id)
+    .in('status', [...PUBLISHABLE_STATUSES])
+    .select('id')
+  if (!claimed?.length) {
+    throw new TRPCError({ code: 'CONFLICT', message: 'This post changed while publishing. Refresh and try again.' })
+  }
+  const releaseClaim = () =>
+    supabaseAdmin.from('tasks').update({ status: task.status }).eq('id', task.id).eq('status', 'publishing')
+
   // j. Call the platform-specific publisher
   let result: SocialPublishResult
 
@@ -172,7 +152,8 @@ async function executePublish(
         throw new Error(`Unsupported platform: ${platform}`)
     }
   } catch (publishErr) {
-    // o. On failure: log and re-throw
+    // o. On failure: put the task back, log and re-throw
+    await releaseClaim()
     await supabaseAdmin
       .from('publish_log')
       .insert({
@@ -192,6 +173,7 @@ async function executePublish(
 
   // Check if the platform publisher returned a failure result (non-throwing)
   if (!result.success) {
+    await releaseClaim()
     await supabaseAdmin
       .from('publish_log')
       .insert({
@@ -209,9 +191,10 @@ async function executePublish(
     })
   }
 
-  // k. On success: update content_item
+  // k. On success: record it. Service role, because the post is already public:
+  // a caller whose role cannot write here must not leave it looking unposted.
   const existingMetadata = (contentItem.metadata ?? {}) as Record<string, Json | undefined>
-  await supabase
+  const { error: recordError } = await supabaseAdmin
     .from('content_items')
     .update({
       published_at: new Date().toISOString(),
@@ -222,22 +205,20 @@ async function executePublish(
       },
     })
     .eq('id', contentItemId)
-
-  // l. Check if all content items for this task are published, then update task
-  const { data: siblings } = await supabase
-    .from('content_items')
-    .select('id, published_at')
-    .eq('task_id', contentItem.task_id)
-
-  const allPublished = siblings?.every(
-    (item) => item.published_at !== null || item.id === contentItemId,
-  )
-
-  if (allPublished) {
-    await supabase
-      .from('tasks')
-      .update({ status: 'published' })
-      .eq('id', contentItem.task_id)
+  if (recordError) {
+    // Leave the task claimed: releasing it would invite a second, duplicate post.
+    console.error('[social] Posted but not recorded:', contentItemId, result.platformPostId, recordError.message)
+  } else {
+    // l. The task is published once all of its items are
+    const { data: siblings } = await supabaseAdmin
+      .from('content_items')
+      .select('id, published_at')
+      .eq('task_id', contentItem.task_id)
+    if (siblings?.every((item) => item.published_at !== null)) {
+      await supabaseAdmin.from('tasks').update({ status: 'published' }).eq('id', task.id)
+    } else {
+      await releaseClaim()
+    }
   }
 
   // m. Insert publish_log with success
@@ -257,6 +238,13 @@ async function executePublish(
   return {
     ...result,
     contentItemId,
+  }
+}
+
+/** Viewers can see the queue; posting for a client takes someone who works on content. */
+function requireContentRole(role: string) {
+  if ((ROLE_HIERARCHY[role as UserRole] ?? 0) < ROLE_HIERARCHY.creator) {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Your role cannot publish content.' })
   }
 }
 
@@ -355,6 +343,7 @@ export const socialRouter = createTRPCRouter({
   publishNow: orgProcedure
     .input(z.object({ contentItemId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
+      requireContentRole(ctx.userRole)
       return executePublish(input.contentItemId, ctx.supabase, ctx.orgId)
     }),
 
@@ -386,6 +375,7 @@ export const socialRouter = createTRPCRouter({
   retryPublish: orgProcedure
     .input(z.object({ publishLogId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
+      requireContentRole(ctx.userRole)
       // Fetch the publish log entry to get the content_item_id
       const { data: logEntry, error: logError } = await ctx.supabase
         .from('publish_log')

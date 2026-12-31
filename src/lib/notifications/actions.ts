@@ -1,4 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import type { Database } from '@/types/database'
 import type { NotificationActionType } from '@/types/enums'
 
 interface ActionResult {
@@ -6,7 +8,13 @@ interface ActionResult {
   message: string
 }
 
+/**
+ * Task changes run on the caller's own client, not the service role. People
+ * can write their own notification rows, payload included, so the task id
+ * here proves nothing: RLS and the approval rule (050) must still decide.
+ */
 export async function executeNotificationAction(
+  supabase: SupabaseClient<Database>,
   notificationId: string,
   userId: string,
   actionType: NotificationActionType
@@ -33,28 +41,37 @@ export async function executeNotificationAction(
     switch (actionType) {
       case 'approve_task': {
         if (!payload.task_id) return { success: false, message: 'Missing task_id' }
-        await supabaseAdmin
+        const { data, error } = await supabase
           .from('tasks')
           .update({ status: 'approved' })
           .eq('id', payload.task_id)
+          .select('id')
+        if (error) return { success: false, message: error.message }
+        if (!data.length) return { success: false, message: 'You cannot change this task' }
         break
       }
 
       case 'reject_task': {
         if (!payload.task_id) return { success: false, message: 'Missing task_id' }
-        await supabaseAdmin
+        const { data, error } = await supabase
           .from('tasks')
           .update({ status: 'in_progress' })
           .eq('id', payload.task_id)
+          .select('id')
+        if (error) return { success: false, message: error.message }
+        if (!data.length) return { success: false, message: 'You cannot change this task' }
         break
       }
 
       case 'mark_complete': {
         if (!payload.task_id) return { success: false, message: 'Missing task_id' }
-        await supabaseAdmin
+        const { data, error } = await supabase
           .from('tasks')
           .update({ status: 'done' })
           .eq('id', payload.task_id)
+          .select('id')
+        if (error) return { success: false, message: error.message }
+        if (!data.length) return { success: false, message: 'You cannot change this task' }
         break
       }
 

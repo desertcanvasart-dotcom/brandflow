@@ -520,6 +520,12 @@ Which of the two a scheduled card offers depends on whether that brand has a liv
 
 A green or red dot beside the platform badge shows the connection state. Accounts are connected per brand, on the brand's **Social** tab.
 
+### Nothing goes out without approval
+
+A post must be **Approved** before it can be scheduled, published with **Publish Now**, retried, or marked as published. Anyone who tries earlier is told it needs approval. Only managers and admins can approve; the database enforces this on every screen, so a creator dragging their own post to Approved on the Kanban is refused. Once a post is approved, creators can schedule and publish it. Viewers cannot publish.
+
+Editing an approved post does **not** currently send it back for review.
+
 ### Scheduling and automatic publishing
 
 The **Schedule Content** dialog asks for a date and a time, starting at 09:00; days before today are disabled. **Reschedule** reopens it with the current date filled in.
