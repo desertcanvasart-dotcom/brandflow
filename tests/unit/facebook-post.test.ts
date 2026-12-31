@@ -92,3 +92,22 @@ test('typed hashtags are cleaned up, in any script', () => {
   ])
   assert.deepEqual(parseHashtags(''), [])
 })
+
+test('a lost connection is retryable only if the post cannot have gone out', async () => {
+  const lose = (path: string, code: string) => {
+    globalThis.fetch = async (input) => {
+      if (String(input).endsWith(path)) throw new TypeError('fetch failed', { cause: { code } })
+      return new Response(JSON.stringify({ id: 'photo' }), { status: 200 })
+    }
+  }
+  lose('/feed', 'ECONNRESET')
+  const lost = await post()
+  assert.equal(lost.errorCode, 'OUTCOME_UNKNOWN')
+  assert.match(lost.error!, /may already be live/)
+  lose('/feed', 'ENOTFOUND')
+  assert.equal((await post()).errorCode, undefined)
+  lose('/photos', 'ECONNRESET')
+  const image = await post({ mediaUrls: [img(1)] })
+  assert.equal(image.success, false)
+  assert.equal(image.errorCode, undefined)
+})

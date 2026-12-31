@@ -2,15 +2,12 @@ import { z } from 'zod/v4'
 import { TRPCError } from '@trpc/server'
 import { createTRPCRouter, orgProcedure, adminProcedure } from '../init'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { publishToFacebook, publishToInstagram } from '@/lib/social/meta'
-import { publishTweet } from '@/lib/social/twitter'
-import { publishToLinkedIn } from '@/lib/social/linkedin'
+import { sendPost } from '@/lib/social/send-post'
 import { isTokenExpired, refreshConnectionToken } from '@/lib/social/oauth'
-import { toPlainText } from '@/lib/content/plain-text'
 import { PUBLISHABLE_STATUSES, requirePublishable } from '@/lib/content/approval'
 import { ROLE_HIERARCHY } from '@/lib/constants'
 import type { UserRole } from '@/types/enums'
-import type { SocialPublishRequest, SocialPublishResult } from '@/lib/social/types'
+import type { SocialPublishResult } from '@/lib/social/types'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Json } from '@/types/database'
 
@@ -81,15 +78,6 @@ async function executePublish(
     }
   }
 
-  // i. Build publish request
-  const plainText = toPlainText(contentItem.body)
-  const publishRequest: SocialPublishRequest = {
-    text: plainText,
-    mediaUrls: contentItem.media_urls ?? undefined,
-    hashtags: contentItem.hashtags ?? undefined,
-    platform: contentItem.platform,
-  }
-
   // Claim the task the way the cron does. Conditional on the status, so it
   // also re-checks approval at the last moment, and a double click or a cron
   // run at the same second cannot post twice.
@@ -109,41 +97,11 @@ async function executePublish(
   let result: SocialPublishResult
 
   try {
-    const platform = contentItem.platform as string
-    const metadata = (connection.metadata ?? {}) as Record<string, Json | undefined>
-
-    switch (platform) {
-      case 'facebook':
-        result = await publishToFacebook(
-          connection.platform_page_id as string,
-          activePageToken ?? activeToken,
-          publishRequest,
-        )
-        break
-
-      case 'instagram':
-        result = await publishToInstagram(
-          metadata.instagram_business_account_id as string,
-          activePageToken ?? activeToken,
-          publishRequest,
-        )
-        break
-
-      case 'twitter':
-        result = await publishTweet(activeToken, publishRequest)
-        break
-
-      case 'linkedin':
-        result = await publishToLinkedIn(
-          connection.platform_page_id as string,
-          activeToken,
-          publishRequest,
-        )
-        break
-
-      default:
-        throw new Error(`Unsupported platform: ${platform}`)
-    }
+    result = await sendPost(contentItem, {
+      ...connection,
+      access_token: activeToken,
+      page_access_token: activePageToken,
+    })
   } catch (publishErr) {
     // o. On failure: put the task back, log and re-throw
     await releaseClaim()

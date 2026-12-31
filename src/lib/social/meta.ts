@@ -78,15 +78,30 @@ async function metaGet<T>(path: string, accessToken: string): Promise<T> {
   return res.json() as Promise<T>
 }
 
+/** Errors raised before a request leaves, so the platform cannot have acted on it. */
+const NEVER_SENT = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'UND_ERR_CONNECT_TIMEOUT'])
+const POST_TIMEOUT_MS = 60_000
+
+/** Contact was lost after sending: the post may or may not be live. */
+class OutcomeUnknownError extends Error {}
+
 async function metaPost<T>(path: string, body: Record<string, unknown>, accessToken: string): Promise<T> {
-  const res = await fetch(`${META_GRAPH_BASE}${path}`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${accessToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
+  let res: Response
+  try {
+    res = await fetch(`${META_GRAPH_BASE}${path}`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(POST_TIMEOUT_MS),
+    })
+  } catch (error) {
+    const code = (error as { cause?: { code?: string } }).cause?.code
+    if (code && NEVER_SENT.has(code)) throw error
+    throw new OutcomeUnknownError('No answer from Facebook')
+  }
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({ error: { message: res.statusText } }))
@@ -379,6 +394,15 @@ export async function publishToFacebook(
       platformPostUrl: `https://facebook.com/${postId}`,
     }
   } catch (error) {
+    // Only the final request creates the post. Image uploads are wrapped above
+    // and stay retryable, because they publish nothing.
+    if (error instanceof OutcomeUnknownError) {
+      return {
+        success: false,
+        error: 'Facebook did not answer, so the post may already be live. Check the Page before publishing it again.',
+        errorCode: 'OUTCOME_UNKNOWN',
+      }
+    }
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Unknown error publishing to Facebook',
