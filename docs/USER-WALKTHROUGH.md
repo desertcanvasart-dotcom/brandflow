@@ -524,7 +524,9 @@ A green or red dot beside the platform badge shows the connection state. Account
 
 A post must be **Approved** before it can be scheduled, published with **Publish Now**, retried, or marked as published. Anyone who tries earlier is told it needs approval. Only managers and admins can approve; the database enforces this on every screen, so a creator dragging their own post to Approved on the Kanban is refused. Once a post is approved, creators can schedule and publish it. Viewers cannot publish.
 
-Editing an approved post does **not** currently send it back for review.
+If a creator changes the copy, media, hashtags or platform of an approved post, it goes **back to In Review** and its scheduled date is cleared; the editor says so, and managers are notified. Edits by managers and admins keep the approval.
+
+A post in **Client Review** can also be approved by the client in their portal. They see the text, hashtags and media, never the internal notes. Their decision and comment are saved on the task, and its assignee, its reviewer and every manager and admin are notified. *Request Changes* moves it back to In Progress.
 
 ### Scheduling and automatic publishing
 

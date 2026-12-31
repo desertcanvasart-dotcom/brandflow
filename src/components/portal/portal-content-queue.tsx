@@ -131,7 +131,8 @@ export function PortalContentQueue({ brandId }: { brandId: string }) {
     <>
       <div className="space-y-4">
         {tasks.map((task) => {
-          const contentItem = task.content_items?.[0]
+          const contentItems = task.content_items
+          const hasContent = contentItems.length > 0
           const deliverables = task.deliverables ?? []
           return (
             <Card key={task.id}>
@@ -144,8 +145,8 @@ export function PortalContentQueue({ brandId }: { brandId: string }) {
                 </div>
               </CardHeader>
               <CardContent>
-                {contentItem && (
-                  <div className="space-y-3">
+                {contentItems.map((contentItem) => (
+                  <div key={contentItem.id} className="space-y-3 [&+&]:mt-4">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       {contentItem.platform && (
                         <Badge variant="outline">
@@ -154,20 +155,45 @@ export function PortalContentQueue({ brandId }: { brandId: string }) {
                       )}
                       <span>Updated {formatRelative(task.updated_at)}</span>
                     </div>
-                    {contentItem.body && (
+                    {(contentItem.text || contentItem.hashtags.length > 0) && (
                       <div className="rounded-md bg-muted/50 p-3 text-sm whitespace-pre-wrap">
-                        {contentItem.body}
+                        {contentItem.text}
+                        {contentItem.hashtags.length > 0 && (
+                          <p className="mt-2 text-muted-foreground">
+                            {contentItem.hashtags.map((t) => (t.startsWith('#') ? t : `#${t}`)).join(' ')}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    {contentItem.mediaUrls.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {contentItem.mediaUrls.map((url, i) => (
+                          <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                            {/\.(mp4|mov|webm)(\?|$)/i.test(url) ? (
+                              <video src={url} className="h-40 rounded-md border bg-muted" muted />
+                            ) : (
+                              <Image
+                                src={url}
+                                alt={`Media ${i + 1} for ${task.title}`}
+                                width={0}
+                                height={0}
+                                unoptimized
+                                className="h-40 w-auto rounded-md border bg-muted object-contain"
+                              />
+                            )}
+                          </a>
+                        ))}
                       </div>
                     )}
                   </div>
-                )}
-                {task.description && !contentItem && (
+                ))}
+                {task.description && !hasContent && (
                   <p className="text-sm text-muted-foreground">{task.description}</p>
                 )}
 
                 {/* Deliverables under review — designs, mockups, documents */}
                 {deliverables.length > 0 && (
-                  <div className={contentItem || task.description ? 'mt-4 space-y-2' : 'space-y-2'}>
+                  <div className={hasContent || task.description ? 'mt-4 space-y-2' : 'space-y-2'}>
                     {deliverables.map((d) => {
                       const meta = (d.metadata ?? {}) as Record<string, string | null>
                       const link = meta.figma_url || d.file_url

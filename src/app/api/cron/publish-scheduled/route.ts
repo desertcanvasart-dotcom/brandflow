@@ -4,6 +4,7 @@ import { publishToFacebook, publishToInstagram } from '@/lib/social/meta'
 import { publishTweet } from '@/lib/social/twitter'
 import { publishToLinkedIn } from '@/lib/social/linkedin'
 import { isTokenExpired, refreshConnectionToken } from '@/lib/social/oauth'
+import { toPlainText } from '@/lib/content/plain-text'
 import { createNotification } from '@/lib/notifications/create'
 import type { SocialPublishRequest } from '@/lib/social/types'
 import type { Json } from '@/types/database'
@@ -207,10 +208,7 @@ export async function GET(req: NextRequest) {
           }
         }
 
-        // Strip HTML from body
-        const plainText = contentItem.body
-          ? contentItem.body.replace(/<[^>]+>/g, '')
-          : ''
+        const plainText = toPlainText(contentItem.body)
 
         // Build publish request
         const publishRequest: SocialPublishRequest = {
