@@ -5,6 +5,8 @@ import { logActivity } from '@/lib/activity/log'
 import { createNotification } from '@/lib/notifications/create'
 import { triggerEmbedding, triggerEmbeddingDeletion } from '@/lib/ai/embedding-triggers'
 import { recordTaskStatusChange } from '@/lib/tasks/status-change'
+import { requirePublishable, taskWriteError } from '@/lib/content/approval'
+import { supabaseAdmin } from '@/lib/supabase/admin'
 import type { Database } from '@/types/database'
 
 type ContentItemRow = Database['public']['Tables']['content_items']['Row']
@@ -104,7 +106,7 @@ export const contentRouter = createTRPCRouter({
         .select()
         .single<ContentItemRow>()
 
-      if (error) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: error.message })
+      if (error) throw taskWriteError(error)
       return data
     }),
 
@@ -318,6 +320,9 @@ export const contentRouter = createTRPCRouter({
       scheduledAt: z.string(),
     }))
     .mutation(async ({ ctx, input }) => {
+      // Scheduling is what lets a post go out, so it needs approval first.
+      await requirePublishable(ctx.supabase, ctx.orgId, input.contentItemId)
+
       // Update scheduled_at on content item
       const { data, error } = await ctx.supabase
         .from('content_items')
@@ -328,11 +333,14 @@ export const contentRouter = createTRPCRouter({
 
       if (error) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: error.message })
 
-      // Auto-transition task to 'scheduled'
-      await ctx.supabase
+      // Approved -> scheduled. Service role: RLS lets a creator schedule the
+      // item but not update a task assigned to someone else, which left a dated
+      // post that never went out. Conditional, so it can never approve.
+      await supabaseAdmin
         .from('tasks')
         .update({ status: 'scheduled' as const })
         .eq('id', data.task_id)
+        .eq('status', 'approved')
 
       // ── Automation hooks ──
       try {
@@ -426,11 +434,13 @@ export const contentRouter = createTRPCRouter({
         .neq('id', input.contentItemId)
 
       // Only revert task status if no siblings are scheduled
+      // Only from scheduled: unscheduling a draft must not approve it.
       if (!siblings || siblings.length === 0) {
-        await ctx.supabase
+        await supabaseAdmin
           .from('tasks')
           .update({ status: 'approved' as const })
-          .eq('id', item.task_id)
+          .eq('id', data.task_id)
+          .eq('status', 'scheduled')
       }
 
       return data
@@ -442,6 +452,8 @@ export const contentRouter = createTRPCRouter({
       publishedUrl: z.string().optional(),
     }))
     .mutation(async ({ ctx, input }) => {
+      await requirePublishable(ctx.supabase, ctx.orgId, input.contentItemId)
+
       const updates: Record<string, unknown> = {
         published_at: new Date().toISOString(),
       }

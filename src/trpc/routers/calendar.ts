@@ -5,6 +5,8 @@ import { generateICSFile } from '@/lib/calendar/ics'
 import { sendEmail } from '@/lib/email/send'
 import { fromAddressForOrg } from '@/lib/email/from-address'
 import { meetingInviteEmail } from '@/lib/email/templates'
+import { requirePublishable } from '@/lib/content/approval'
+import { supabaseAdmin } from '@/lib/supabase/admin'
 import type { Database } from '@/types/database'
 
 type ContentItemRow = Database['public']['Tables']['content_items']['Row']
@@ -90,6 +92,9 @@ export const calendarRouter = createTRPCRouter({
       scheduledAt: z.string(),
     }))
     .mutation(async ({ ctx, input }) => {
+      // Same rule as content.schedule: only an approved post gets a date.
+      await requirePublishable(ctx.supabase, ctx.orgId, input.contentItemId)
+
       const { data, error } = await ctx.supabase
         .from('content_items')
         .update({ scheduled_at: input.scheduledAt })
@@ -101,10 +106,11 @@ export const calendarRouter = createTRPCRouter({
 
       // Auto-transition parent task to 'scheduled'
       if (data) {
-        await ctx.supabase
+        await supabaseAdmin
           .from('tasks')
           .update({ status: 'scheduled' as const })
           .eq('id', data.task_id)
+          .eq('status', 'approved')
       }
 
       return data
