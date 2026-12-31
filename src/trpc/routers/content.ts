@@ -1,9 +1,10 @@
 import { z } from 'zod/v4'
 import { TRPCError } from '@trpc/server'
-import { createTRPCRouter, orgProcedure } from '../init'
+import { createTRPCRouter, orgProcedure, managerProcedure } from '../init'
 import { logActivity } from '@/lib/activity/log'
 import { createNotification } from '@/lib/notifications/create'
 import { triggerEmbedding, triggerEmbeddingDeletion } from '@/lib/ai/embedding-triggers'
+import { recordTaskStatusChange } from '@/lib/tasks/status-change'
 import type { Database } from '@/types/database'
 
 type ContentItemRow = Database['public']['Tables']['content_items']['Row']
@@ -14,7 +15,80 @@ const platformEnum = z.enum([
   'tiktok', 'youtube', 'blog', 'newsletter', 'other',
 ])
 
+/** Statuses an item can be approved from: the Queue's In Review column. */
+const APPROVABLE_STATUSES = ['in_review', 'client_review'] as const
+
 export const contentRouter = createTRPCRouter({
+  // ── Approve from the Queue ────────────────────────────────
+  // One click per card, or many from the List view's bulk bar. Moves each
+  // item's task from In Review to Approved. Manager-only: approval is the
+  // human decision the agent API is never allowed to make.
+  //
+  // The update is conditional on the task still being in review, so an item
+  // someone else has meanwhile approved, scheduled or sent back is skipped
+  // rather than dragged backwards. Items outside the caller's org are
+  // filtered out before anything is written.
+  approve: managerProcedure
+    .input(z.object({ contentItemIds: z.array(z.string().uuid()).min(1).max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      type ItemTask = {
+        id: string
+        task_id: string
+        tasks: {
+          id: string
+          title: string
+          status: Database['public']['Enums']['task_status']
+          project_id: string
+          assignee_id: string | null
+          reviewer_id: string | null
+          projects: { organization_id: string; name: string }
+        }
+      }
+
+      const { data: items, error } = await ctx.supabase
+        .from('content_items')
+        .select('id, task_id, tasks!inner(id, title, status, project_id, assignee_id, reviewer_id, projects!inner(organization_id, name))')
+        .in('id', input.contentItemIds)
+        .eq('tasks.projects.organization_id', ctx.orgId)
+        .returns<ItemTask[]>()
+      if (error) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: error.message })
+
+      const tasksById = new Map<string, ItemTask['tasks']>()
+      for (const item of items ?? []) {
+        if (item.tasks.projects.organization_id !== ctx.orgId) continue
+        if (!(APPROVABLE_STATUSES as readonly string[]).includes(item.tasks.status)) continue
+        tasksById.set(item.tasks.id, item.tasks)
+      }
+
+      if (tasksById.size === 0) {
+        return { approved: 0, skipped: input.contentItemIds.length }
+      }
+
+      const { data: updated, error: updateError } = await ctx.supabase
+        .from('tasks')
+        .update({ status: 'approved' })
+        .in('id', [...tasksById.keys()])
+        .in('status', [...APPROVABLE_STATUSES])
+        .select('id')
+      if (updateError) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: updateError.message })
+
+      const approvedTaskIds = new Set((updated ?? []).map((t) => t.id))
+      for (const taskId of approvedTaskIds) {
+        const task = tasksById.get(taskId)!
+        recordTaskStatusChange({
+          supabase: ctx.supabase,
+          orgId: ctx.orgId,
+          actorId: ctx.user.id,
+          task,
+          projectName: task.projects.name,
+          newStatus: 'approved',
+        })
+      }
+
+      const approvedItems = (items ?? []).filter((i) => approvedTaskIds.has(i.task_id)).length
+      return { approved: approvedItems, skipped: input.contentItemIds.length - approvedItems }
+    }),
+
   create: orgProcedure
     .input(z.object({
       taskId: z.string().uuid(),

@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState, useCallback } from 'react'
+import { Suspense, useMemo, useState, useCallback } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { TopBar } from '@/components/layout/top-bar'
 import { Button } from '@/components/ui/button'
 import {
@@ -27,8 +28,10 @@ import {
   BookOpen,
   Mail,
   Globe,
+  Check,
 } from 'lucide-react'
 import { trpc } from '@/trpc/client'
+import { useCurrentUser } from '@/hooks/use-current-user'
 import { toast } from 'sonner'
 import {
   PLATFORM_LABELS,
@@ -59,11 +62,38 @@ const PLATFORM_ICONS: Record<ContentPlatform, LucideIcon> = {
 
 // ─── Component ────────────────────────────────────────
 export default function QueuePage() {
-  const utils = trpc.useUtils()
+  // useSearchParams needs a Suspense boundary in the App Router.
+  return (
+    <Suspense fallback={null}>
+      <QueueContent />
+    </Suspense>
+  )
+}
 
-  const [brandId, setBrandId] = useState<string | undefined>(undefined)
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** The statuses shown in the In Review column, and the only ones Approve moves. */
+const REVIEW_STATUSES: readonly string[] =
+  QUEUE_PIPELINE_COLUMNS.find((c) => c.id === 'review')?.statuses ?? ['in_review', 'client_review']
+
+function QueueContent() {
+  // ?brand=<id> preselects the brand filter — used by links such as the
+  // "New content batch" notification. Ignored unless it is a uuid.
+  const searchParams = useSearchParams()
+  const brandParam = searchParams.get('brand')
+  // ?status=in_review opens the List view showing only In Review items, so a
+  // manager arriving from a batch notification can select and approve them.
+  const reviewParam = searchParams.get('status') === 'in_review'
+  const utils = trpc.useUtils()
+  const { role } = useCurrentUser()
+  const canApprove = role === 'manager' || role === 'admin'
+
+  const [brandId, setBrandId] = useState<string | undefined>(
+    brandParam && UUID_RE.test(brandParam) ? brandParam : undefined,
+  )
   const [platform, setPlatform] = useState<ContentPlatform | undefined>(undefined)
-  const [viewMode, setViewMode] = useState<'pipeline' | 'list'>('pipeline')
+  const [viewMode, setViewMode] = useState<'pipeline' | 'list'>(reviewParam ? 'list' : 'pipeline')
+  const [reviewOnly, setReviewOnly] = useState(reviewParam)
 
   // Bulk selection
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -182,6 +212,26 @@ export default function QueuePage() {
     onSuccess: () => toast.success('Schedule removed'),
   })
 
+  const approveMutation = trpc.content.approve.useMutation({
+    onSettled: (_d, _e, vars) => {
+      setPendingMoves((prev) => {
+        const next = new Map(prev)
+        for (const id of vars.contentItemIds) next.delete(id)
+        return next
+      })
+      invalidateAll()
+    },
+    onSuccess: ({ approved, skipped }) => {
+      if (approved > 0) toast.success(approved === 1 ? 'Approved' : `${approved} items approved`)
+      if (skipped > 0) {
+        toast.info(
+          `${skipped} ${skipped === 1 ? 'item was' : 'items were'} no longer in review and ${skipped === 1 ? 'was' : 'were'} left as is`,
+        )
+      }
+    },
+    onError: (err) => toast.error(err.message || 'Failed to approve'),
+  })
+
   // ─── DnD handler ───────────────────────────────────
   const handleDrop = useCallback(
     (item: PipelineItem, targetColumnId: string) => {
@@ -262,6 +312,15 @@ export default function QueuePage() {
     [unscheduleMutation]
   )
 
+  // ─── Approve (from card button) ────────────────────
+  const handleApprove = useCallback(
+    (contentItemId: string) => {
+      setPendingMoves((prev) => new Map(prev).set(contentItemId, 'approved'))
+      approveMutation.mutate({ contentItemIds: [contentItemId] })
+    },
+    [approveMutation]
+  )
+
   // ─── Bulk selection ────────────────────────────────
   const toggleSelect = useCallback((id: string) => {
     setSelectedIds((prev) => {
@@ -283,6 +342,27 @@ export default function QueuePage() {
     clearSelection()
   }, [selectedIds, markPublishedMutation, clearSelection])
 
+  const isInReview = useCallback(
+    (item: PipelineItem) => REVIEW_STATUSES.includes(pendingMoves.get(item.id) ?? item.tasks.status),
+    [pendingMoves]
+  )
+
+  const selectedReviewIds = useMemo(
+    () => (pipelineItems ?? []).filter((i) => selectedIds.has(i.id) && isInReview(i)).map((i) => i.id),
+    [pipelineItems, selectedIds, isInReview]
+  )
+
+  const handleBulkApprove = useCallback(() => {
+    if (selectedReviewIds.length === 0) return
+    setPendingMoves((prev) => {
+      const next = new Map(prev)
+      for (const id of selectedReviewIds) next.set(id, 'approved')
+      return next
+    })
+    approveMutation.mutate({ contentItemIds: selectedReviewIds })
+    clearSelection()
+  }, [selectedReviewIds, approveMutation, clearSelection])
+
   const handleBulkUnschedule = useCallback(async () => {
     const ids = Array.from(selectedIds)
     for (const id of ids) {
@@ -293,8 +373,18 @@ export default function QueuePage() {
   }, [selectedIds, unscheduleMutation, clearSelection])
 
   // ─── List view grouping ────────────────────────────
+  const listItems = useMemo(
+    () => (pipelineItems ?? []).filter((item) => !reviewOnly || isInReview(item)),
+    [pipelineItems, reviewOnly, isInReview]
+  )
+
+  const listReviewIds = useMemo(
+    () => listItems.filter(isInReview).map((i) => i.id),
+    [listItems, isInReview]
+  )
+
   const listGroups = useMemo(() => {
-    if (!pipelineItems) return []
+    if (!listItems.length) return []
 
     const now = new Date()
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
@@ -302,10 +392,10 @@ export default function QueuePage() {
     tomorrow.setDate(tomorrow.getDate() + 1)
     const tomorrowStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`
 
-    const scheduled = pipelineItems
+    const scheduled = listItems
       .filter((item) => item.scheduled_at)
       .sort((a, b) => a.scheduled_at!.localeCompare(b.scheduled_at!))
-    const unscheduled = pipelineItems.filter((item) => !item.scheduled_at)
+    const unscheduled = listItems.filter((item) => !item.scheduled_at)
 
     // Group by date
     const groups: { label: string; items: PipelineItem[] }[] = []
@@ -334,7 +424,7 @@ export default function QueuePage() {
     }
 
     return groups
-  }, [pipelineItems])
+  }, [listItems])
 
   // ─── Compute which column an item belongs to ───────
   function getColumnId(status: string): string {
@@ -344,7 +434,8 @@ export default function QueuePage() {
     return 'review'
   }
 
-  const isMutating = markPublishedMutation.isPending || unscheduleMutation.isPending
+  const isMutating =
+    markPublishedMutation.isPending || unscheduleMutation.isPending || approveMutation.isPending
 
   return (
     <>
@@ -462,6 +553,7 @@ export default function QueuePage() {
             onScheduleDrop={handleScheduleOpen}
             onPublish={handlePublish}
             onUnschedule={handleUnschedule}
+            onApprove={canApprove ? handleApprove : undefined}
             onDrop={handleDrop}
             isPending={isMutating}
             getSocialConnection={getSocialConnection}
@@ -470,6 +562,35 @@ export default function QueuePage() {
 
         {!isLoading && totalItems > 0 && viewMode === 'list' && (
           <div className="space-y-6">
+            {(reviewOnly || (canApprove && listReviewIds.length > 0)) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {reviewOnly && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="h-7 text-xs gap-1.5"
+                    onClick={() => setReviewOnly(false)}
+                    title="Show every status"
+                  >
+                    Showing In Review only
+                    <X className="h-3 w-3" />
+                  </Button>
+                )}
+                {canApprove && listReviewIds.length > 0 && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={() => setSelectedIds(new Set(listReviewIds))}
+                  >
+                    Select all {listReviewIds.length} in review
+                  </Button>
+                )}
+              </div>
+            )}
+            {reviewOnly && listItems.length === 0 && (
+              <p className="text-sm text-muted-foreground px-1">Nothing is waiting in review.</p>
+            )}
             {listGroups.map((group) => (
               <div key={group.label}>
                 <h3 className="text-sm font-semibold text-muted-foreground mb-3 px-1">
@@ -488,6 +609,7 @@ export default function QueuePage() {
                       onSchedule={handleScheduleOpen}
                       onPublish={handlePublish}
                       onUnschedule={handleUnschedule}
+                      onApprove={canApprove ? handleApprove : undefined}
                       socialConnection={getSocialConnection(item)}
                     />
                   ))}
@@ -520,6 +642,18 @@ export default function QueuePage() {
                 {selectedIds.size} selected
               </span>
               <div className="h-4 w-px bg-border" />
+              {canApprove && selectedReviewIds.length > 0 && (
+                <Button
+                  variant="default"
+                  size="sm"
+                  className="text-xs gap-1.5"
+                  onClick={handleBulkApprove}
+                  disabled={isMutating}
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  Approve {selectedReviewIds.length}
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="sm"

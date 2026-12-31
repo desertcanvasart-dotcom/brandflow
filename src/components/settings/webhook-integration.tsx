@@ -17,7 +17,7 @@ import type { NotificationType } from '@/types/enums'
 const EVENT_TYPES: NotificationType[] = [
   'task_assigned', 'task_status_changed', 'comment_added',
   'due_date_approaching', 'content_scheduled', 'content_published',
-  'meeting_starting',
+  'content_batch_created', 'meeting_starting',
 ]
 
 export function WebhookIntegration() {

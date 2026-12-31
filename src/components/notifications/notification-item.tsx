@@ -11,6 +11,7 @@ import {
   Calendar,
   CheckCircle,
   Video,
+  Layers,
   X,
   Archive,
   ArchiveRestore,
@@ -32,6 +33,7 @@ type NotificationType =
   | 'due_date_approaching'
   | 'content_scheduled'
   | 'content_published'
+  | 'content_batch_created'
   | 'meeting_starting'
 
 const NOTIFICATION_ICONS: Record<NotificationType, LucideIcon> = {
@@ -41,6 +43,7 @@ const NOTIFICATION_ICONS: Record<NotificationType, LucideIcon> = {
   due_date_approaching: Clock,
   content_scheduled: Calendar,
   content_published: CheckCircle,
+  content_batch_created: Layers,
   meeting_starting: Video,
 }
 
@@ -51,6 +54,7 @@ const NOTIFICATION_ICON_COLORS: Record<NotificationType, string> = {
   due_date_approaching: 'text-amber-500',
   content_scheduled: 'text-cyan-500',
   content_published: 'text-green-500',
+  content_batch_created: 'text-indigo-500',
   meeting_starting: 'text-rose-500',
 }
 

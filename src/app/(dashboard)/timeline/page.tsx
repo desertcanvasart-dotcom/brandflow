@@ -25,8 +25,10 @@ export default function TimelinePage() {
   // We store viewMode in local state so it doesn't need to persist across sessions
   const [viewMode, setViewMode] = useState<ViewMode>('Month')
 
+  // Standing projects have no start or end — they would only clutter the chart.
   const { data: projects, isLoading } = trpc.project.list.useQuery({
     status: 'active',
+    standing: 'exclude',
   })
 
   const { data: brands } = trpc.brand.list.useQuery()

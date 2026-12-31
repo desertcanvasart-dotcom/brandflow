@@ -26,6 +26,9 @@ const toneProfileSchema = z.object({
   doList: z.array(z.string()),
   dontList: z.array(z.string()),
   samplePhrases: z.array(z.string()),
+  // Optional so older clients and saved profiles without them stay valid.
+  visualRules: z.string().max(5000).optional(),
+  localeRules: z.string().max(5000).optional(),
 })
 
 const campaignObjectiveSchema = z.object({
@@ -119,13 +122,16 @@ export const brandStrategyRouter = createTRPCRouter({
         result = data
       }
 
-      // Embed brand strategy for RAG (pillars, personas, tone — all under brand_guidelines)
+      // Embed brand strategy for RAG (pillars, personas, tone incl. visual and
+      // locale rules — all under brand_guidelines). Built from the SAVED row,
+      // not the input: an upsert may send only some sections, and embedding
+      // just those would replace the brand's strategy chunks with a fragment.
       const strategyText = stringifyForEmbedding({
-        content_pillars: input.contentPillars,
-        audience_personas: input.audiencePersonas,
-        tone_profiles: input.toneProfiles,
-        campaign_objectives: input.campaignObjectives,
-        competitive_notes: input.competitiveNotes,
+        content_pillars: result.content_pillars,
+        audience_personas: result.audience_personas,
+        tone_profiles: result.tone_profiles,
+        campaign_objectives: result.campaign_objectives,
+        competitive_notes: result.competitive_notes,
       } as Record<string, unknown>)
       if (strategyText) {
         triggerEmbedding(ctx.orgId, 'brand_guidelines', input.brandId, strategyText)

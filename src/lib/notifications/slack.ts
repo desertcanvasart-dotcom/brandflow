@@ -12,6 +12,7 @@ const TYPE_EMOJI: Record<string, string> = {
   due_date_approaching: ':alarm_clock:',
   content_scheduled: ':calendar:',
   content_published: ':white_check_mark:',
+  content_batch_created: ':inbox_tray:',
   meeting_starting: ':video_camera:',
 }
 

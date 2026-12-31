@@ -882,7 +882,9 @@ Blocked can be set on any task at any point.`}
 
             <Callout variant="tip">
               Hovering a card reveals a checkbox. Tick a few and a bar appears at the bottom of the
-              screen with Publish All, Unschedule All and Clear — the fastest way to clear a backlog.
+              screen with Approve (managers and admins, for items in review), Publish All, Unschedule
+              All and Clear — the fastest way to clear a backlog. In Review cards also carry a
+              one-click Approve, and the List view can select everything in review at once.
             </Callout>
           </div>
         </section>

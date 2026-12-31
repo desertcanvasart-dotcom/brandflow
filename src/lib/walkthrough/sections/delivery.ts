@@ -55,7 +55,7 @@ export const DELIVERY_SECTIONS: WalkthroughSection[] = [
       },
       {
         heading: 'Clearing a backlog',
-        body: 'Hovering a card reveals a checkbox. Tick a few and a bar appears at the bottom of the screen with Publish All, Unschedule All and Clear.',
+        body: 'Hovering a card reveals a checkbox. Tick a few and a bar appears at the bottom of the screen with Approve (for managers and admins, when anything selected is in review), Publish All, Unschedule All and Clear. In Review cards also have their own one-click Approve.',
         tip: 'Switch to the List tab when timing matters more than state — it drops the columns and groups everything under Today, Tomorrow, the weekday, and Unscheduled.',
         target: 'queue.view-toggle',
       },

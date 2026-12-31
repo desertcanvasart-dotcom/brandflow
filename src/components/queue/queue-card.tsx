@@ -25,11 +25,14 @@ import {
   Send,
   History,
   Loader2,
+  Bot,
+  Check,
 } from 'lucide-react'
 import { PLATFORM_LABELS, TASK_STATUS_COLORS } from '@/lib/constants'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import { PublishLogDialog } from '@/components/social/publish-log-dialog'
+import { readContentBrief } from '@/lib/content/agent-metadata'
 import type { Database } from '@/types/database'
 import type { LucideIcon } from 'lucide-react'
 
@@ -104,6 +107,8 @@ export interface QueueCardProps {
   onSchedule: (item: PipelineItem) => void
   onPublish: (contentItemId: string) => void
   onUnschedule: (contentItemId: string) => void
+  /** Present only for managers and admins; shows Approve on In Review cards. */
+  onApprove?: (contentItemId: string) => void
   isDragging?: boolean
   isOverlay?: boolean
   isPending?: boolean
@@ -152,6 +157,7 @@ export function QueueCard({
   onSchedule,
   onPublish,
   onUnschedule,
+  onApprove,
   isDragging,
   isOverlay,
   isPending,
@@ -166,6 +172,7 @@ export function QueueCard({
   const truncatedPreview = bodyPreview.length > 60 ? bodyPreview.slice(0, 60) + '…' : bodyPreview
   const isPublished = !!item.published_at
   const hasThumb = item.media_urls && item.media_urls.length > 0
+  const brief = readContentBrief(item.metadata)
 
   // Social publishing state
   const [logDialogOpen, setLogDialogOpen] = useState(false)
@@ -248,6 +255,23 @@ export function QueueCard({
         <p className="text-xs text-muted-foreground truncate mt-0.5">
           {item.tasks.projects.brands?.name ?? item.tasks.projects.name}
         </p>
+        {brief.isAgent && (
+          <div className="flex items-center gap-1.5 mt-1.5 min-w-0">
+            <Badge
+              variant="secondary"
+              className="text-[10px] px-1.5 py-0 h-5 gap-1 shrink-0 bg-indigo-50 text-indigo-700 border-indigo-200"
+              title="Proposed by an agent through the API"
+            >
+              <Bot className="h-3 w-3" />
+              Agent
+            </Badge>
+            {brief.batchLabel && (
+              <span className="text-[10px] text-muted-foreground truncate" title={brief.batchLabel}>
+                {brief.batchLabel}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Body preview + thumbnail */}
@@ -351,7 +375,19 @@ export function QueueCard({
           {columnId === 'published' && !item.published_url && (
             <span className="text-[10px] text-green-600 font-medium px-1">Published</span>
           )}
-          {columnId === 'review' && (
+          {columnId === 'review' && onApprove && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 text-[10px] px-2 text-green-700 hover:text-green-800 hover:bg-green-50"
+              onClick={() => onApprove(item.id)}
+              title="Move to Approved"
+            >
+              <Check className="h-3 w-3 mr-1" />
+              Approve
+            </Button>
+          )}
+          {columnId === 'review' && !onApprove && (
             <span className="text-[10px] text-amber-600 font-medium px-1">Awaiting Review</span>
           )}
         </div>

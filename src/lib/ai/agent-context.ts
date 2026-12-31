@@ -3,15 +3,24 @@ import type { Database } from '@/types/database'
 import type { AIOutputType } from '@/types/enums'
 import { searchSimilar } from './embedding-service'
 import { supabaseAdmin } from '@/lib/supabase/admin'
+import { readToneProfile } from '@/lib/brand/tone-profile'
 
 type BrandRow = Database['public']['Tables']['brands']['Row']
 type BrandStrategyRow = Database['public']['Tables']['brand_strategies']['Row']
+
+/**
+ * 'content_drafter' is the external agent writing social content through the
+ * agent API (src/app/api/agent/v1). It is not an AIOutputType because its
+ * drafts are content items, not ai_outputs rows; ai_outputs.agent_type is
+ * TEXT, so the feedback layer simply finds no rows for it.
+ */
+export type AgentContextType = AIOutputType | 'content_drafter'
 
 interface BuildAgentContextParams {
   supabase: SupabaseClient<Database>
   orgId: string
   brandId?: string
-  agentType: AIOutputType
+  agentType: AgentContextType
   userQuery: string
 }
 
@@ -223,21 +232,18 @@ async function buildStrategyContext(
   }
 
   // Tone profiles
-  const tone = strategy.tone_profiles as {
-    voice?: string
-    tone?: string
-    doList?: string[]
-    dontList?: string[]
-    samplePhrases?: string[]
-  } | null
+  const tone = readToneProfile(strategy.tone_profiles)
   if (tone && (tone.voice || tone.tone)) {
     let toneText = `Voice: ${tone.voice || 'N/A'} | Tone: ${tone.tone || 'N/A'}`
-    if (tone.doList?.length) toneText += `\n  DO: ${tone.doList.join(', ')}`
-    if (tone.dontList?.length) toneText += `\n  DON'T: ${tone.dontList.join(', ')}`
-    if (tone.samplePhrases?.length)
+    if (tone.doList.length) toneText += `\n  DO: ${tone.doList.join(', ')}`
+    if (tone.dontList.length) toneText += `\n  DON'T: ${tone.dontList.join(', ')}`
+    if (tone.samplePhrases.length)
       toneText += `\n  Sample phrases: "${tone.samplePhrases.join('", "')}"`
     parts.push(`Tone & Voice:\n${toneText}`)
   }
+  // Separate headings so they apply even when voice/tone are blank.
+  if (tone?.visualRules.trim()) parts.push(`Visual Rules:\n${tone.visualRules.trim()}`)
+  if (tone?.localeRules.trim()) parts.push(`Language & Locale:\n${tone.localeRules.trim()}`)
 
   // Campaign objectives
   const objectives = strategy.campaign_objectives as Array<{
@@ -271,7 +277,7 @@ async function buildStrategyContext(
 async function buildFeedbackContext(
   orgId: string,
   brandId: string,
-  agentType: AIOutputType,
+  agentType: AgentContextType,
 ): Promise<string> {
   const parts: string[] = []
 

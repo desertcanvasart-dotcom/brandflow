@@ -12,6 +12,7 @@ import {
 import { trpc } from '@/trpc/client'
 import { ContentDrafter } from './content-drafter'
 import { BrandContextBanner } from './brand-context-banner'
+import { readToneProfile } from '@/lib/brand/tone-profile'
 
 /**
  * Brand-aware wrapper around ContentDrafter.
@@ -49,16 +50,14 @@ export function ContentDrafterTool() {
         .join('\n\n')
     : undefined
 
-  const tone = strategy?.tone_profiles as
-    | { voice?: string; tone?: string; doList?: string[]; dontList?: string[] }[]
-    | null
-  const first = tone?.[0]
+  const first = readToneProfile(strategy?.tone_profiles)
   const voice = first
     ? [
         first.voice && `Voice: ${first.voice}`,
         first.tone && `Tone: ${first.tone}`,
-        first.doList?.length && `Do: ${first.doList.join(', ')}`,
-        first.dontList?.length && `Don't: ${first.dontList.join(', ')}`,
+        first.doList.length && `Do: ${first.doList.join(', ')}`,
+        first.dontList.length && `Don't: ${first.dontList.join(', ')}`,
+        first.localeRules.trim() && `Language & locale: ${first.localeRules.trim()}`,
       ]
         .filter(Boolean)
         .join('\n')

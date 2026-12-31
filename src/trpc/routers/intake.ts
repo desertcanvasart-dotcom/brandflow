@@ -4,6 +4,11 @@ import { createTRPCRouter, orgProcedure } from '../init'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { triggerEmbedding, stringifyForEmbedding } from '@/lib/ai/embedding-triggers'
 import { logActivity } from '@/lib/activity/log'
+import {
+  extractIntakeFromTranscript,
+  generateServiceBrief,
+  generateTasksForBrief,
+} from '@/lib/ai/intake-generation'
 import type { Database } from '@/types/database'
 
 type IntakeRow = Database['public']['Tables']['project_intake']['Row']
@@ -36,32 +41,17 @@ export const intakeRouter = createTRPCRouter({
         })
       }
 
-      // Call AI extraction endpoint
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/ai/extract-intake`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Cookie: ctx.supabase.auth.getSession
-              ? `sb-access-token=${(await ctx.supabase.auth.getSession()).data.session?.access_token}`
-              : '',
-          },
-          body: JSON.stringify({
-            transcript: meeting.transcript,
-            projectId: input.projectId,
-          }),
-        }
-      )
-
-      if (!response.ok) {
+      // Run AI extraction in-process (see src/lib/ai/intake-generation.ts)
+      let extraction: Awaited<ReturnType<typeof extractIntakeFromTranscript>>
+      try {
+        extraction = await extractIntakeFromTranscript(meeting.transcript)
+      } catch (err) {
+        console.error('[intake.extractFromMeeting] AI extraction failed:', err)
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: 'Failed to extract intake from transcript',
         })
       }
-
-      const extraction = await response.json()
 
       // Save to database
       const { data: intake, error: insertError } = await supabaseAdmin
@@ -231,45 +221,33 @@ export const intakeRouter = createTRPCRouter({
         .eq('id', input.projectId)
         .single()
 
-      // Call AI brief generation endpoint
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/ai/extract-brief`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Cookie: ctx.supabase.auth.getSession
-              ? `sb-access-token=${(await ctx.supabase.auth.getSession()).data.session?.access_token}`
-              : '',
+      // Run AI brief generation in-process (see src/lib/ai/intake-generation.ts)
+      let briefData: Awaited<ReturnType<typeof generateServiceBrief>>
+      try {
+        briefData = await generateServiceBrief({
+          intakeData: {
+            client_name: intake.client_name,
+            company_name: intake.company_name,
+            industry: intake.industry,
+            goals: intake.goals,
+            services_requested: intake.services_requested,
+            target_audience: intake.target_audience,
+            competitors: intake.competitors,
+            budget_range: intake.budget_range,
+            timeline: intake.timeline,
+            pain_points: intake.pain_points,
+            existing_assets: intake.existing_assets,
           },
-          body: JSON.stringify({
-            intakeData: {
-              client_name: intake.client_name,
-              company_name: intake.company_name,
-              industry: intake.industry,
-              goals: intake.goals,
-              services_requested: intake.services_requested,
-              target_audience: intake.target_audience,
-              competitors: intake.competitors,
-              budget_range: intake.budget_range,
-              timeline: intake.timeline,
-              pain_points: intake.pain_points,
-              existing_assets: intake.existing_assets,
-            },
-            serviceType: input.serviceType,
-            projectContext: project,
-          }),
-        }
-      )
-
-      if (!response.ok) {
+          serviceType: input.serviceType,
+          projectContext: project,
+        })
+      } catch (err) {
+        console.error('[intake.generateBrief] AI brief generation failed:', err)
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: `Failed to generate brief for ${input.serviceType}`,
         })
       }
-
-      const briefData = await response.json()
 
       // Save to database
       const { data: brief, error } = await supabaseAdmin
@@ -380,27 +358,11 @@ export const intakeRouter = createTRPCRouter({
       const results: BriefRow[] = []
       for (const serviceType of newServices) {
         try {
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/ai/extract-brief`,
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Cookie: ctx.supabase.auth.getSession
-                  ? `sb-access-token=${(await ctx.supabase.auth.getSession()).data.session?.access_token}`
-                  : '',
-              },
-              body: JSON.stringify({
-                intakeData,
-                serviceType,
-                projectContext: project,
-              }),
-            }
-          )
-
-          if (!response.ok) continue
-
-          const briefData = await response.json()
+          const briefData = await generateServiceBrief({
+            intakeData,
+            serviceType,
+            projectContext: project,
+          })
 
           const { data: brief } = await supabaseAdmin
             .from('service_briefs')
@@ -637,39 +599,27 @@ export const intakeRouter = createTRPCRouter({
         })
       }
 
-      // 3. Call AI endpoint
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/ai/generate-tasks`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Cookie: ctx.supabase.auth.getSession
-              ? `sb-access-token=${(await ctx.supabase.auth.getSession()).data.session?.access_token}`
-              : '',
+      // 3. Run AI task generation in-process (see src/lib/ai/intake-generation.ts)
+      let aiResponse: Awaited<ReturnType<typeof generateTasksForBrief>>
+      try {
+        aiResponse = await generateTasksForBrief({
+          serviceType: brief.service_type,
+          briefFields: {
+            objectives: brief.objectives,
+            deliverables: brief.deliverables,
+            requirements: brief.requirements,
+            kpis: brief.kpis,
+            timeline: brief.timeline,
           },
-          body: JSON.stringify({
-            serviceType: brief.service_type,
-            briefFields: {
-              objectives: brief.objectives,
-              deliverables: brief.deliverables,
-              requirements: brief.requirements,
-              kpis: brief.kpis,
-              timeline: brief.timeline,
-            },
-            templates,
-          }),
-        }
-      )
-
-      if (!response.ok) {
+          templates,
+        })
+      } catch (err) {
+        console.error('[intake.generateTasks] AI task generation failed:', err)
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: 'Failed to generate tasks from AI',
         })
       }
-
-      const aiResponse = await response.json()
       const allTasks = aiResponse.tasks as Array<{
         phase_name: string
         task_name: string
