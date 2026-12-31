@@ -11,18 +11,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, Json } from '@/types/database'
 
 // ---------------------------------------------------------------------------
-// Helper: strip sensitive token fields from a social connection row
+// The columns a signed-in user may read. Migration 049 grants exactly these to
+// `authenticated`, so select('*') is refused: tokens are service-role only.
 // ---------------------------------------------------------------------------
 
-function stripTokens<T extends Record<string, unknown>>(connection: T) {
-  const {
-    access_token: _accessToken,
-    refresh_token: _refreshToken,
-    page_access_token: _pageAccessToken,
-    ...safe
-  } = connection
-  return safe
-}
+const CONNECTION_COLUMNS =
+  'id, organization_id, brand_id, platform, token_expires_at, platform_user_id, platform_user_name, platform_page_id, platform_page_name, platform_page_url, scopes, connected_by, metadata, is_active, created_at, updated_at'
 
 // ---------------------------------------------------------------------------
 // Helper: strip HTML tags (content items store rich-text from Tiptap)
@@ -279,7 +273,7 @@ export const socialRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const { data, error } = await ctx.supabase
         .from('social_connections')
-        .select('*')
+        .select(CONNECTION_COLUMNS)
         .eq('brand_id', input.brandId)
         .eq('organization_id', ctx.orgId)
 
@@ -290,7 +284,7 @@ export const socialRouter = createTRPCRouter({
         })
       }
 
-      return (data ?? []).map((conn) => stripTokens(conn))
+      return data ?? []
     }),
 
   // -------------------------------------------------------------------------
@@ -299,7 +293,7 @@ export const socialRouter = createTRPCRouter({
   getConnectionsByOrg: orgProcedure.query(async ({ ctx }) => {
     const { data, error } = await ctx.supabase
       .from('social_connections')
-      .select('*')
+      .select(CONNECTION_COLUMNS)
       .eq('organization_id', ctx.orgId)
 
     if (error) {
@@ -327,7 +321,7 @@ export const socialRouter = createTRPCRouter({
     }
 
     return connections.map((conn) => ({
-      ...stripTokens(conn),
+      ...conn,
       brand_name: brandMap[conn.brand_id] ?? null,
     }))
   }),
@@ -338,7 +332,8 @@ export const socialRouter = createTRPCRouter({
   disconnect: adminProcedure
     .input(z.object({ connectionId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
-      const { error } = await ctx.supabase
+      // Service role: 049 leaves signed-in users no write access to this table.
+      const { error } = await supabaseAdmin
         .from('social_connections')
         .delete()
         .eq('id', input.connectionId)

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authorizeBrandConnect } from '@/lib/social/connect-auth'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import {
   exchangeLinkedInCode,
@@ -67,17 +67,14 @@ export async function GET(request: NextRequest) {
     // Fetch LinkedIn organizations (company pages) the user administrates
     const organizations = await getLinkedInOrganizations(tokens.access_token)
 
-    // Get the current authenticated user
-    const supabase = await createClient()
-    const { data: { user }, error: userError } = await supabase.auth.getUser()
-
-    if (userError || !user) {
+    // brandId came from a cookie the browser can edit: check it again.
+    const auth = await authorizeBrandConnect(brandId)
+    if (!auth.ok) {
       return NextResponse.redirect(
-        new URL('/login', process.env.NEXT_PUBLIC_APP_URL!),
+        new URL(`/settings?section=social-media&linkedin=error&reason=${auth.reason}`, process.env.NEXT_PUBLIC_APP_URL!),
       )
     }
-
-    const orgId = user.app_metadata.organization_id
+    const { orgId, userId } = auth
     const scopes = ['openid', 'profile', 'w_member_social', 'r_organization_social', 'w_organization_social']
 
     if (organizations.length === 1) {
@@ -100,7 +97,7 @@ export async function GET(request: NextRequest) {
             platform_page_name: org.name,
             platform_page_url: `https://linkedin.com/company/${org.vanityName}`,
             scopes,
-            connected_by: user.id,
+            connected_by: userId,
             is_active: true,
           },
           { onConflict: 'brand_id,platform' },
@@ -143,7 +140,7 @@ export async function GET(request: NextRequest) {
         expiresIn: tokens.expires_in,
         brandId,
         orgId,
-        userId: user.id,
+        userId,
         profileId: profile.id,
         profileName: profile.name,
       }), {
@@ -181,7 +178,7 @@ export async function GET(request: NextRequest) {
           platform_page_id: profile.id,
           platform_page_name: profile.name,
           scopes,
-          connected_by: user.id,
+          connected_by: userId,
           is_active: true,
         },
         { onConflict: 'brand_id,platform' },

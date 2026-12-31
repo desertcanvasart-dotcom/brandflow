@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { authorizeBrandConnect } from '@/lib/social/connect-auth'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
 interface LinkedInOrgsData {
@@ -64,14 +65,6 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // Verify the user is authenticated
-    const supabase = await createClient()
-    const { data: { user }, error: userError } = await supabase.auth.getUser()
-
-    if (userError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
     // Read body
     const body = await request.json()
     const { brandId, organizationId } = body as { brandId: string; organizationId: string }
@@ -104,6 +97,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // The cookie is editable by the browser, so the brand is checked against the
+    // session's org, and the org is never read from the cookie.
+    const auth = await authorizeBrandConnect(brandId)
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.message }, { status: auth.status })
+    }
+
     // Find the selected organization
     const org = orgsData.organizations.find((o) => o.id === organizationId)
 
@@ -111,7 +111,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Selected organization not found' }, { status: 404 })
     }
 
-    const { accessToken, refreshToken, expiresIn, orgId, profileId, profileName } = orgsData
+    const { accessToken, refreshToken, expiresIn, profileId, profileName } = orgsData
     const scopes = ['openid', 'profile', 'w_member_social', 'r_organization_social', 'w_organization_social']
 
     // Upsert LinkedIn connection
@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
       .from('social_connections')
       .upsert(
         {
-          organization_id: orgId,
+          organization_id: auth.orgId,
           brand_id: brandId,
           platform: 'linkedin',
           access_token: accessToken,
@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
             ? `https://linkedin.com/company/${org.vanityName}`
             : null,
           scopes,
-          connected_by: user.id,
+          connected_by: auth.userId,
           is_active: true,
         },
         { onConflict: 'brand_id,platform' },

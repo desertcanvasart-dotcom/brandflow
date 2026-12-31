@@ -1,19 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { authorizeBrandConnect } from '@/lib/social/connect-auth'
 import { getTwitterAuthUrl, generateCodeVerifier } from '@/lib/social/twitter'
 
 export async function GET(request: NextRequest) {
-  const supabase = await createClient()
-  const { data: { user }, error } = await supabase.auth.getUser()
-
-  if (error || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
   const brandId = request.nextUrl.searchParams.get('brandId')
 
   if (!brandId) {
     return NextResponse.json({ error: 'brandId is required' }, { status: 400 })
+  }
+
+  const auth = await authorizeBrandConnect(brandId)
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.message }, { status: auth.status })
   }
 
   // Generate CSRF state and PKCE code verifier
