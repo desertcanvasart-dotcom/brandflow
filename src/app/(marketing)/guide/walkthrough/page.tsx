@@ -857,7 +857,7 @@ Blocked can be set on any task at any point.`}
               Remove Schedule — sends the item back to Approved. Past days are disabled in the picker.
             </P>
 
-            <SubHeading>Publish Now is not the same as Publish</SubHeading>
+            <SubHeading>Publish Now and Mark as published</SubHeading>
             <P>
               Which button a scheduled card offers depends on whether that brand has a live
               connection for that platform, shown as a green or red dot beside the platform badge.
@@ -865,7 +865,7 @@ Blocked can be set on any task at any point.`}
             <BulletList
               items={[
                 <><strong>Publish Now</strong> — really posts to Facebook, Instagram, X or LinkedIn through the brand&apos;s connected account</>,
-                <><strong>Publish</strong> — records the item as published inside Agency Beats and nothing more</>,
+                <><strong>Mark as published</strong> — records a post that is already live; nothing is sent, and you are asked to confirm</>,
                 'Accounts are connected per brand, under Brands then the Social tab',
                 'The history icon on a card opens its publish log',
               ]}
@@ -873,16 +873,16 @@ Blocked can be set on any task at any point.`}
 
             <SubHeading>What actually posts it</SubHeading>
             <P>
-              A scheduled job runs every fifteen minutes, claims anything whose time has passed and
-              sends it out. A failed attempt is put back and retried up to three times before it is
-              treated as a permanent failure, and you are notified at every stage. If the platform
+              The app checks every minute for posts whose time has passed and sends them out. A
+              failed attempt is tried again after 5 and then 15 minutes. After the third, the post
+              goes back to Approved without a date and you are notified once. If the platform
               token has expired the app tries to refresh it first, and only asks you to reconnect
               when that also fails.
             </P>
 
             <Callout variant="tip">
               Hovering a card reveals a checkbox. Tick a few and a bar appears at the bottom of the
-              screen with Approve (managers and admins, for items in review), Publish All, Unschedule
+              screen with Approve (managers and admins, for items in review), Mark as published, Unschedule
               All and Clear — the fastest way to clear a backlog. In Review cards also carry a
               one-click Approve, and the List view can select everything in review at once.
             </Callout>

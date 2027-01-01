@@ -20,6 +20,13 @@ export function publishBlocker(taskStatus: TaskStatus, publishedAt: string | nul
   return 'This post needs approval first. Ask a manager or admin to approve it.'
 }
 
+export const PLATFORM_NEEDED = 'Choose a platform for this post first. Open it, go to Content and set Platform.'
+
+/** "Other" means nobody has chosen yet, so there is nowhere for the post to go. */
+export function requirePlatform(item: Pick<ContentItemRow, 'platform'>): void {
+  if (item.platform === 'other') throw new TRPCError({ code: 'PRECONDITION_FAILED', message: PLATFORM_NEEDED })
+}
+
 export interface PublishableItem {
   item: ContentItemRow
   task: { id: string; status: TaskStatus; project_id: string }

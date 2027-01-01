@@ -159,6 +159,13 @@ describe('scheduled publishing', { skip }, () => {
     assert.equal((await state(lost)).status, 'approved')
   })
 
+  test('a post the app cannot send stays scheduled for a person', async () => {
+    const blog = await post([{ platform: 'blog' }])
+    await publishDuePosts()
+    assert.deepEqual(await state(blog), { status: 'scheduled', items: ['dated'] })
+    assert.equal((await told(blog)).length, 0)
+  })
+
   test('a task with several posts settles by what is left', async () => {
     const mixed = await post([{}, { platform: 'linkedin' }])
     const later = await post([{}, { scheduled_at: ago(-60) }])

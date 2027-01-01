@@ -22,10 +22,14 @@ import {
 } from '@/components/ui/select'
 import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
-import { TASK_STATUS_LABELS, TASK_STATUS_COLORS } from '@/lib/constants'
+import { PLATFORM_LABELS, TASK_STATUS_LABELS, TASK_STATUS_COLORS } from '@/lib/constants'
 import type { Database } from '@/types/database'
 
 type TaskStatus = Database['public']['Enums']['task_status']
+type ContentPlatform = Database['public']['Enums']['content_platform']
+
+/** "other" is what a task that is not a post is stored as. */
+const PLATFORM_CHOICES = (Object.keys(PLATFORM_LABELS) as ContentPlatform[]).filter((p) => p !== 'other')
 
 const ALL_STATUSES: TaskStatus[] = [
   'backlog', 'todo', 'in_progress', 'in_review',
@@ -45,12 +49,16 @@ export function CreateTaskDialog({ projectId, defaultStatus = 'todo', open, onOp
   // Narrowed to the project roster where one exists; the whole org otherwise.
   const { data: assignable } = trpc.projectMember.listAssignable.useQuery({ projectId })
   const members = assignable?.members
+  // Tasks in these projects get a post, which needs to know where it is going.
+  const { data: project } = trpc.project.getById.useQuery({ id: projectId })
+  const hasPosts = project?.type === 'content_ops' || project?.type === 'full_service'
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [status, setStatus] = useState<TaskStatus>(defaultStatus)
   const [priority, setPriority] = useState(0)
   const [dueDate, setDueDate] = useState('')
+  const [platform, setPlatform] = useState<ContentPlatform | ''>('')
   const [assigneeId, setAssigneeId] = useState<string>('unassigned')
 
   const createMutation = trpc.task.create.useMutation({
@@ -71,16 +79,18 @@ export function CreateTaskDialog({ projectId, defaultStatus = 'todo', open, onOp
     setPriority(0)
     setDueDate('')
     setAssigneeId('unassigned')
+    setPlatform('')
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!title.trim()) return
+    if (!title.trim() || (hasPosts && !platform)) return
     createMutation.mutate({
       projectId,
       title: title.trim(),
       description: description.trim() || undefined,
       status,
+      platform: hasPosts && platform ? platform : undefined,
       priority,
       dueDate: dueDate || undefined,
       assigneeId: assigneeId === 'unassigned' ? undefined : assigneeId,
@@ -111,6 +121,23 @@ export function CreateTaskDialog({ projectId, defaultStatus = 'todo', open, onOp
                 required
               />
             </div>
+
+            {hasPosts && (
+              <div className="space-y-2">
+                <Label htmlFor="task-platform">Platform <span className="text-destructive">*</span></Label>
+                <Select value={platform} onValueChange={(v) => setPlatform(v as ContentPlatform)}>
+                  <SelectTrigger id="task-platform">
+                    <SelectValue placeholder="Where will this be posted?" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PLATFORM_CHOICES.map((p) => (
+                      <SelectItem key={p} value={p}>{PLATFORM_LABELS[p]}</SelectItem>
+                    ))}
+                    <SelectItem value="other">Not a post</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             {/* Description */}
             <div className="space-y-2">
@@ -203,7 +230,7 @@ export function CreateTaskDialog({ projectId, defaultStatus = 'todo', open, onOp
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={createMutation.isPending || !title.trim()}>
+            <Button type="submit" disabled={createMutation.isPending || !project || !title.trim() || (hasPosts && !platform)}>
               {createMutation.isPending ? 'Creating...' : 'Create Task'}
             </Button>
           </DialogFooter>

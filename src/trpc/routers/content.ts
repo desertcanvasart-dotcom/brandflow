@@ -6,7 +6,7 @@ import { createNotification } from '@/lib/notifications/create'
 import { triggerEmbedding, triggerEmbeddingDeletion } from '@/lib/ai/embedding-triggers'
 import { recordTaskStatusChange } from '@/lib/tasks/status-change'
 import { POST_IMAGES_MAX } from '@/lib/content/media'
-import { requirePublishable, taskWriteError } from '@/lib/content/approval'
+import { requirePlatform, requirePublishable, taskWriteError } from '@/lib/content/approval'
 import { notifyReviewers } from '@/lib/content/review-notify'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import type { Database } from '@/types/database'
@@ -71,6 +71,7 @@ export const contentRouter = createTRPCRouter({
       type ItemTask = {
         id: string
         task_id: string
+        platform: Database['public']['Enums']['content_platform']
         tasks: {
           id: string
           title: string
@@ -84,21 +85,28 @@ export const contentRouter = createTRPCRouter({
 
       const { data: items, error } = await ctx.supabase
         .from('content_items')
-        .select('id, task_id, tasks!inner(id, title, status, project_id, assignee_id, reviewer_id, projects!inner(organization_id, name))')
+        .select('id, task_id, platform, tasks!inner(id, title, status, project_id, assignee_id, reviewer_id, projects!inner(organization_id, name))')
         .in('id', input.contentItemIds)
         .eq('tasks.projects.organization_id', ctx.orgId)
         .returns<ItemTask[]>()
       if (error) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: error.message })
 
+      // A post with no platform has nowhere to go. Refused here, before anyone
+      // schedules it, and counted so the Queue can say why.
+      const inReview = (items ?? []).filter((i) => (APPROVABLE_STATUSES as readonly string[]).includes(i.tasks.status))
+      const noPlatform = new Set(inReview.filter((i) => i.platform === 'other').map((i) => i.task_id))
+      const needsPlatform = inReview.filter((i) => noPlatform.has(i.task_id)).length
+
       const tasksById = new Map<string, ItemTask['tasks']>()
       for (const item of items ?? []) {
         if (item.tasks.projects.organization_id !== ctx.orgId) continue
         if (!(APPROVABLE_STATUSES as readonly string[]).includes(item.tasks.status)) continue
+        if (noPlatform.has(item.task_id)) continue
         tasksById.set(item.tasks.id, item.tasks)
       }
 
       if (tasksById.size === 0) {
-        return { approved: 0, skipped: input.contentItemIds.length }
+        return { approved: 0, skipped: input.contentItemIds.length - needsPlatform, needsPlatform }
       }
 
       const { data: updated, error: updateError } = await ctx.supabase
@@ -123,7 +131,7 @@ export const contentRouter = createTRPCRouter({
       }
 
       const approvedItems = (items ?? []).filter((i) => approvedTaskIds.has(i.task_id)).length
-      return { approved: approvedItems, skipped: input.contentItemIds.length - approvedItems }
+      return { approved: approvedItems, skipped: input.contentItemIds.length - approvedItems - needsPlatform, needsPlatform }
     }),
 
   create: orgProcedure
@@ -360,7 +368,8 @@ export const contentRouter = createTRPCRouter({
     }))
     .mutation(async ({ ctx, input }) => {
       // Scheduling is what lets a post go out, so it needs approval first.
-      await requirePublishable(ctx.supabase, ctx.orgId, input.contentItemId)
+      const { item } = await requirePublishable(ctx.supabase, ctx.orgId, input.contentItemId)
+      requirePlatform(item)
 
       // Update scheduled_at on content item
       const { data, error } = await ctx.supabase

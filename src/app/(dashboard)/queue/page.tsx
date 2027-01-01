@@ -38,6 +38,7 @@ import {
   QUEUE_PIPELINE_COLUMNS,
 } from '@/lib/constants'
 import { ScheduleDialog } from '@/components/content/schedule-dialog'
+import { MarkPublishedDialog } from '@/components/queue/mark-published-dialog'
 import { PipelineView } from '@/components/queue/pipeline-view'
 import { QueueCard, type PipelineItem, type SocialConnectionStatus } from '@/components/queue/queue-card'
 import type { Database } from '@/types/database'
@@ -105,6 +106,9 @@ function QueueContent() {
     taskId: string
     scheduledAt: string | null
   } | null>(null)
+
+  // Posts waiting for "yes, it is already live"
+  const [confirmPublishedIds, setConfirmPublishedIds] = useState<string[]>([])
 
   // Optimistic pending moves (itemId → target status)
   const [pendingMoves, setPendingMoves] = useState<Map<string, string>>(new Map())
@@ -178,7 +182,7 @@ function QueueContent() {
     },
     onError: (err, _vars, ctx) => {
       if (ctx?.prev) utils.content.listPipeline.setData({ brandId, platform }, ctx.prev)
-      toast.error(err.message || 'Failed to publish content')
+      toast.error(err.message || 'Failed to mark as published')
     },
     onSettled: (_d, _e, vars) => {
       setPendingMoves((prev) => {
@@ -188,7 +192,7 @@ function QueueContent() {
       })
       invalidateAll()
     },
-    onSuccess: () => toast.success('Content published'),
+    onSuccess: () => toast.success('Marked as published'),
   })
 
   const unscheduleMutation = trpc.content.unschedule.useMutation({
@@ -221,8 +225,15 @@ function QueueContent() {
       })
       invalidateAll()
     },
-    onSuccess: ({ approved, skipped }) => {
+    onSuccess: ({ approved, skipped, needsPlatform }) => {
       if (approved > 0) toast.success(approved === 1 ? 'Approved' : `${approved} items approved`)
+      if (needsPlatform > 0) {
+        toast.error(
+          needsPlatform === 1
+            ? 'Not approved: choose a platform first. Open the post, go to Content and set Platform.'
+            : `${needsPlatform} posts not approved: each needs a platform first.`,
+        )
+      }
       if (skipped > 0) {
         toast.info(
           `${skipped} ${skipped === 1 ? 'item was' : 'items were'} no longer in review and ${skipped === 1 ? 'was' : 'were'} left as is`,
@@ -245,14 +256,13 @@ function QueueContent() {
         })
         setScheduleDialogOpen(true)
       } else if (targetColumnId === 'published') {
-        setPendingMoves((prev) => new Map(prev).set(item.id, 'published'))
-        markPublishedMutation.mutate({ contentItemId: item.id })
+        setConfirmPublishedIds([item.id])
       } else if (targetColumnId === 'approved') {
         setPendingMoves((prev) => new Map(prev).set(item.id, 'approved'))
         unscheduleMutation.mutate({ contentItemId: item.id })
       }
     },
-    [markPublishedMutation, unscheduleMutation]
+    [unscheduleMutation]
   )
 
   // ─── Schedule dialog handlers ──────────────────────
@@ -294,14 +304,17 @@ function QueueContent() {
     invalidateAll()
   }, [scheduleItem, invalidateAll])
 
-  // ─── Publish handler (from card button) ────────────
-  const handlePublish = useCallback(
-    (contentItemId: string) => {
-      setPendingMoves((prev) => new Map(prev).set(contentItemId, 'published'))
-      markPublishedMutation.mutate({ contentItemId })
-    },
-    [markPublishedMutation]
-  )
+  // ─── Mark as published: always confirmed, because nothing is sent ───
+  const handleMarkPublished = useCallback((contentItemId: string) => setConfirmPublishedIds([contentItemId]), [])
+
+  const confirmMarkPublished = useCallback(() => {
+    for (const id of confirmPublishedIds) {
+      setPendingMoves((prev) => new Map(prev).set(id, 'published'))
+      markPublishedMutation.mutate({ contentItemId: id })
+    }
+    setConfirmPublishedIds([])
+    setSelectedIds(new Set())
+  }, [confirmPublishedIds, markPublishedMutation])
 
   // ─── Unschedule handler (from card button) ─────────
   const handleUnschedule = useCallback(
@@ -332,15 +345,6 @@ function QueueContent() {
   }, [])
 
   const clearSelection = useCallback(() => setSelectedIds(new Set()), [])
-
-  const handleBulkPublish = useCallback(async () => {
-    const ids = Array.from(selectedIds)
-    for (const id of ids) {
-      setPendingMoves((prev) => new Map(prev).set(id, 'published'))
-      markPublishedMutation.mutate({ contentItemId: id })
-    }
-    clearSelection()
-  }, [selectedIds, markPublishedMutation, clearSelection])
 
   const isInReview = useCallback(
     (item: PipelineItem) => REVIEW_STATUSES.includes(pendingMoves.get(item.id) ?? item.tasks.status),
@@ -551,7 +555,7 @@ function QueueContent() {
             selectedIds={selectedIds}
             onToggleSelect={toggleSelect}
             onScheduleDrop={handleScheduleOpen}
-            onPublish={handlePublish}
+            onMarkPublished={handleMarkPublished}
             onUnschedule={handleUnschedule}
             onApprove={canApprove ? handleApprove : undefined}
             onDrop={handleDrop}
@@ -607,7 +611,7 @@ function QueueContent() {
                       anySelected={selectedIds.size > 0}
                       onSelect={toggleSelect}
                       onSchedule={handleScheduleOpen}
-                      onPublish={handlePublish}
+                      onMarkPublished={handleMarkPublished}
                       onUnschedule={handleUnschedule}
                       onApprove={canApprove ? handleApprove : undefined}
                       socialConnection={getSocialConnection(item)}
@@ -658,11 +662,11 @@ function QueueContent() {
                 variant="outline"
                 size="sm"
                 className="text-xs gap-1.5 text-green-600 hover:text-green-700"
-                onClick={handleBulkPublish}
+                onClick={() => setConfirmPublishedIds(Array.from(selectedIds))}
                 disabled={isMutating}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Publish All
+                Mark as published
               </Button>
               <Button
                 variant="outline"
@@ -687,6 +691,12 @@ function QueueContent() {
           </div>
         )}
       </div>
+
+      <MarkPublishedDialog
+        count={confirmPublishedIds.length}
+        onConfirm={confirmMarkPublished}
+        onClose={() => setConfirmPublishedIds([])}
+      />
 
       {/* ─── Schedule dialog ─── */}
       {scheduleItem && (

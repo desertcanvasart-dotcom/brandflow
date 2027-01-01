@@ -494,7 +494,7 @@ Four columns, with live counts beside the page title:
 | **Scheduled** | Scheduled | Yes | Yes |
 | **Published** | Published | No | Yes |
 
-So the legal drags are Approved → Scheduled and Approved or Scheduled → Published. Dropping onto Scheduled opens the Schedule dialog; dropping onto Published records the item as published.
+So the legal drags are Approved → Scheduled and Approved or Scheduled → Published. Dropping onto Scheduled opens the Schedule dialog; dropping onto Published asks you to confirm that the post is already live, because nothing is sent.
 
 ### Card buttons
 
@@ -502,7 +502,7 @@ So the legal drags are Approved → Scheduled and Approved or Scheduled → Publ
 |--------|---------|
 | In Review | **Approve** for managers and admins (moves the task to Approved in one click); static **Awaiting Review** text for everyone else |
 | Approved | **Schedule** |
-| Scheduled | **Publish Now** *or* **Publish**, plus **Reschedule** and an **X** that unschedules |
+| Scheduled | **Publish Now** *or* **Mark as published**, plus **Reschedule** and an **X** that unschedules |
 | Published | **View** when there is a URL, otherwise static **Published** text |
 
 Hovering also reveals a history icon (**View publish log**) and an **Open task** link.
@@ -511,12 +511,14 @@ Items proposed by an agent carry an **Agent** badge and their **batch label** (f
 
 **Approve** only moves items that are still in review. If someone else has already approved, scheduled or sent an item back, it is skipped and a toast says how many were left as they were. Approving is recorded in the activity log and notifies the task's assignee and reviewer, exactly like a status change on the Kanban.
 
-### Publish Now is not the same as Publish
+### Publish Now and Mark as published
 
 Which of the two a scheduled card offers depends on whether that brand has a live, active connection for that platform:
 
 - **Publish Now** really posts to Facebook, Instagram, X or LinkedIn.
-- **Publish** only records the item as published inside Agency Beats. It does not post anywhere.
+- **Mark as published** only records the item as published inside Agency Beats. It does not post anywhere, and asks you to confirm that the post is already live.
+
+A post needs a **platform** before it can be approved from the Queue or scheduled. In content projects you choose it when creating the task (**Not a post** for anything that will not be published); change it later in the task's **Content** tab. TikTok, YouTube, blog and newsletter items can be scheduled as a plan, but you post them yourself.
 
 A green or red dot beside the platform badge shows the connection state. Accounts are connected per brand, on the brand's **Social** tab.
 
@@ -549,7 +551,7 @@ A scheduled job runs **every fifteen minutes**, claims anything whose time has p
 
 ### Bulk actions and the List view
 
-Hovering a card reveals a checkbox. Tick a few and a bar appears at the bottom of the screen: **N selected**, **Approve N** (managers and admins, when any selected item is in review), **Publish All**, **Unschedule All**, **Clear**. In the List view, **Select all N in review** ticks every In Review item at once, so a whole batch can be approved in two clicks.
+Hovering a card reveals a checkbox. Tick a few and a bar appears at the bottom of the screen: **N selected**, **Approve N** (managers and admins, when any selected item is in review), **Mark as published**, **Unschedule All**, **Clear**. In the List view, **Select all N in review** ticks every In Review item at once, so a whole batch can be approved in two clicks.
 
 The **List** tab drops the columns and groups everything by scheduled date instead - **Today**, **Tomorrow**, then the weekday, and finally **Unscheduled**. Drag and drop is Pipeline-only.
 

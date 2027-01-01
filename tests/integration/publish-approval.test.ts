@@ -335,6 +335,24 @@ describe('publishing needs approval', { skip }, () => {
     assert.equal((await state(p)).status, 'in_review')
   })
 
+  test('a post with no platform cannot be approved in the Queue or scheduled', async () => {
+    const bare = await post('in_review'), fine = await post('in_review')
+    await admin.from('content_items').update({ platform: 'other' }).eq('id', bare.item)
+    const result = await caller('manager').content.approve({ contentItemIds: [bare.item, fine.item] })
+    assert.deepEqual(result, { approved: 1, skipped: 0, needsPlatform: 1 })
+    assert.equal((await state(bare)).status, 'in_review')
+    assert.equal((await state(fine)).status, 'approved')
+
+    await admin.from('tasks').update({ status: 'approved' }).eq('id', bare.task)
+    const when = { contentItemId: bare.item, scheduledAt: TOMORROW }
+    await assert.rejects(caller('manager').content.schedule(when), /Choose a platform/)
+    await assert.rejects(caller('manager').calendar.reschedule(when), /Choose a platform/)
+    assert.deepEqual(await state(bare), { status: 'approved', published: false, dated: false })
+    await caller('manager').content.update({ id: bare.item, platform: 'facebook' })
+    await caller('manager').content.schedule(when)
+    assert.equal((await state(bare)).status, 'scheduled')
+  })
+
   test('a viewer cannot publish even an approved post', async () => {
     const p = await post('approved')
     await assert.rejects(caller('viewer').social.publishNow({ contentItemId: p.item }), /role cannot publish/)

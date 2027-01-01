@@ -33,6 +33,7 @@ import { trpc } from '@/trpc/client'
 import { toast } from 'sonner'
 import { PublishLogDialog } from '@/components/social/publish-log-dialog'
 import { readContentBrief } from '@/lib/content/agent-metadata'
+import { isAutoPublished } from '@/lib/social/platforms'
 import type { Database } from '@/types/database'
 import type { LucideIcon } from 'lucide-react'
 
@@ -105,7 +106,7 @@ export interface QueueCardProps {
   anySelected: boolean
   onSelect: (id: string) => void
   onSchedule: (item: PipelineItem) => void
-  onPublish: (contentItemId: string) => void
+  onMarkPublished: (contentItemId: string) => void
   onUnschedule: (contentItemId: string) => void
   /** Present only for managers and admins; shows Approve on In Review cards. */
   onApprove?: (contentItemId: string) => void
@@ -155,7 +156,7 @@ export function QueueCard({
   anySelected,
   onSelect,
   onSchedule,
-  onPublish,
+  onMarkPublished,
   onUnschedule,
   onApprove,
   isDragging,
@@ -303,6 +304,19 @@ export function QueueCard({
         </div>
       )}
 
+      {/* Why this post will not go out by itself */}
+      {!isPublished && platform === 'other' && (
+        <p className="text-[11px] text-amber-700 mb-2">No platform chosen. Open the task and set it under Content.</p>
+      )}
+      {!isPublished && columnId !== 'review' && isAutoPublished(platform) && !canPublishSocial && (
+        <p className="text-[11px] text-amber-700 mb-2">
+          No {PLATFORM_LABELS[platform]} account is connected, so this will not be sent.
+        </p>
+      )}
+      {!isPublished && columnId === 'scheduled' && platform !== 'other' && !isAutoPublished(platform) && (
+        <p className="text-[11px] text-muted-foreground mb-2">Post this one yourself, then mark it as published.</p>
+      )}
+
       {/* Actions — contextual per column */}
       <div className="flex items-center justify-between pt-1 border-t border-dashed">
         <div className="flex items-center gap-1">
@@ -339,10 +353,10 @@ export function QueueCard({
                   variant="ghost"
                   size="sm"
                   className="h-6 text-[10px] px-2 text-green-600 hover:text-green-700"
-                  onClick={() => onPublish(item.id)}
+                  onClick={() => onMarkPublished(item.id)}
                 >
                   <CheckCircle2 className="h-3 w-3 mr-1" />
-                  Publish
+                  Mark as published
                 </Button>
               )}
               <Button
